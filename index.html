@@ -3060,17 +3060,38 @@
         supabaseClient = initSupabaseClient();
         renderCloudUI();
         if (supabaseClient) {
-          supabaseClient.auth.getSession().then(function (result) {
-            var session = result && result.data ? result.data.session : null;
-            currentUser = session ? session.user : null;
-          supabaseClient.auth.onAuthStateChange(function (event, session) {
-            currentUser = session ? session.user : null;
-            if (event === 'PASSWORD_RECOVERY') {
-              var recBox = document.getElementById('cloudRecoveryBox');
-              if (recBox) recBox.setAttribute('data-active', '1');
-              switchTab('settings');
-              setCloudFeedback('Bitte lege jetzt dein neues Passwort fest.', false);
-            }
+          try {
+            supabaseClient.auth.getSession().then(function (result) {
+              var session = result && result.data ? result.data.session : null;
+              currentUser = session ? session.user : null;
+              renderCloudUI();
+              if (currentUser) {
+                pullStateFromCloud(true);
+              }
+            }).catch(function (err) {
+              console.warn('getSession error:', err);
+              renderCloudUI();
+            });
+          } catch (err) {
+            console.warn('getSession throw:', err);
+            renderCloudUI();
+          }
+
+          try {
+            supabaseClient.auth.onAuthStateChange(function (event, session) {
+              currentUser = session ? session.user : null;
+              if (event === 'PASSWORD_RECOVERY') {
+                var recBox = document.getElementById('cloudRecoveryBox');
+                if (recBox) recBox.setAttribute('data-active', '1');
+                switchTab('settings');
+                setCloudFeedback('Bitte lege jetzt dein neues Passwort fest.', false);
+              }
+              renderCloudUI();
+            });
+          } catch (err) {
+            console.warn('onAuthStateChange error:', err);
+          }
+        }
             renderCloudUI();
           });
         }
