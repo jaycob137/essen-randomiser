@@ -9,8 +9,9 @@
   <meta name="theme-color" id="themeColorMeta" content="#fff8f1" />
   <title>Happa-App</title>
   <link rel="apple-touch-icon" sizes="180x180" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'><rect width='180' height='180' rx='40' fill='%23ff7a29'/><text x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' font-family='-apple-system,BlinkMacSystemFont,Helvetica,Arial,sans-serif' font-size='106' font-weight='800' fill='%23ffffff'>H</text></svg>">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
-    /* ===== CSS VARIABLES & THEME ===== */
+    /* ===== DESIGN TOKENS & THEME ===== */
     :root {
       --bg: #fff8f1;
       --surface: #ffffff;
@@ -28,8 +29,8 @@
       --shadow: 0 4px 18px rgba(31, 26, 23, 0.08);
       --radius: 18px;
       --radius-sm: 12px;
-      --header-bg: #fff8f1;
-      --nav-bg: rgba(255, 255, 255, 0.97);
+      --header-bg: rgba(255, 248, 241, 0.94);
+      --nav-bg: rgba(255, 255, 255, 0.96);
     }
 
     [data-theme="dark"] {
@@ -47,8 +48,8 @@
       --danger: #fb7185;
       --danger-soft: rgba(251, 113, 133, 0.16);
       --shadow: 0 6px 22px rgba(0, 0, 0, 0.45);
-      --header-bg: #121214;
-      --nav-bg: rgba(28, 28, 33, 0.97);
+      --header-bg: rgba(18, 18, 20, 0.94);
+      --nav-bg: rgba(28, 28, 33, 0.96);
     }
 
     /* ===== STRICT RESET & ANTI-OVERFLOW ===== */
@@ -61,7 +62,7 @@
       margin: 0;
       padding: 0;
       width: 100%;
-      max-width: 100%;
+      max-width: 100vw;
       overflow-x: hidden;
       background-color: var(--bg);
       color: var(--text);
@@ -106,17 +107,26 @@
       top: 0;
       z-index: 40;
       background: var(--header-bg);
-      padding-top: max(60px, calc(env(safe-area-inset-top, 0px) + 16px));
+      padding-top: calc(env(safe-area-inset-top, 0px) + 8px);
       padding-right: 16px;
-      padding-bottom: 12px;
+      padding-bottom: 10px;
       padding-left: 16px;
       border-bottom: 1px solid var(--border);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 10px;
       width: 100%;
       max-width: 100%;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+
+    .header-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
     }
 
     .header-title {
@@ -170,14 +180,6 @@
       border-radius: 2px;
     }
 
-    /* ===== PROFILE & AVATAR ===== */
-    .header-left {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      flex-shrink: 0;
-    }
-
     .header-avatar-btn {
       width: 36px;
       height: 36px;
@@ -197,86 +199,6 @@
     .header-avatar-btn:active { transform: scale(0.93); }
     .header-avatar-btn svg { width: 100%; height: 100%; display: block; }
 
-    .avatar-preview-wrap {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 14px;
-    }
-
-    .avatar-preview-box {
-      width: 112px;
-      height: 112px;
-      border-radius: 28px;
-      background: var(--surface-alt);
-      border: 2px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 8px;
-      box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.04);
-    }
-
-    .avatar-preview-box svg {
-      width: 100%;
-      height: 100%;
-      display: block;
-    }
-
-    .avatar-selector-row {
-      display: grid;
-      grid-template-columns: 40px minmax(0, 1fr) 40px;
-      align-items: center;
-      gap: 8px;
-      background: var(--surface-alt);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      padding: 6px;
-      min-width: 0;
-    }
-
-    .avatar-arrow-btn {
-      width: 40px;
-      height: 38px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-      font-size: 20px;
-      font-weight: 800;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      padding: 0;
-      line-height: 1;
-      transition: transform 0.1s ease;
-    }
-
-    .avatar-arrow-btn:active { transform: scale(0.92); }
-
-    .avatar-selector-center {
-      text-align: center;
-      min-width: 0;
-    }
-
-    .avatar-selector-label {
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--text-muted);
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-    }
-
-    .avatar-selector-value {
-      font-size: 14px;
-      font-weight: 800;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
     /* ===== MAIN CONTAINER ===== */
     .app-main {
       width: 100%;
@@ -295,7 +217,7 @@
 
     .view.active {
       display: block;
-      animation: fadeIn 0.18s ease;
+      animation: fadeIn 0.16s ease;
     }
 
     @keyframes fadeIn {
@@ -322,7 +244,7 @@
       align-items: center;
       justify-content: center;
       gap: 6px;
-      padding: 11px 15px;
+      padding: 11px 14px;
       border-radius: var(--radius-sm);
       border: none;
       font-weight: 700;
@@ -362,7 +284,7 @@
     .muted { color: var(--text-muted); font-size: 13px; }
     .stack-gap { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
 
-    /* ===== BOTTOM NAV (5 TABS) ===== */
+    /* ===== BOTTOM NAV (5 TABS + LIVE BADGE) ===== */
     .bottom-nav {
       position: fixed;
       bottom: 0;
@@ -385,6 +307,7 @@
     }
 
     .nav-btn {
+      position: relative;
       background: transparent;
       border: none;
       padding: 6px 2px;
@@ -405,7 +328,39 @@
       background: var(--primary-soft);
     }
 
+    .nav-emoji-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+    }
+
     .nav-emoji { font-size: 20px; line-height: 1; }
+
+    .nav-badge {
+      position: absolute;
+      top: -5px;
+      right: -11px;
+      min-width: 17px;
+      height: 17px;
+      padding: 0 4px;
+      border-radius: 999px;
+      background: var(--danger);
+      color: #fff;
+      font-size: 10.5px;
+      font-weight: 800;
+      line-height: 17px;
+      text-align: center;
+      box-shadow: 0 2px 5px rgba(225, 29, 72, 0.35);
+      border: 1.5px solid var(--surface);
+      display: none;
+    }
+
+    .nav-badge.visible {
+      display: inline-block;
+    }
+
     .nav-label {
       font-size: 11px;
       font-weight: 700;
@@ -415,11 +370,11 @@
       max-width: 100%;
     }
 
-    /* ===== TAB 1: SWIPE + VERTICAL SCROLL WHEEL ===== */
+    /* ===== TAB 1: SWIPE ===== */
     .swipe-stage {
       position: relative;
       width: 100%;
-      height: 330px;
+      height: 340px;
       margin: 4px 0 16px;
     }
 
@@ -441,6 +396,7 @@
       -webkit-user-select: none;
       will-change: transform;
       cursor: grab;
+      overflow: hidden;
     }
 
     .swipe-card.is-back {
@@ -450,14 +406,14 @@
     }
 
     .swipe-emoji { font-size: 72px; line-height: 1; margin-bottom: 12px; }
-    .swipe-name { margin: 0 0 12px; font-size: 23px; font-weight: 800; letter-spacing: -0.02em; }
+    .swipe-name { margin: 0 0 12px; font-size: 22px; font-weight: 800; letter-spacing: -0.02em; }
 
     .swipe-chips {
       display: flex;
       flex-wrap: wrap;
       justify-content: center;
       gap: 6px;
-      max-height: 108px;
+      max-height: 112px;
       overflow-y: auto;
     }
 
@@ -473,11 +429,11 @@
 
     .swipe-badge {
       position: absolute;
-      top: 20px;
+      top: 18px;
       padding: 5px 12px;
       border-radius: 10px;
       font-weight: 900;
-      font-size: 16px;
+      font-size: 15px;
       letter-spacing: 0.05em;
       border: 3px solid;
       opacity: 0;
@@ -485,7 +441,7 @@
     }
 
     .swipe-badge.like {
-      left: 18px;
+      left: 16px;
       color: var(--success);
       border-color: var(--success);
       background: var(--success-soft);
@@ -493,11 +449,32 @@
     }
 
     .swipe-badge.nope {
-      right: 18px;
+      right: 16px;
       color: var(--danger);
       border-color: var(--danger);
       background: var(--danger-soft);
       transform: rotate(12deg);
+    }
+
+    .swipe-hourglass {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--text-muted);
+      pointer-events: none;
+      max-width: 170px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .swipe-controls {
@@ -529,65 +506,85 @@
 
     .swipe-progress {
       text-align: center;
-      margin: 10px 0 14px;
+      margin: 12px 0 0;
       font-size: 13px;
       font-weight: 600;
       color: var(--text-muted);
     }
 
-    /* Apple-Wecker-Stil Scroll Wheel */
-    .wheel-card {
-      padding: 12px 14px;
+    /* ===== VERTICAL-ONLY APPLE-ALARM PORTION SCROLL WHEEL ===== */
+    .alarm-wheel-wrap {
+      position: relative;
+      height: 180px;
+      margin: 10px 0 16px;
+      border-radius: 16px;
+      background: var(--surface-alt);
+      border: 1.5px solid var(--border);
+      overflow: hidden;
+      overflow-x: hidden;
+      touch-action: pan-y;
+      overscroll-behavior-x: none;
     }
 
-    .wheel-container {
-      height: 132px;
+    .alarm-wheel-highlight {
+      position: absolute;
+      left: 10px;
+      right: 10px;
+      top: 50%;
+      height: 44px;
+      transform: translateY(-50%);
+      border-radius: 11px;
+      background: var(--primary-soft);
+      border: 1.5px solid var(--primary);
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .alarm-wheel-scroller {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 100%;
+      height: 100%;
+      box-sizing: border-box;
       overflow-y: auto;
+      overflow-x: hidden;
+      touch-action: pan-y;
+      overscroll-behavior-x: none;
+      overscroll-behavior-y: contain;
       scroll-snap-type: y mandatory;
       -webkit-overflow-scrolling: touch;
-      border-radius: 12px;
-      background: var(--surface-alt);
-      border: 1px solid var(--border);
-      padding: 4px;
+      scrollbar-width: none;
+      padding: 68px 0;
     }
 
-    .wheel-item {
-      scroll-snap-align: center;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
+    .alarm-wheel-scroller::-webkit-scrollbar { display: none; }
+
+    .alarm-wheel-option {
       width: 100%;
-      background: transparent;
-      border: none;
-      padding: 9px 10px;
-      border-radius: 9px;
-      text-align: left;
-      font-weight: 700;
-      font-size: 14px;
+      max-width: 100%;
+      box-sizing: border-box;
+      flex-shrink: 0;
+      height: 44px;
+      line-height: 44px;
+      text-align: center;
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--text-muted);
+      scroll-snap-align: center;
       cursor: pointer;
-      min-width: 0;
-    }
-
-    .wheel-item:active {
-      background: var(--primary-soft);
-    }
-
-    .wheel-item-left {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      min-width: 0;
-      flex: 1;
-    }
-
-    .wheel-item-name {
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+      transition: transform 0.12s ease, color 0.12s ease;
     }
 
-    /* ===== TAB 2: PLAN (7-COLUMN CALENDAR) ===== */
+    .alarm-wheel-option.selected {
+      color: var(--primary);
+      transform: scale(1.1);
+    }
+
+    /* ===== TAB 2: PLAN ===== */
     .week-grid {
       display: grid;
       grid-template-columns: repeat(7, minmax(0, 1fr));
@@ -663,24 +660,21 @@
       flex: 1;
     }
 
-    .meal-slot-label {
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--text-muted);
-    }
-
-    .meal-slot-value {
-      font-size: 15px;
-      font-weight: 700;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
+    .meal-slot-label { font-size: 12px; font-weight: 700; color: var(--text-muted); }
+    .meal-slot-value { font-size: 15px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
     /* ===== TAB 3: LISTE ===== */
     .form-row {
       display: grid;
       grid-template-columns: minmax(0, 1fr) auto;
+      gap: 8px;
+      width: 100%;
+      min-width: 0;
+    }
+
+    .form-row-3 {
+      display: grid;
+      grid-template-columns: 72px minmax(0, 1fr) auto;
       gap: 8px;
       width: 100%;
       min-width: 0;
@@ -692,7 +686,7 @@
       text-transform: uppercase;
       letter-spacing: 0.04em;
       color: var(--primary);
-      margin: 14px 0 8px;
+      margin: 14px 0 6px;
     }
 
     .cat-header:first-child { margin-top: 0; }
@@ -707,22 +701,24 @@
     }
 
     .list-item:last-child { border-bottom: none; }
+    .list-item.is-completed { opacity: 0.56; }
 
     .check-btn {
-      width: 24px;
-      height: 24px;
-      min-width: 24px;
-      border-radius: 7px;
+      width: 26px;
+      height: 26px;
+      min-width: 26px;
+      border-radius: 50%;
       border: 2px solid var(--border);
       background: var(--surface);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
       color: #fff;
       font-size: 14px;
       font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
       padding: 0;
+      flex-shrink: 0;
     }
 
     .check-btn.checked {
@@ -740,13 +736,12 @@
     .list-item-name.checked {
       text-decoration: line-through;
       color: var(--text-muted);
-      opacity: 0.7;
     }
 
     .qty-control {
       display: inline-flex;
       align-items: center;
-      gap: 4px;
+      gap: 3px;
       background: var(--surface-alt);
       border: 1px solid var(--border);
       border-radius: 10px;
@@ -764,6 +759,7 @@
       font-size: 15px;
       cursor: pointer;
       border-radius: 7px;
+      padding: 0;
     }
 
     .qty-val {
@@ -790,7 +786,46 @@
       flex-shrink: 0;
     }
 
+    .completed-section {
+      margin-top: 16px;
+      padding-top: 12px;
+      border-top: 1.5px dashed var(--border);
+    }
+
+    .completed-header {
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
     /* ===== TAB 4: GERICHTE ===== */
+    .filter-pills {
+      display: flex;
+      gap: 6px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+
+    .filter-pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text-muted);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .filter-pill.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
     .dish-item {
       display: flex;
       align-items: center;
@@ -868,7 +903,6 @@
       gap: 8px;
       font-size: 12.5px;
       font-weight: 700;
-      opacity: 0.96;
       flex-wrap: wrap;
     }
 
@@ -889,7 +923,7 @@
 
     .summary-stat-label { font-size: 11px; font-weight: 700; opacity: 0.9; }
     .summary-stat-val { font-size: 15px; font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .summary-stat-sub { font-size: 11px; opacity: 0.85; }
+    .summary-stat-sub { font-size: 11px; opacity: 0.88; }
 
     .budget-edit-btn {
       margin-top: 10px;
@@ -903,14 +937,35 @@
       cursor: pointer;
     }
 
-    .budget-edit-btn:active { transform: scale(0.96); }
-
     .expense-row-2 {
       display: grid;
       grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
       gap: 8px;
       width: 100%;
       min-width: 0;
+    }
+
+    .store-chips-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      width: 100%;
+      min-width: 0;
+    }
+
+    .store-chip {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      max-width: 100%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .year-grid {
@@ -929,7 +984,6 @@
       text-align: center;
       cursor: pointer;
       min-width: 0;
-      transition: border-color 0.15s ease, background 0.15s ease;
     }
 
     .month-tile.active {
@@ -964,7 +1018,63 @@
 
     .expense-entry:last-child { border-bottom: none; }
 
-    /* ===== MODALS & BOTTOM SHEETS ===== */
+    /* ===== SETTINGS: PROFILE & AVATAR ===== */
+    .avatar-preview-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .avatar-preview-box {
+      width: 112px;
+      height: 112px;
+      border-radius: 28px;
+      background: var(--surface-alt);
+      border: 2px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px;
+    }
+
+    .avatar-preview-box svg { width: 100%; height: 100%; display: block; }
+
+    .avatar-selector-row {
+      display: grid;
+      grid-template-columns: 40px minmax(0, 1fr) 40px;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 6px;
+      min-width: 0;
+    }
+
+    .avatar-arrow-btn {
+      width: 40px;
+      height: 38px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 20px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+      line-height: 1;
+    }
+
+    .avatar-selector-center { text-align: center; min-width: 0; }
+    .avatar-selector-label { font-size: 11px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .avatar-selector-value { font-size: 14px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    /* ===== MODALS & TOAST ===== */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -986,7 +1096,7 @@
       padding: 18px 16px max(22px, calc(env(safe-area-inset-bottom, 0px) + 12px));
       overflow-y: auto;
       box-shadow: 0 -8px 30px rgba(0,0,0,0.25);
-      animation: slideUp 0.2s ease;
+      animation: slideUp 0.18s ease;
     }
 
     @keyframes slideUp {
@@ -1017,7 +1127,6 @@
       cursor: pointer;
     }
 
-    /* ===== TOAST ===== */
     .toast {
       position: fixed;
       left: 50%;
@@ -1076,17 +1185,9 @@
       <div class="swipe-controls">
         <button id="btnUndo" class="round-btn sm" type="button" aria-label="Rückgängig" title="Rückgängig">↩️</button>
         <button id="btnNope" class="round-btn nope" type="button" aria-label="Nein" title="Nein">✕</button>
-        <button id="btnLike" class="round-btn like" type="button" aria-label="Will ich" title="Will ich">❤️</button>
+        <button id="btnLike" class="round-btn like" type="button" aria-label="Will ich" title="Will ich">♥</button>
       </div>
       <div id="swipeProgress" class="swipe-progress"></div>
-
-      <div class="card wheel-card">
-        <div class="section-header" style="margin-bottom:8px;">
-          <h3 class="section-title" style="font-size:14px;">Schnellauswahl (Scrollrad)</h3>
-          <span id="wheelCount" class="muted"></span>
-        </div>
-        <div id="swipeWheel" class="wheel-container"></div>
-      </div>
     </section>
 
     <!-- TAB 2: PLAN -->
@@ -1102,14 +1203,18 @@
     <!-- TAB 3: LISTE -->
     <section id="view-list" class="view">
       <div class="card">
-        <div class="section-header">
+        <div class="section-header" style="flex-wrap:wrap;">
           <h2 class="section-title">🛒 Einkaufsliste</h2>
-          <button id="clearCheckedBtn" class="btn btn-danger btn-sm" type="button">Abgehakte löschen</button>
+          <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+            <button id="clearCheckedBtn" class="btn btn-danger btn-sm" type="button" style="display:none;">Abgehakte löschen</button>
+            <button id="clearAllListBtn" class="btn btn-danger-solid btn-sm" type="button" style="display:none;">Liste leeren</button>
+          </div>
         </div>
         <form id="addItemForm" class="stack-gap">
           <input id="newItemName" type="text" placeholder="Artikel hinzufügen (z. B. Milch)..." required />
-          <div class="form-row">
-            <select id="newItemCat"></select>
+          <div class="form-row-3">
+            <input id="newItemQty" type="number" min="1" value="1" aria-label="Menge" />
+            <select id="newItemCat" aria-label="Kategorie"></select>
             <button class="btn btn-primary" type="submit">+ Add</button>
           </div>
         </form>
@@ -1122,9 +1227,13 @@
       <div class="card">
         <div class="section-header">
           <h2 class="section-title">🍳 Gerichte</h2>
-          <button id="openAddDishBtn" class="btn btn-primary btn-sm" type="button">+ Neues Gericht</button>
+          <span id="dishCountBadge" class="pill">33</span>
         </div>
-        <input id="dishSearchInput" type="search" placeholder="Gericht suchen..." />
+        <input id="dishSearchInput" type="search" placeholder="Gericht oder Zutat suchen..." />
+        <div class="filter-pills">
+          <button class="filter-pill active" data-filter="all" type="button">Alle</button>
+          <button class="filter-pill" data-filter="liked" type="button">❤️ Gelikt</button>
+        </div>
       </div>
       <div id="dishesListContainer" class="card"></div>
     </section>
@@ -1134,7 +1243,7 @@
       <div class="card expense-summary">
         <div id="selectedMonthLabel" style="font-weight:700; opacity:0.95; font-size:14px;">Ausgaben</div>
         <div id="selectedMonthTotal" class="expense-total">0,00 €</div>
-        <div id="selectedMonthCount" style="font-size:13px; opacity:0.9;">0 Einkäufe</div>
+        <div id="selectedMonthCount" style="font-size:13px; opacity:0.92;">0 Einkäufe</div>
 
         <div id="budgetBarWrap" class="budget-bar-wrap" style="display:none;">
           <div class="budget-bar-track">
@@ -1155,7 +1264,7 @@
           <div class="summary-stat-box">
             <div class="summary-stat-label">Monatslimit</div>
             <div id="budgetCardVal" class="summary-stat-val">Kein Limit</div>
-            <div class="summary-stat-sub">Einstellbar</div>
+            <div id="dailyBudgetHint" class="summary-stat-sub">Einstellbar</div>
           </div>
         </div>
 
@@ -1169,6 +1278,7 @@
             <input id="expAmount" type="text" inputmode="decimal" placeholder="Betrag (€) z.B. 12,50" required />
             <input id="expDate" type="date" required />
           </div>
+          <div id="storeQuickChips" class="store-chips-row"></div>
           <input id="expNote" type="text" placeholder="Laden / Notiz (optional, z.B. Rewe)" />
           <button class="btn btn-primary btn-full" type="submit">Hinzufügen</button>
         </form>
@@ -1176,7 +1286,7 @@
 
       <div class="card">
         <div class="section-header">
-          <h2 class="section-title">🗓️ Jahresübersicht</h2>
+          <h2 class="section-title">🗓️ Jahreskalender</h2>
           <span id="yearTotalPill" class="pill">0,00 €</span>
         </div>
         <div id="yearGrid" class="year-grid"></div>
@@ -1208,7 +1318,7 @@
         </div>
 
         <div class="stack-gap">
-          <input id="profileNameInput" type="text" placeholder="Dein Name (optional)..." maxlength="32" />
+          <input id="profileNameInput" type="text" placeholder="Dein Name..." maxlength="32" />
 
           <div class="avatar-selector-row">
             <button id="shapePrevBtn" class="avatar-arrow-btn" type="button" aria-label="Vorherige Gesichtsform">‹</button>
@@ -1240,6 +1350,40 @@
       </div>
 
       <div class="card">
+        <div class="section-header" style="margin-bottom:8px;">
+          <h3 class="section-title">☁️ Account &amp; Cloud-Sync</h3>
+          <span id="cloudStatusBadge" class="pill">Lokal</span>
+        </div>
+
+        <div id="cloudUnconfiguredBox" class="muted" style="display:none; line-height:1.45;">
+          Supabase ist noch nicht konfiguriert. Füge oben in der <code>index.html</code> deine <code>SUPABASE_URL</code> und <code>SUPABASE_ANON_KEY</code> ein, um deinen Account geräteübergreifend zu synchronisieren. Die App läuft so lange lokal im Browser.
+        </div>
+
+        <div id="cloudLoggedOutBox" style="display:none;">
+          <p class="muted" style="margin:0 0 10px;">Melde dich an, um Gerichte, Plan, Liste, Ausgaben &amp; Profil in der Cloud zu sichern.</p>
+          <form id="cloudAuthForm" class="stack-gap">
+            <input id="cloudEmailInput" type="email" placeholder="E-Mail-Adresse" autocomplete="email" required />
+            <input id="cloudPasswordInput" type="password" placeholder="Passwort (mind. 6 Zeichen)" autocomplete="current-password" required />
+            <div class="expense-row-2">
+              <button id="cloudSignInBtn" class="btn btn-primary" type="submit">Anmelden</button>
+              <button id="cloudSignUpBtn" class="btn btn-soft" type="button">Registrieren</button>
+            </div>
+          </form>
+        </div>
+
+        <div id="cloudLoggedInBox" class="stack-gap" style="display:none;">
+          <div style="font-weight:700; word-break:break-all;" id="cloudUserEmail"></div>
+          <div class="muted" id="cloudLastSyncText">Bereit zum Synchronisieren</div>
+          <div class="expense-row-2">
+            <button id="cloudSyncNowBtn" class="btn btn-primary" type="button">🔄 Jetzt syncen</button>
+            <button id="cloudSignOutBtn" class="btn btn-danger" type="button">Abmelden</button>
+          </div>
+        </div>
+
+        <div id="cloudFeedbackText" class="muted" style="margin-top:8px; display:none;"></div>
+      </div>
+
+      <div class="card">
         <h3 class="section-title" style="margin-bottom:10px;">Darstellung</h3>
         <div class="section-header" style="margin-bottom:0;">
           <div>
@@ -1251,8 +1395,8 @@
       </div>
 
       <div class="card">
-        <h3 class="section-title" style="margin-bottom:6px;">Ausgabenlimit</h3>
-        <p class="muted" style="margin:0 0 10px;">Monatliches Limit in Euro (0 oder leer = kein Limit).</p>
+        <h3 class="section-title" style="margin-bottom:6px;">Monatslimit (€)</h3>
+        <p class="muted" style="margin:0 0 10px;">Leer oder 0 = kein Limit.</p>
         <div class="form-row">
           <input id="settingsBudgetInput" type="text" inputmode="decimal" placeholder="z.B. 400,00" />
           <button id="settingsBudgetSaveBtn" class="btn btn-primary" type="button">Speichern</button>
@@ -1260,8 +1404,8 @@
       </div>
 
       <div class="card">
-        <h3 class="section-title" style="margin-bottom:6px;">Daten-Backup &amp; Gerätewechsel</h3>
-        <p class="muted" style="margin:0 0 12px;">Exportiere alle Gerichte, Einkaufsliste, Wochenplan, Ausgaben und Limit als JSON.</p>
+        <h3 class="section-title" style="margin-bottom:6px;">JSON-Backup</h3>
+        <p class="muted" style="margin:0 0 12px;">Alle Daten exportieren oder auf einem neuen Gerät importieren.</p>
         <div class="stack-gap">
           <div class="expense-row-2">
             <button id="exportCopyBtn" class="btn btn-primary" type="button">📋 Kopieren</button>
@@ -1290,31 +1434,51 @@
 
   </main>
 
-  <!-- BOTTOM NAV (5 CLEAN TABS) -->
+  <!-- BOTTOM NAV (5 TABS + LIVE BADGE ON LISTE) -->
   <nav class="bottom-nav" aria-label="Hauptnavigation">
     <button class="nav-btn active" data-tab="swipe" type="button">
-      <span class="nav-emoji">🔥</span>
+      <span class="nav-emoji-wrap"><span class="nav-emoji">🔥</span></span>
       <span class="nav-label">Swipe</span>
     </button>
     <button class="nav-btn" data-tab="plan" type="button">
-      <span class="nav-emoji">📅</span>
+      <span class="nav-emoji-wrap"><span class="nav-emoji">📅</span></span>
       <span class="nav-label">Plan</span>
     </button>
     <button class="nav-btn" data-tab="list" type="button">
-      <span class="nav-emoji">🛒</span>
+      <span class="nav-emoji-wrap">
+        <span class="nav-emoji">🛒</span>
+        <span id="listNavBadge" class="nav-badge" aria-label="Offene Artikel">0</span>
+      </span>
       <span class="nav-label">Liste</span>
     </button>
     <button class="nav-btn" data-tab="dishes" type="button">
-      <span class="nav-emoji">🍳</span>
+      <span class="nav-emoji-wrap"><span class="nav-emoji">🍳</span></span>
       <span class="nav-label">Gerichte</span>
     </button>
     <button class="nav-btn" data-tab="expenses" type="button">
-      <span class="nav-emoji">💶</span>
+      <span class="nav-emoji-wrap"><span class="nav-emoji">💶</span></span>
       <span class="nav-label">Ausgaben</span>
     </button>
   </nav>
 
-  <!-- BOTTOM SHEET: MEAL PICKER -->
+  <!-- MODAL: VERTICAL-ONLY APPLE-ALARM PORTION SCROLL WHEEL -->
+  <div id="portionWheelModal" class="modal-backdrop">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="section-header" style="margin-bottom:6px;">
+        <h3 id="portionWheelTitle" class="section-title">Portion wählen</h3>
+        <button id="cancelPortionWheelBtn" class="btn btn-soft btn-sm" type="button">Abbrechen</button>
+      </div>
+      <p id="portionWheelSubtitle" class="muted" style="margin:0 0 6px;">Wähle 1× bis 10× mit dem Scrollrad.</p>
+      <div class="alarm-wheel-wrap">
+        <div class="alarm-wheel-highlight"></div>
+        <div id="portionWheelScroller" class="alarm-wheel-scroller"></div>
+      </div>
+      <button id="confirmPortionWheelBtn" class="btn btn-primary btn-full" type="button">♥ Hinzufügen</button>
+    </div>
+  </div>
+
+  <!-- MODAL: MEAL PICKER -->
   <div id="mealPickerModal" class="modal-backdrop">
     <div class="sheet">
       <div class="sheet-handle"></div>
@@ -1326,26 +1490,7 @@
     </div>
   </div>
 
-  <!-- BOTTOM SHEET: ADD DISH -->
-  <div id="addDishModal" class="modal-backdrop">
-    <div class="sheet">
-      <div class="sheet-handle"></div>
-      <div class="section-header">
-        <h3 class="section-title">Neues Gericht</h3>
-        <button id="closeAddDishBtn" class="btn btn-soft btn-sm" type="button">Schließen</button>
-      </div>
-      <form id="addDishForm" class="stack-gap">
-        <div class="form-row">
-          <input id="newDishName" type="text" placeholder="Name des Gerichts" required />
-          <input id="newDishEmoji" type="text" value="🍽️" style="width:64px; text-align:center;" maxlength="4" />
-        </div>
-        <textarea id="newDishIngredients" rows="3" placeholder="Zutaten mit Komma trennen (z.B. Nudeln, Sahne, Käse)"></textarea>
-        <button class="btn btn-primary btn-full" type="submit">Speichern</button>
-      </form>
-    </div>
-  </div>
-
-  <!-- BOTTOM SHEET: BUDGET LIMIT -->
+  <!-- MODAL: BUDGET LIMIT -->
   <div id="budgetModal" class="modal-backdrop">
     <div class="sheet">
       <div class="sheet-handle"></div>
@@ -1353,7 +1498,7 @@
         <h3 class="section-title">💶 Monatslimit</h3>
         <button id="closeBudgetModalBtn" class="btn btn-soft btn-sm" type="button">Schließen</button>
       </div>
-      <p class="muted" style="margin:0 0 12px;">Wie viel möchtest du maximal pro Monat für Essen ausgeben? Leer lassen oder 0 zum Entfernen.</p>
+      <p class="muted" style="margin:0 0 12px;">Maximalbetrag pro Monat in Euro (leer oder 0 zum Entfernen).</p>
       <form id="budgetForm" class="stack-gap">
         <input id="budgetInput" type="text" inputmode="decimal" placeholder="z.B. 400,00" />
         <div class="expense-row-2">
@@ -1364,15 +1509,15 @@
     </div>
   </div>
 
-  <!-- BOTTOM SHEET: CONFIRM MODAL -->
+  <!-- MODAL: CUSTOM CONFIRM -->
   <div id="confirmModal" class="modal-backdrop">
     <div class="sheet">
       <div class="sheet-handle"></div>
-      <h3 id="confirmTitle" class="section-title" style="margin-bottom:8px;">Bestätigen</h3>
+      <h3 id="confirmTitle" class="section-title" style="margin-bottom:8px;">Bist du sicher?</h3>
       <p id="confirmMessage" class="muted" style="margin:0 0 16px;"></p>
       <div class="expense-row-2">
         <button id="confirmCancelBtn" class="btn btn-soft" type="button">Abbrechen</button>
-        <button id="confirmOkBtn" class="btn btn-danger-solid" type="button">Ja, ausführen</button>
+        <button id="confirmOkBtn" class="btn btn-danger-solid" type="button">Ja, alles löschen</button>
       </div>
     </div>
   </div>
@@ -1384,20 +1529,51 @@
     (function () {
       'use strict';
 
-      var STORAGE_KEY = 'happa_app_state_v4';
+      // ===== SUPABASE CONFIG (EIGENE WERTE HIER EINTRAGEN) =====
+      const SUPABASE_URL = 'https://amxbnwlerrmcshuxkkjm.supabase.co';
+      const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFteGJud2xlcnJtY3NodXhra2ptIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc1MTE0NzYsImV4cCI6MjExMzA4NzQ3Nn0.lbdXKHSyJTVgH7z42ja_Tt7rbSoVwvCbo76Pk-PDh8E';
+
+      var supabaseClient = null;
+      var currentUser = null;
+      var cloudSyncTimer = null;
+      var lastSyncLabel = 'Bereit zum Synchronisieren';
+
+      function isSupabaseConfigured() {
+        return (
+          SUPABASE_URL &&
+          SUPABASE_ANON_KEY &&
+          SUPABASE_URL.indexOf('DEINE_SUPABASE_URL') === -1 &&
+          SUPABASE_ANON_KEY.indexOf('DEIN_SUPABASE_ANON_KEY') === -1 &&
+          typeof window !== 'undefined' &&
+          window.supabase &&
+          typeof window.supabase.createClient === 'function'
+        );
+      }
+
+      function initSupabaseClient() {
+        if (!isSupabaseConfigured()) return null;
+        try {
+          return window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        } catch (err) {
+          console.warn('Supabase init failed:', err);
+          return null;
+        }
+      }
+
+      var STORAGE_KEY = 'happa_app_state_v5';
 
       var CATEGORIES = [
         'Obst & Gemüse',
         'Kühlregal & Milchprodukte',
         'Fleisch & Fisch',
         'Tiefkühl',
-        'Backwaren',
-        'Nudeln / Reis & Konserven',
-        'Saucen / Dips & Gewürze',
-        'Frühstück & Aufstrich',
-        'Snacks & Süßes',
+        'Brot & Backwaren',
+        'Nudeln, Reis & Konserven',
+        'Gewürze, Öle & Saucen',
+        'Snacks & Süßigkeiten',
         'Getränke',
         'Haushalt',
+        'Tiefkühl-Snacks / Fertigprodukte',
         'Sonstiges'
       ];
 
@@ -1423,9 +1599,9 @@
       var AVATAR_SHAPES = [
         { name: 'Rund', path: '<circle cx="50" cy="52" r="36" fill="COLOR" stroke="#1f1a17" stroke-width="4" />' },
         { name: 'Oval', path: '<ellipse cx="50" cy="52" rx="30" ry="38" fill="COLOR" stroke="#1f1a17" stroke-width="4" />' },
-        { name: 'Abgerundetes Quadrat', path: '<rect x="16" y="18" width="68" height="68" rx="20" fill="COLOR" stroke="#1f1a17" stroke-width="4" />' },
+        { name: 'Abgerundet', path: '<rect x="16" y="18" width="68" height="68" rx="20" fill="COLOR" stroke="#1f1a17" stroke-width="4" />' },
         { name: 'Tropfen', path: '<path d="M50 12 C74 36 86 52 86 64 C86 80 70 88 50 88 C30 88 14 80 14 64 C14 52 26 36 50 12 Z" fill="COLOR" stroke="#1f1a17" stroke-width="4" stroke-linejoin="round" />' },
-        { name: 'Wolke / Blobby', path: '<path d="M26 78 C14 78 10 64 18 54 C14 40 24 28 36 28 C42 16 58 16 64 28 C76 28 86 40 82 54 C90 64 86 78 74 78 C66 86 34 86 26 78 Z" fill="COLOR" stroke="#1f1a17" stroke-width="4" stroke-linejoin="round" />' },
+        { name: 'Wolke', path: '<path d="M26 78 C14 78 10 64 18 54 C14 40 24 28 36 28 C42 16 58 16 64 28 C76 28 86 40 82 54 C90 64 86 78 74 78 C66 86 34 86 26 78 Z" fill="COLOR" stroke="#1f1a17" stroke-width="4" stroke-linejoin="round" />' },
         { name: 'Sechseck', path: '<polygon points="50,14 84,33 84,71 50,90 16,71 16,33" fill="COLOR" stroke="#1f1a17" stroke-width="4" stroke-linejoin="round" />' }
       ];
 
@@ -1435,82 +1611,83 @@
         { name: 'Sunny Yellow', hex: '#ffd93d' },
         { name: 'Mint Green', hex: '#6bcb77' },
         { name: 'Sky Blue', hex: '#4d96ff' },
-        { name: 'Lavender Purple', hex: '#a685e2' },
+        { name: 'Lavender', hex: '#a685e2' },
         { name: 'Berry Pink', hex: '#f78fb3' },
         { name: 'Teal', hex: '#2ec4b6' }
       ];
 
       var AVATAR_FACES = [
-        {
-          name: 'Fröhlich',
-          svg: '<circle cx="38" cy="48" r="4.5" fill="#1f1a17" /><circle cx="62" cy="48" r="4.5" fill="#1f1a17" /><path d="M35 62 Q50 75 65 62" fill="none" stroke="#1f1a17" stroke-width="4" stroke-linecap="round" />'
-        },
-        {
-          name: 'Cool / Sonnenbrille',
-          svg: '<rect x="25" y="40" width="21" height="14" rx="4" fill="#1f1a17" /><rect x="54" y="40" width="21" height="14" rx="4" fill="#1f1a17" /><line x1="46" y1="45" x2="54" y2="45" stroke="#1f1a17" stroke-width="4" /><line x1="20" y1="44" x2="25" y2="44" stroke="#1f1a17" stroke-width="3" /><line x1="75" y1="44" x2="80" y2="44" stroke="#1f1a17" stroke-width="3" /><path d="M40 66 Q50 72 62 63" fill="none" stroke="#1f1a17" stroke-width="4" stroke-linecap="round" />'
-        },
-        {
-          name: 'Zwinkern',
-          svg: '<circle cx="38" cy="48" r="4.5" fill="#1f1a17" /><path d="M56 49 Q62 43 68 49" fill="none" stroke="#1f1a17" stroke-width="4" stroke-linecap="round" /><path d="M38 64 Q52 74 64 62" fill="none" stroke="#1f1a17" stroke-width="4" stroke-linecap="round" />'
-        },
-        {
-          name: 'Überrascht',
-          svg: '<circle cx="38" cy="46" r="5" fill="#1f1a17" /><circle cx="62" cy="46" r="5" fill="#1f1a17" /><circle cx="39.5" cy="44.5" r="1.6" fill="#fff" /><circle cx="63.5" cy="44.5" r="1.6" fill="#fff" /><ellipse cx="50" cy="66" rx="7" ry="9" fill="#1f1a17" />'
-        },
-        {
-          name: 'Frech / Zunge raus',
-          svg: '<circle cx="38" cy="48" r="4.5" fill="#1f1a17" /><circle cx="62" cy="48" r="4.5" fill="#1f1a17" /><path d="M34 61 Q50 68 66 61" fill="none" stroke="#1f1a17" stroke-width="4" stroke-linecap="round" /><path d="M45 64 L45 73 C45 78 55 78 55 73 L55 64 Z" fill="#ff5d73" stroke="#1f1a17" stroke-width="2.5" stroke-linejoin="round" />'
-        },
-        {
-          name: 'Müde / Entspannt',
-          svg: '<path d="M32 49 Q38 55 44 49" fill="none" stroke="#1f1a17" stroke-width="4" stroke-linecap="round" /><path d="M56 49 Q62 55 68 49" fill="none" stroke="#1f1a17" stroke-width="4" stroke-linecap="round" /><line x1="42" y1="65" x2="58" y2="65" stroke="#1f1a17" stroke-width="4" stroke-linecap="round" />'
-        },
-        {
-          name: 'Herzaugen',
-          svg: '<path d="M38 54 C30 48 28 41 34 39 C36.5 38 38 41 38 41 C38 41 39.5 38 42 39 C48 41 46 48 38 54 Z" fill="#e11d48" stroke="#1f1a17" stroke-width="2" /><path d="M62 54 C54 48 52 41 58 39 C60.5 38 62 41 62 41 C62 41 63.5 38 66 39 C72 41 70 48 62 54 Z" fill="#e11d48" stroke="#1f1a17" stroke-width="2" /><path d="M38 63 Q50 74 62 63" fill="none" stroke="#1f1a17" stroke-width="4" stroke-linecap="round" />'
-        },
-        {
-          name: 'Schnurrbart / Grinsen',
-          svg: '<circle cx="38" cy="45" r="4.5" fill="#1f1a17" /><circle cx="62" cy="45" r="4.5" fill="#1f1a17" /><path d="M50 57 C45 52 34 54 32 61 C38 61 45 60 50 57 C55 60 62 61 68 61 C66 54 55 52 50 57 Z" fill="#1f1a17" /><path d="M40 67 Q50 74 60 67" fill="none" stroke="#1f1a17" stroke-width="3.5" stroke-linecap="round" />'
-        }
+        { name: 'Fröhlich', svg: '<circle cx="38" cy="48" r="4.5" fill="#1f1a17" /><circle cx="62" cy="48" r="4.5" fill="#1f1a17" /><path d="M35 62 Q50 75 65 62" fill="none" stroke="#1f1a17" stroke-width="4" stroke-linecap="round" />' },
+        { name: 'Cool', svg: '<rect x="25" y="40" width="21" height="14" rx="4" fill="#1f1a17" /><rect x="54" y="40" width="21" height="14" rx="4" fill="#1f1a17" /><line x1="46" y1="45" x2="54" y2="45" stroke="#1f1a17" stroke-width="4" /><path d="M40 66 Q50 72 62 63" fill="none" stroke="#1f1a17" stroke-width="4" stroke-linecap="round" />' },
+        { name: 'Zwinkern', svg: '<circle cx="38" cy="48" r="4.5" fill="#1f1a17" /><path d="M56 49 Q62 43 68 49" fill="none" stroke="#1f1a17" stroke-width="4" stroke-linecap="round" /><path d="M38 64 Q52 74 64 62" fill="none" stroke="#1f1a17" stroke-width="4" stroke-linecap="round" />' },
+        { name: 'Überrascht', svg: '<circle cx="38" cy="46" r="5" fill="#1f1a17" /><circle cx="62" cy="46" r="5" fill="#1f1a17" /><ellipse cx="50" cy="66" rx="7" ry="9" fill="#1f1a17" />' },
+        { name: 'Frech', svg: '<circle cx="38" cy="48" r="4.5" fill="#1f1a17" /><circle cx="62" cy="48" r="4.5" fill="#1f1a17" /><path d="M34 61 Q50 68 66 61" fill="none" stroke="#1f1a17" stroke-width="4" stroke-linecap="round" /><path d="M45 64 L45 73 C45 78 55 78 55 73 L55 64 Z" fill="#ff5d73" stroke="#1f1a17" stroke-width="2.5" stroke-linejoin="round" />' },
+        { name: 'Entspannt', svg: '<path d="M32 49 Q38 55 44 49" fill="none" stroke="#1f1a17" stroke-width="4" stroke-linecap="round" /><path d="M56 49 Q62 55 68 49" fill="none" stroke="#1f1a17" stroke-width="4" stroke-linecap="round" /><line x1="42" y1="65" x2="58" y2="65" stroke="#1f1a17" stroke-width="4" stroke-linecap="round" />' }
       ];
 
       var DEFAULT_DISHES = [
-        { id: 'd1', name: 'Kartoffelpuffer', emoji: '🥔', ingredients: ['Kartoffelpuffer', 'Apfelmus'] },
-        { id: 'd2', name: 'Pfannkuchen', emoji: '🥞', ingredients: ['Apfelmus', 'fertige Pfannkuchen'] },
-        { id: 'd3', name: 'Kartoffelauflauf', emoji: '🥘', ingredients: ['Kartoffeln', 'Sahne', 'Gemüsebrühe', 'Hähnchen', 'Streukäse'] },
-        { id: 'd4', name: 'Cessadilla', emoji: '🌮', ingredients: ['Wraps', 'Hack', 'Mayo mix', 'Streukäse'] },
-        { id: 'd5', name: 'Lamacun', emoji: '🌯', ingredients: [] },
-        { id: 'd6', name: 'Flammkuchenbrezel', emoji: '🥨', ingredients: ['Tiefkühl Brezel', 'Creme fraiche', 'Schinken Würfel', 'Käse'] },
-        { id: 'd7', name: 'Türkisch Pasta', emoji: '🍝', ingredients: ['Jogurt', 'Knoblauch', 'Hack', 'Paprika Gewürz', 'Butter', 'Nudeln'] },
-        { id: 'd8', name: 'Wraps (Hack)', emoji: '🌯', ingredients: ['Hack', 'Reis', 'Knoblauch dip', 'Remoulade', 'Mayo mix', 'Ananas'] },
-        { id: 'd9', name: 'Wraps (Gyros)', emoji: '🌯', ingredients: ['Gyros', 'Ananas', 'Mayo mix', 'Remoulade', 'Knoblauch Sauce', 'Reis'] },
-        { id: 'd10', name: 'Bolo', emoji: '🍝', ingredients: ['Nudeln', 'Hack', 'Möhre', 'Sahne', 'Tomatenmark', 'Passata'] },
-        { id: 'd11', name: 'Carbo', emoji: '🍝', ingredients: ['Speck', 'Sahne', 'Nudeln'] },
-        { id: 'd12', name: 'Auflauf', emoji: '🥘', ingredients: ['Nudeln', 'Tomatensauce', 'Streukäse', 'Sahne'] },
-        { id: 'd13', name: 'Butter chicken', emoji: '🍛', ingredients: ['Hähnchen', 'Joghurt', 'Hähnchen Gewürz', 'Reis'] },
-        { id: 'd14', name: 'Hähnchen Curry', emoji: '🍛', ingredients: ['Hähnchen', 'Curry', 'Kokosmilch', 'Gemüse'] },
-        { id: 'd15', name: 'Chilli con/sin carne', emoji: '🌶️', ingredients: ['Zucchini', 'Aubergine', 'Hack', 'Passata', 'Bohnen', 'Reis'] },
-        { id: 'd16', name: 'Flammkuchen', emoji: '🫓', ingredients: ['Flammkuchenteig', 'Creme fraiche', 'Schinken Würfel', 'Käse'] },
-        { id: 'd17', name: 'Pizzaschnecken', emoji: '🍕', ingredients: ['Pizzakit', 'Streukäse'] },
-        { id: 'd18', name: 'Pizza', emoji: '🍕', ingredients: ['Pizzakit', 'Mozzarella', 'Streukäse'] },
-        { id: 'd19', name: 'Spätzle in Sahnesauce', emoji: '🍜', ingredients: ['Sahne', 'Gemüsebrühe', 'Hähnchen'] },
-        { id: 'd20', name: 'Burger/ Smashburger', emoji: '🍔', ingredients: ['Burger Brötchen', 'Plastik Käse', 'Mayo mix', 'Knoblauch Sauce', 'Remoulade', 'Röstzwiebeln'] },
-        { id: 'd21', name: 'Sandwich', emoji: '🥪', ingredients: ['Toast', 'Käse'] },
-        { id: 'd22', name: 'Würstchen', emoji: '🌭', ingredients: [] },
-        { id: 'd23', name: 'Lachs in Sahne', emoji: '🐟', ingredients: ['Lachs', 'Sahne', 'Nudeln'] },
-        { id: 'd24', name: 'Eingelegtes Hähnchen', emoji: '🍗', ingredients: ['Eingelegtes Hähnchen', 'Baguette'] },
-        { id: 'd25', name: 'Burger taco', emoji: '🌮', ingredients: ['Wraps', 'Hack', 'Käse', 'Mayo mix', 'Knoblauch Sauce'] },
-        { id: 'd26', name: 'Hotdog', emoji: '🌭', ingredients: ['Hot Dog Brötchen', 'Mayo mix', 'Würstchen', 'Röstzwiebeln'] },
-        { id: 'd27', name: 'Gyros mit Reis', emoji: '🥙', ingredients: ['Gyros', 'Reis', 'Mayo mix'] },
-        { id: 'd28', name: 'Sloppy Joe', emoji: '🍔', ingredients: ['Hack', 'Ketchup', 'Burger Brötchen', 'Plastik Käse'] },
-        { id: 'd29', name: 'Spiegelei', emoji: '🍳', ingredients: ['Eier', 'Speck Würfel', 'Streukäse', 'Brot'] },
-        { id: 'd30', name: 'Döner', emoji: '🥙', ingredients: ['Dünne Hähnchenwurst / Döner Fleisch', 'Cocktail Sauce', 'Fladenbrot'] },
-        { id: 'd31', name: "McDonald's", emoji: '🍟', ingredients: [] },
-        { id: 'd32', name: 'Köttbullar', emoji: '🧆', ingredients: ['Köttbullar', 'Kartoffelpüree', 'Sahnesauce', 'Preiselbeersauce'] },
-        { id: 'd33', name: 'Back Camembert', emoji: '🧀', ingredients: ['Back Camembert', 'Preiselbeersauce'] }
+        { id: 'd1', name: 'Spaghetti Bolognese', emoji: '🍝', ingredients: ['Spaghetti', 'Hackfleisch', 'Passata', 'Tomatenmark', 'Zwiebel', 'Parmesan'] },
+        { id: 'd2', name: 'Nudeln mit Pesto', emoji: '🌿', ingredients: ['Nudeln', 'Pesto', 'Parmesan', 'Pinienkerne'] },
+        { id: 'd3', name: 'Pizza', emoji: '🍕', ingredients: ['Pizzateig', 'Tomatensauce', 'Mozzarella', 'Streukäse'] },
+        { id: 'd4', name: 'Burger', emoji: '🍔', ingredients: ['Burger-Brötchen', 'Hackfleisch', 'Cheddar', 'Salat', 'Tomate', 'Burger-Sauce'] },
+        { id: 'd5', name: 'Döner', emoji: '🥙', ingredients: ['Fladenbrot', 'Dönerfleisch', 'Salat', 'Tomate', 'Gurke', 'Knoblauchsauce'] },
+        { id: 'd6', name: 'Wraps', emoji: '🌯', ingredients: ['Wraps', 'Hähnchen', 'Salat', 'Gurke', 'Mais', 'Frischkäse'] },
+        { id: 'd7', name: 'Taco / Quesadilla (Cessadilla)', emoji: '🌮', ingredients: ['Tortillas', 'Hackfleisch', 'Streukäse', 'Salsa', 'Sauerrahm'] },
+        { id: 'd8', name: 'Lahmacun', emoji: '🫓', ingredients: ['Lahmacun-Teig', 'Salat', 'Tomate', 'Zwiebel', 'Knoblauchsauce'] },
+        { id: 'd9', name: 'Currywurst mit Pommes', emoji: '🍟', ingredients: ['Bratwurst', 'Pommes', 'Currysauce', 'Currypulver'] },
+        { id: 'd10', name: 'Schnitzel mit Kartoffeln', emoji: '🍖', ingredients: ['Schnitzel', 'Paniermehl', 'Eier', 'Kartoffeln', 'Zitrone'] },
+        { id: 'd11', name: 'Pfannkuchen', emoji: '🥞', ingredients: ['Mehl', 'Eier', 'Milch', 'Butter', 'Apfelmus'] },
+        { id: 'd12', name: 'Milchreis', emoji: '🍚', ingredients: ['Milchreis', 'Milch', 'Zucker', 'Zimt', 'Butter'] },
+        { id: 'd13', name: 'Kartoffelauflauf', emoji: '🥘', ingredients: ['Kartoffeln', 'Sahne', 'Gemüsebrühe', 'Hähnchen', 'Streukäse'] },
+        { id: 'd14', name: 'Nudelauflauf', emoji: '🧀', ingredients: ['Nudeln', 'Tomatensauce', 'Sahne', 'Streukäse', 'Schinken'] },
+        { id: 'd15', name: 'Chili con Carne', emoji: '🌶️', ingredients: ['Hackfleisch', 'Kidneybohnen', 'Mais', 'Passata', 'Paprika', 'Reis'] },
+        { id: 'd16', name: 'Gulasch', emoji: '🍲', ingredients: ['Rindergulasch', 'Zwiebel', 'Paprika', 'Tomatenmark', 'Rinderbrühe'] },
+        { id: 'd17', name: 'Hähnchen mit Reis', emoji: '🍗', ingredients: ['Hähnchenbrust', 'Reis', 'Brokkoli', 'Sojasauce'] },
+        { id: 'd18', name: 'Lachs mit Gemüse', emoji: '🐟', ingredients: ['Lachsfilet', 'Zucchini', 'Paprika', 'Zitrone', 'Olivenöl'] },
+        { id: 'd19', name: 'Risotto', emoji: '🥣', ingredients: ['Risottoreis', 'Gemüsebrühe', 'Zwiebel', 'Butter', 'Parmesan'] },
+        { id: 'd20', name: 'Lasagne', emoji: '🍽️', ingredients: ['Lasagneplatten', 'Hackfleisch', 'Passata', 'Béchamel', 'Mozzarella'] },
+        { id: 'd21', name: 'Käsespätzle', emoji: '🍝', ingredients: ['Spätzle', 'Bergkäse', 'Zwiebel', 'Butter', 'Sahne'] },
+        { id: 'd22', name: 'Flammkuchen', emoji: '🫓', ingredients: ['Flammkuchenteig', 'Crème fraîche', 'Schinkenwürfel', 'Zwiebel'] },
+        { id: 'd23', name: 'Salat mit Hähnchen', emoji: '🥗', ingredients: ['Salatmix', 'Hähnchenbrust', 'Tomate', 'Gurke', 'Dressing'] },
+        { id: 'd24', name: 'Suppe (Tomatensuppe)', emoji: '🍅', ingredients: ['Passata', 'Gemüsebrühe', 'Sahne', 'Zwiebel', 'Brot'] },
+        { id: 'd25', name: 'Omelett / Rührei mit Toast', emoji: '🍳', ingredients: ['Eier', 'Toast', 'Butter', 'Schnittlauch', 'Milch'] },
+        { id: 'd26', name: 'Sandwiches / Toasties', emoji: '🥪', ingredients: ['Toast', 'Käse', 'Schinken', 'Tomate', 'Remoulade'] },
+        { id: 'd27', name: 'Sushi', emoji: '🍣', ingredients: ['Sushireis', 'Noriblätter', 'Lachs', 'Avocado', 'Gurke', 'Sojasauce'] },
+        { id: 'd28', name: 'Ramen', emoji: '🍜', ingredients: ['Ramen-Nudeln', 'Brühe', 'Eier', 'Frühlingszwiebel', 'Sojasauce'] },
+        { id: 'd29', name: 'Butter Chicken', emoji: '🍛', ingredients: ['Hähnchen', 'Joghurt', 'Butter', 'Passata', 'Sahne', 'Reis'] },
+        { id: 'd30', name: 'Bratkartoffeln mit Spiegelei', emoji: '🥔', ingredients: ['Kartoffeln', 'Eier', 'Speck', 'Zwiebel', 'Butter'] },
+        { id: 'd31', name: "McDonald's", emoji: '🍟', ingredients: ['Lieblingsmenü'] },
+        { id: 'd32', name: 'Köttbullar', emoji: '🧆', ingredients: ['Köttbullar', 'Kartoffelpüree', 'Rahmsauce', 'Preiselbeeren'] },
+        { id: 'd33', name: 'Back Camembert', emoji: '🧀', ingredients: ['Back-Camembert', 'Preiselbeeren', 'Baguette'] }
       ];
 
+      // ===== APP STATE =====
+      var state = {
+        dishes: cloneDefaultDishes(),
+        likedIds: [],
+        lastUsedMap: {},
+        undoStack: [],
+        shoppingList: [],
+        weeklyPlan: createEmptyWeekPlan(),
+        expenses: [],
+        monthlyBudget: 0,
+        profile: { name: '', shapeIndex: 0, colorIndex: 1, faceIndex: 0 },
+        darkMode: null,
+        swipeDeck: []
+      };
+
+      var activeTab = 'swipe';
+      var previousTab = 'swipe';
+      var selectedDay = getTodayKey();
+      var selectedMonth = new Date().getMonth();
+      var dishFilter = 'all';
+      var pendingLike = null;
+      var selectedPortion = 1;
+      var currentPicker = null;
+      var confirmCallback = null;
+      var toastTimer = null;
+
+      // ===== HELPERS =====
       function createEmptyWeekPlan() {
         var wp = {};
         DAYS.forEach(function (d) {
@@ -1531,8 +1708,8 @@
       }
 
       function getTodayISO() {
-        var d = new Date();
-        return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+        var now = new Date();
+        return now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
       }
 
       function capitalizeFirst(str) {
@@ -1541,99 +1718,332 @@
         return s.charAt(0).toUpperCase() + s.slice(1);
       }
 
-      function formatEuro(num) {
-        var n = Number(num) || 0;
-        return n.toFixed(2).replace('.', ',') + ' €';
-      }
-
-      function guessCategory(name) {
-        var n = String(name || '').toLowerCase();
-        if (/apfel|möhre|zucchini|aubergine|knoblauch|gemüse|ananas|kartoffel|zwiebel/.test(n) && !/kartoffelpuffer|kartoffelpüree|röstzwiebel/.test(n)) return 'Obst & Gemüse';
-        if (/hack|hähnchen|gyros|speck|schinken|lachs|würstchen|döner|köttbullar/.test(n)) return 'Fleisch & Fisch';
-        if (/sahne|käse|joghurt|jogurt|butter|creme fraiche|mozzarella|eier|camembert/.test(n) && !/sahnesauce/.test(n)) return 'Kühlregal & Milchprodukte';
-        if (/wrap|brötchen|toast|baguette|brot|fladenbrot|pizzakit|flammkuchenteig|pfannkuchen/.test(n)) return 'Backwaren';
-        if (/nudel|reis|spätzle|kartoffelpüree|bohne|passata|tomatenmark|kokosmilch/.test(n)) return 'Nudeln / Reis & Konserven';
-        if (/sauce|soße|mayo|remoulade|ketchup|dip|gewürz|curry|brühe|preiselbeer|röstzwiebel/.test(n)) return 'Saucen / Dips & Gewürze';
-        if (/tiefkühl|brezel|kartoffelpuffer/.test(n)) return 'Tiefkühl';
-        if (/apfelmus/.test(n)) return 'Frühstück & Aufstrich';
-        return 'Sonstiges';
-      }
-
       function shuffle(arr) {
         var a = arr.slice();
         for (var i = a.length - 1; i > 0; i--) {
           var j = Math.floor(Math.random() * (i + 1));
-          var tmp = a[i];
-          a[i] = a[j];
-          a[j] = tmp;
+          var tmp = a[i]; a[i] = a[j]; a[j] = tmp;
         }
         return a;
       }
 
-      // ===== STATE =====
-      var state = {
-        dishes: cloneDefaultDishes(),
-        likedIds: [],
-        undoStack: [],
-        shoppingList: [],
-        weeklyPlan: createEmptyWeekPlan(),
-        expenses: [],
-        monthlyBudget: 0,
-        profile: { name: '', shapeIndex: 0, colorIndex: 1, faceIndex: 0 },
-        darkMode: null,
-        swipeDeck: []
-      };
+      function formatEuro(val) {
+        var num = Number(val) || 0;
+        return num.toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+      }
 
-      var activeTab = 'swipe';
-      var previousTab = 'swipe';
-      var selectedDay = getTodayKey();
-      var selectedMonth = new Date().getMonth();
-      var currentPicker = null;
-      var confirmCallback = null;
-      var toastTimer = null;
+      function getDishById(id) {
+        for (var i = 0; i < state.dishes.length; i++) {
+          if (state.dishes[i].id === id) return state.dishes[i];
+        }
+        return null;
+      }
+
+      function guessCategory(name) {
+        var n = String(name || '').toLowerCase();
+        if (/apfel|banane|tomate|gurke|salat|zwiebel|kartoffel|paprika|zucchini|brokkoli|avocado|zitrone|schnittlauch|frühlingszwiebel|mais|obst|gemüse/.test(n)) return 'Obst & Gemüse';
+        if (/milch|käse|mozzarella|cheddar|parmesan|bergkäse|camembert|sahne|butter|joghurt|crème fraîche|sauerrahm|frischkäse|eier|ei\b|schinken|speck/.test(n)) return 'Kühlregal & Milchprodukte';
+        if (/hackfleisch|hähnchen|schnitzel|lachs|dönerfleisch|bratwurst|rindergulasch|köttbullar|fleisch|fisch/.test(n)) return 'Fleisch & Fisch';
+        if (/pommes|tiefkühl|tk/.test(n)) return 'Tiefkühl';
+        if (/brot|brötchen|toast|baguette|fladenbrot|pizzateig|flammkuchenteig|lahmacun|wraps|tortillas/.test(n)) return 'Brot & Backwaren';
+        if (/spaghetti|nudeln|lasagne|spätzle|reis|milchreis|risotto|ramen|passata|kidneybohnen|mehl|paniermehl|pinienkerne|nori|preiselbeeren|apfelmus/.test(n)) return 'Nudeln, Reis & Konserven';
+        if (/pesto|sauce|tomatenmark|brühe|curry|zimt|zucker|olivenöl|dressing|remoulade|salsa|béchamel|gewürz|öl/.test(n)) return 'Gewürze, Öle & Saucen';
+        if (/schoko|chips|snack|süß|keks/.test(n)) return 'Snacks & Süßigkeiten';
+        if (/wasser|cola|saft|getränk|bier|wein/.test(n)) return 'Getränke';
+        if (/papier|spüli|müll|haushalt|seife/.test(n)) return 'Haushalt';
+        if (/fertig|lieblingsmenü/.test(n)) return 'Tiefkühl-Snacks / Fertigprodukte';
+        return 'Sonstiges';
+      }
+
+      function normalizeItemKey(name) {
+        return String(name || '').trim().toLowerCase().replace(/\s+/g, ' ');
+      }
+
+      function normalizeShoppingList() {
+        var map = {};
+        var merged = [];
+        (state.shoppingList || []).forEach(function (it) {
+          if (!it || !it.name) return;
+          var cleanName = capitalizeFirst(it.name);
+          var key = normalizeItemKey(cleanName) + '::' + (it.checked ? '1' : '0');
+          if (map[key]) {
+            map[key].qty = (Number(map[key].qty) || 1) + (Number(it.qty) || 1);
+          } else {
+            var copy = {
+              id: it.id || ('i_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6)),
+              name: cleanName,
+              qty: Math.max(1, Number(it.qty) || 1),
+              category: CATEGORIES.indexOf(it.category) !== -1 ? it.category : guessCategory(cleanName),
+              checked: !!it.checked
+            };
+            map[key] = copy;
+            merged.push(copy);
+          }
+        });
+        state.shoppingList = merged;
+      }
+
+      function addIngredientToList(name, qty, category) {
+        var cleanName = capitalizeFirst(name);
+        if (!cleanName) return null;
+        var addQty = Math.max(1, parseInt(qty, 10) || 1);
+        var cat = category && CATEGORIES.indexOf(category) !== -1 ? category : guessCategory(cleanName);
+        var targetKey = normalizeItemKey(cleanName);
+        var existing = null;
+        for (var i = 0; i < state.shoppingList.length; i++) {
+          if (!state.shoppingList[i].checked && normalizeItemKey(state.shoppingList[i].name) === targetKey) {
+            existing = state.shoppingList[i];
+            break;
+          }
+        }
+        if (existing) {
+          existing.qty = (Number(existing.qty) || 1) + addQty;
+        } else {
+          state.shoppingList.push({
+            id: 'i_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+            name: cleanName,
+            qty: addQty,
+            category: cat,
+            checked: false
+          });
+        }
+        return { name: cleanName, qty: addQty };
+      }
+
+      function removeIngredientQuantity(name, qty) {
+        var targetKey = normalizeItemKey(name);
+        var rem = Math.max(1, parseInt(qty, 10) || 1);
+        for (var i = state.shoppingList.length - 1; i >= 0 && rem > 0; i--) {
+          if (!state.shoppingList[i].checked && normalizeItemKey(state.shoppingList[i].name) === targetKey) {
+            var cur = Number(state.shoppingList[i].qty) || 1;
+            if (cur <= rem) {
+              rem -= cur;
+              state.shoppingList.splice(i, 1);
+            } else {
+              state.shoppingList[i].qty = cur - rem;
+              rem = 0;
+            }
+          }
+        }
+      }
+
+      function markDishUsed(dishId) {
+        if (!dishId) return;
+        if (!state.lastUsedMap || typeof state.lastUsedMap !== 'object') state.lastUsedMap = {};
+        state.lastUsedMap[dishId] = Date.now();
+      }
+
+      function getStaleInfo(dishId) {
+        var ts = state.lastUsedMap && state.lastUsedMap[dishId];
+        if (!ts) return { show: true, label: '⏳ Lange nicht gehabt' };
+        var days = Math.floor((Date.now() - Number(ts)) / 86400000);
+        if (days >= 14) return { show: true, label: '⏳ ' + days + ' Tage her' };
+        return { show: false, label: '' };
+      }
+
+      // ===== CLOUD SYNC HELPERS =====
+      function buildSyncPayload() {
+        return {
+          dishes: state.dishes,
+          likes: state.likedIds,
+          likedIds: state.likedIds,
+          plan: state.weeklyPlan,
+          weeklyPlan: state.weeklyPlan,
+          shoppingList: state.shoppingList,
+          expenses: state.expenses,
+          monthlyBudget: Number(state.monthlyBudget) || 0,
+          profile: state.profile,
+          lastUsedMap: state.lastUsedMap || {},
+          darkMode: state.darkMode
+        };
+      }
+
+      function applyCloudData(d) {
+        if (!d || typeof d !== 'object') return;
+        if (Array.isArray(d.dishes) && d.dishes.length > 0) state.dishes = d.dishes;
+        if (Array.isArray(d.likedIds)) state.likedIds = d.likedIds;
+        else if (Array.isArray(d.likes)) state.likedIds = d.likes;
+        if (d.lastUsedMap && typeof d.lastUsedMap === 'object') state.lastUsedMap = d.lastUsedMap;
+        if (Array.isArray(d.shoppingList)) state.shoppingList = d.shoppingList;
+        if (d.weeklyPlan && typeof d.weeklyPlan === 'object') state.weeklyPlan = Object.assign(createEmptyWeekPlan(), d.weeklyPlan);
+        else if (d.plan && typeof d.plan === 'object') state.weeklyPlan = Object.assign(createEmptyWeekPlan(), d.plan);
+        if (Array.isArray(d.expenses)) state.expenses = d.expenses;
+        if (typeof d.monthlyBudget === 'number' && !isNaN(d.monthlyBudget) && d.monthlyBudget >= 0) state.monthlyBudget = d.monthlyBudget;
+        if (d.profile && typeof d.profile === 'object') {
+          state.profile = {
+            name: typeof d.profile.name === 'string' ? d.profile.name : '',
+            shapeIndex: Math.abs(parseInt(d.profile.shapeIndex, 10) || 0) % AVATAR_SHAPES.length,
+            colorIndex: Math.abs(parseInt(d.profile.colorIndex, 10) || 0) % AVATAR_COLORS.length,
+            faceIndex: Math.abs(parseInt(d.profile.faceIndex, 10) || 0) % AVATAR_FACES.length
+          };
+        }
+        if (typeof d.darkMode === 'boolean') state.darkMode = d.darkMode;
+        normalizeShoppingList();
+        state.swipeDeck = shuffle(state.dishes.map(function (x) { return x.id; }));
+        saveState(true);
+        applyTheme();
+        renderProfile();
+        if (activeTab === 'swipe') renderSwipe();
+        if (activeTab === 'plan') renderPlan();
+        if (activeTab === 'list') renderList();
+        if (activeTab === 'dishes') renderDishes();
+        if (activeTab === 'expenses') renderExpenses();
+        updateListBadge();
+      }
+
+      function setCloudFeedback(msg, isError) {
+        var el = document.getElementById('cloudFeedbackText');
+        if (!el) return;
+        if (!msg) { el.style.display = 'none'; el.textContent = ''; return; }
+        el.style.display = 'block';
+        el.textContent = msg;
+        el.style.color = isError ? 'var(--danger)' : 'var(--success)';
+      }
+
+      function renderCloudUI() {
+        var badge = document.getElementById('cloudStatusBadge');
+        var unconf = document.getElementById('cloudUnconfiguredBox');
+        var outBox = document.getElementById('cloudLoggedOutBox');
+        var inBox = document.getElementById('cloudLoggedInBox');
+        var emailEl = document.getElementById('cloudUserEmail');
+        var syncEl = document.getElementById('cloudLastSyncText');
+        if (!unconf || !outBox || !inBox) return;
+
+        if (!supabaseClient) {
+          unconf.style.display = 'block';
+          outBox.style.display = 'none';
+          inBox.style.display = 'none';
+          if (badge) badge.textContent = 'Lokal';
+          return;
+        }
+        unconf.style.display = 'none';
+        if (currentUser) {
+          outBox.style.display = 'none';
+          inBox.style.display = 'flex';
+          if (badge) badge.textContent = 'Cloud aktiv';
+          if (emailEl) emailEl.textContent = currentUser.email || 'Angemeldet';
+          if (syncEl) syncEl.textContent = lastSyncLabel;
+        } else {
+          outBox.style.display = 'block';
+          inBox.style.display = 'none';
+          if (badge) badge.textContent = 'Abgemeldet';
+        }
+      }
+
+      async function pushStateToCloud(silent) {
+        if (!supabaseClient || !currentUser) return;
+        try {
+          var payload = {
+            user_id: currentUser.id,
+            data: buildSyncPayload(),
+            updated_at: new Date().toISOString()
+          };
+          var res = await supabaseClient.from('happa_state').upsert(payload, { onConflict: 'user_id' });
+          if (res.error) throw res.error;
+          var now = new Date();
+          lastSyncLabel = 'Zuletzt gesynct: ' + now.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) + ' Uhr';
+          renderCloudUI();
+          if (!silent) {
+            setCloudFeedback('Cloud-Daten aktualisiert.', false);
+            showToast('In der Cloud gespeichert');
+          }
+        } catch (err) {
+          console.warn('Cloud push error:', err);
+          if (!silent) setCloudFeedback('Sync fehlgeschlagen: ' + (err.message || 'Unbekannter Fehler'), true);
+        }
+      }
+
+      function scheduleCloudPush() {
+        clearTimeout(cloudSyncTimer);
+        cloudSyncTimer = setTimeout(function () {
+          pushStateToCloud(true);
+        }, 1200);
+      }
+
+      async function pullStateFromCloud(silent) {
+        if (!supabaseClient || !currentUser) return;
+        try {
+          var res = await supabaseClient
+            .from('happa_state')
+            .select('data, updated_at')
+            .eq('user_id', currentUser.id)
+            .maybeSingle();
+          if (res.error) throw res.error;
+          if (res.data && res.data.data && Object.keys(res.data.data).length > 0) {
+            applyCloudData(res.data.data);
+            var dt = res.data.updated_at ? new Date(res.data.updated_at) : new Date();
+            lastSyncLabel = 'Geladen aus Cloud: ' + dt.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) + ' Uhr';
+            renderCloudUI();
+            if (!silent) {
+              setCloudFeedback('Daten aus der Cloud geladen.', false);
+              showToast('Cloud-Stand geladen');
+            }
+          } else {
+            await pushStateToCloud(silent);
+          }
+        } catch (err) {
+          console.warn('Cloud pull error:', err);
+          if (!silent) setCloudFeedback('Laden fehlgeschlagen: ' + (err.message || 'Unbekannter Fehler'), true);
+        }
+      }
 
       function loadState() {
         try {
           var raw = localStorage.getItem(STORAGE_KEY);
           if (raw) {
-            var parsed = JSON.parse(raw);
-            if (parsed && typeof parsed === 'object') {
-              if (Array.isArray(parsed.dishes) && parsed.dishes.length > 0) state.dishes = parsed.dishes;
-              if (Array.isArray(parsed.likedIds)) state.likedIds = parsed.likedIds;
-              if (Array.isArray(parsed.undoStack)) state.undoStack = parsed.undoStack;
-              if (Array.isArray(parsed.shoppingList)) state.shoppingList = parsed.shoppingList;
-              if (parsed.weeklyPlan && typeof parsed.weeklyPlan === 'object') {
-                state.weeklyPlan = Object.assign(createEmptyWeekPlan(), parsed.weeklyPlan);
-              }
-              if (Array.isArray(parsed.expenses)) state.expenses = parsed.expenses;
-              if (typeof parsed.monthlyBudget === 'number' && !isNaN(parsed.monthlyBudget) && parsed.monthlyBudget >= 0) {
-                state.monthlyBudget = parsed.monthlyBudget;
-              }
-              if (parsed.profile && typeof parsed.profile === 'object') {
+            var p = JSON.parse(raw);
+            if (p && typeof p === 'object') {
+              if (Array.isArray(p.dishes) && p.dishes.length > 0) state.dishes = p.dishes;
+              if (Array.isArray(p.likedIds)) state.likedIds = p.likedIds;
+              if (p.lastUsedMap && typeof p.lastUsedMap === 'object') state.lastUsedMap = p.lastUsedMap;
+              if (Array.isArray(p.undoStack)) state.undoStack = p.undoStack;
+              if (Array.isArray(p.shoppingList)) state.shoppingList = p.shoppingList;
+              if (p.weeklyPlan && typeof p.weeklyPlan === 'object') state.weeklyPlan = Object.assign(createEmptyWeekPlan(), p.weeklyPlan);
+              if (Array.isArray(p.expenses)) state.expenses = p.expenses;
+              if (typeof p.monthlyBudget === 'number' && !isNaN(p.monthlyBudget) && p.monthlyBudget >= 0) state.monthlyBudget = p.monthlyBudget;
+              if (p.profile && typeof p.profile === 'object') {
                 state.profile = {
-                  name: typeof parsed.profile.name === 'string' ? parsed.profile.name : '',
-                  shapeIndex: Math.abs(parseInt(parsed.profile.shapeIndex, 10) || 0) % AVATAR_SHAPES.length,
-                  colorIndex: Math.abs(parseInt(parsed.profile.colorIndex, 10) || 0) % AVATAR_COLORS.length,
-                  faceIndex: Math.abs(parseInt(parsed.profile.faceIndex, 10) || 0) % AVATAR_FACES.length
+                  name: typeof p.profile.name === 'string' ? p.profile.name : '',
+                  shapeIndex: Math.abs(parseInt(p.profile.shapeIndex, 10) || 0) % AVATAR_SHAPES.length,
+                  colorIndex: Math.abs(parseInt(p.profile.colorIndex, 10) || 0) % AVATAR_COLORS.length,
+                  faceIndex: Math.abs(parseInt(p.profile.faceIndex, 10) || 0) % AVATAR_FACES.length
                 };
               }
-              if (typeof parsed.darkMode === 'boolean') state.darkMode = parsed.darkMode;
-              if (Array.isArray(parsed.swipeDeck)) state.swipeDeck = parsed.swipeDeck;
+              if (typeof p.darkMode === 'boolean') state.darkMode = p.darkMode;
+              if (Array.isArray(p.swipeDeck)) state.swipeDeck = p.swipeDeck;
             }
           }
         } catch (err) {
-          console.warn('loadState error:', err);
+          console.warn('loadState fallback:', err);
         }
         if (!Array.isArray(state.swipeDeck) || state.swipeDeck.length === 0) {
-          resetSwipeDeck(false);
+          state.swipeDeck = shuffle(state.dishes.map(function (d) { return d.id; }));
         }
+        normalizeShoppingList();
       }
 
-      function saveState() {
+      function saveState(skipCloud) {
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
         } catch (err) {
           console.warn('saveState error:', err);
+        }
+        updateListBadge();
+        if (!skipCloud && currentUser && supabaseClient) {
+          scheduleCloudPush();
+        }
+      }
+
+      function updateListBadge() {
+        var badge = document.getElementById('listNavBadge');
+        if (!badge) return;
+        var openCount = state.shoppingList.filter(function (it) { return !it.checked; }).length;
+        if (openCount > 0) {
+          badge.textContent = openCount > 99 ? '99+' : String(openCount);
+          badge.classList.add('visible');
+        } else {
+          badge.textContent = '0';
+          badge.classList.remove('visible');
         }
       }
 
@@ -1643,9 +2053,7 @@
         el.textContent = msg;
         el.classList.add('show');
         clearTimeout(toastTimer);
-        toastTimer = setTimeout(function () {
-          el.classList.remove('show');
-        }, 2300);
+        toastTimer = setTimeout(function () { el.classList.remove('show'); }, 2200);
       }
 
       // ===== THEME =====
@@ -1662,65 +2070,60 @@
       }
 
       function toggleTheme() {
-        var currentDark = document.documentElement.getAttribute('data-theme') === 'dark';
-        state.darkMode = !currentDark;
+        var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+        state.darkMode = !isDark;
         saveState();
         applyTheme();
       }
 
       // ===== PROFILE & AVATAR =====
-      function normalizeProfile() {
-        if (!state.profile || typeof state.profile !== 'object') {
-          state.profile = { name: '', shapeIndex: 0, colorIndex: 1, faceIndex: 0 };
-        }
-        state.profile.shapeIndex = ((parseInt(state.profile.shapeIndex, 10) || 0) + AVATAR_SHAPES.length * 10) % AVATAR_SHAPES.length;
-        state.profile.colorIndex = ((parseInt(state.profile.colorIndex, 10) || 0) + AVATAR_COLORS.length * 10) % AVATAR_COLORS.length;
-        state.profile.faceIndex = ((parseInt(state.profile.faceIndex, 10) || 0) + AVATAR_FACES.length * 10) % AVATAR_FACES.length;
-      }
-
-      function buildAvatarSVG(profileObj) {
-        var p = profileObj || state.profile;
-        var shape = AVATAR_SHAPES[p.shapeIndex % AVATAR_SHAPES.length] || AVATAR_SHAPES[0];
-        var color = AVATAR_COLORS[p.colorIndex % AVATAR_COLORS.length] || AVATAR_COLORS[1];
-        var face = AVATAR_FACES[p.faceIndex % AVATAR_FACES.length] || AVATAR_FACES[0];
-        return '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">' +
-          shape.path.replace('COLOR', color.hex) +
-          face.svg +
-          '</svg>';
+      function buildAvatarSVG(p) {
+        var s = AVATAR_SHAPES[p.shapeIndex % AVATAR_SHAPES.length] || AVATAR_SHAPES[0];
+        var c = AVATAR_COLORS[p.colorIndex % AVATAR_COLORS.length] || AVATAR_COLORS[1];
+        var f = AVATAR_FACES[p.faceIndex % AVATAR_FACES.length] || AVATAR_FACES[0];
+        return '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">' + s.path.replace('COLOR', c.hex) + f.svg + '</svg>';
       }
 
       function renderProfile() {
-        normalizeProfile();
         var svg = buildAvatarSVG(state.profile);
-        var headerAvatar = document.getElementById('headerAvatarBtn');
-        if (headerAvatar) {
-          headerAvatar.innerHTML = svg;
-          headerAvatar.title = state.profile.name ? state.profile.name : 'Profil & Avatar';
-        }
-        var previewBox = document.getElementById('avatarPreviewBox');
-        if (previewBox) previewBox.innerHTML = svg;
+        var ha = document.getElementById('headerAvatarBtn');
+        if (ha) { ha.innerHTML = svg; ha.title = state.profile.name || 'Profil & Avatar'; }
+        var pb = document.getElementById('avatarPreviewBox');
+        if (pb) pb.innerHTML = svg;
+        var sv = document.getElementById('shapeValueText');
+        if (sv) sv.textContent = AVATAR_SHAPES[state.profile.shapeIndex].name;
+        var cv = document.getElementById('colorValueText');
+        if (cv) cv.textContent = AVATAR_COLORS[state.profile.colorIndex].name;
+        var fv = document.getElementById('faceValueText');
+        if (fv) fv.textContent = AVATAR_FACES[state.profile.faceIndex].name;
+        var dn = document.getElementById('profileDisplayName');
+        if (dn) dn.textContent = state.profile.name || 'Noch kein Name eingetragen';
+        var ni = document.getElementById('profileNameInput');
+        if (ni && document.activeElement !== ni) ni.value = state.profile.name || '';
+      }
 
-        var shapeEl = document.getElementById('shapeValueText');
-        if (shapeEl) shapeEl.textContent = AVATAR_SHAPES[state.profile.shapeIndex].name;
-        var colorEl = document.getElementById('colorValueText');
-        if (colorEl) colorEl.textContent = AVATAR_COLORS[state.profile.colorIndex].name;
-        var faceEl = document.getElementById('faceValueText');
-        if (faceEl) faceEl.textContent = AVATAR_FACES[state.profile.faceIndex].name;
+      // ===== CONFIRM MODAL =====
+      function openConfirm(title, message, onOk, okLabel) {
+        confirmCallback = onOk;
+        var t = document.getElementById('confirmTitle');
+        var m = document.getElementById('confirmMessage');
+        var ok = document.getElementById('confirmOkBtn');
+        var modal = document.getElementById('confirmModal');
+        if (t) t.textContent = title;
+        if (m) m.textContent = message;
+        if (ok) ok.textContent = okLabel || 'Ja, alles löschen';
+        if (modal) modal.classList.add('open');
+      }
 
-        var nameDisplay = document.getElementById('profileDisplayName');
-        if (nameDisplay) nameDisplay.textContent = state.profile.name ? state.profile.name : 'Noch kein Name eingetragen';
-
-        var nameInput = document.getElementById('profileNameInput');
-        if (nameInput && document.activeElement !== nameInput) {
-          nameInput.value = state.profile.name || '';
-        }
+      function closeConfirm() {
+        var modal = document.getElementById('confirmModal');
+        if (modal) modal.classList.remove('open');
+        confirmCallback = null;
       }
 
       // ===== NAVIGATION =====
       function switchTab(tab) {
-        if (activeTab !== 'settings' && tab === 'settings') {
-          previousTab = activeTab;
-        }
+        if (activeTab !== 'settings' && tab === 'settings') previousTab = activeTab;
         activeTab = tab;
 
         var views = document.querySelectorAll('.view');
@@ -1740,163 +2143,155 @@
         if (tab === 'expenses') renderExpenses();
         if (tab === 'settings') {
           renderProfile();
+          renderCloudUI();
           var sb = document.getElementById('settingsBudgetInput');
           if (sb) sb.value = state.monthlyBudget > 0 ? String(state.monthlyBudget).replace('.', ',') : '';
         }
+        updateListBadge();
         window.scrollTo({ top: 0, behavior: 'auto' });
       }
 
-      // ===== CONFIRM MODAL =====
-      function openConfirm(title, message, onOk) {
-        confirmCallback = onOk;
-        document.getElementById('confirmTitle').textContent = title;
-        document.getElementById('confirmMessage').textContent = message;
-        document.getElementById('confirmModal').classList.add('open');
-      }
-
-      function closeConfirm() {
-        document.getElementById('confirmModal').classList.remove('open');
-        confirmCallback = null;
-      }
-
-      function getDishById(id) {
-        for (var i = 0; i < state.dishes.length; i++) {
-          if (state.dishes[i].id === id) return state.dishes[i];
-        }
-        return null;
-      }
-
-      // ===== SHOPPING LIST HELPERS =====
-      function addIngredientToList(rawName, qty) {
-        var name = capitalizeFirst(rawName);
-        if (!name) return null;
-        var amount = Math.max(1, Number(qty) || 1);
-        var key = name.toLowerCase();
-        for (var i = 0; i < state.shoppingList.length; i++) {
-          if (state.shoppingList[i].name.toLowerCase() === key) {
-            state.shoppingList[i].qty = (state.shoppingList[i].qty || 1) + amount;
-            state.shoppingList[i].checked = false;
-            return { name: state.shoppingList[i].name, qty: amount };
-          }
-        }
-        state.shoppingList.push({
-          id: 'i_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-          name: name,
-          category: guessCategory(name),
-          qty: amount,
-          checked: false
-        });
-        return { name: name, qty: amount };
-      }
-
-      function removeIngredientQuantity(name, qtyToRemove) {
-        var key = String(name || '').toLowerCase();
-        var rem = Number(qtyToRemove) || 1;
-        for (var i = state.shoppingList.length - 1; i >= 0; i--) {
-          if (state.shoppingList[i].name.toLowerCase() === key) {
-            state.shoppingList[i].qty = (state.shoppingList[i].qty || 1) - rem;
-            if (state.shoppingList[i].qty <= 0) {
-              state.shoppingList.splice(i, 1);
-            }
-            break;
-          }
+      // ===== PORTION SCROLL-WHEEL MODAL =====
+      function highlightPortion(val) {
+        var opts = document.querySelectorAll('#portionWheelScroller .alarm-wheel-option');
+        for (var i = 0; i < opts.length; i++) {
+          opts[i].classList.toggle('selected', Number(opts[i].getAttribute('data-val')) === val);
         }
       }
 
-      // ===== TAB 1: SWIPE & SCROLL WHEEL =====
-      function resetSwipeDeck(save) {
-        state.swipeDeck = shuffle(state.dishes.map(function (d) { return d.id; }));
-        if (save !== false) saveState();
-      }
-
-      function likeDishById(dishId, removeFromDeck) {
+      function openPortionWheel(dishId) {
         var dish = getDishById(dishId);
         if (!dish) return;
-        var addedItems = [];
+        pendingLike = dishId;
+        selectedPortion = 1;
+
+        var title = document.getElementById('portionWheelTitle');
+        var sub = document.getElementById('portionWheelSubtitle');
+        var scroller = document.getElementById('portionWheelScroller');
+        var modal = document.getElementById('portionWheelModal');
+        if (!scroller || !modal) return;
+
+        if (title) title.textContent = (dish.emoji || '🍽️') + ' ' + dish.name;
+        if (sub) sub.textContent = 'Wähle 1× bis 10× Portionen für die Einkaufsliste.';
+
+        scroller.innerHTML = '';
+        for (var p = 1; p <= 10; p++) {
+          (function (val) {
+            var opt = document.createElement('div');
+            opt.className = 'alarm-wheel-option' + (val === 1 ? ' selected' : '');
+            opt.textContent = val + (val === 1 ? '× Portion' : '× Portionen');
+            opt.setAttribute('data-val', String(val));
+            opt.addEventListener('click', function () {
+              selectedPortion = val;
+              scroller.scrollTo({ top: (val - 1) * 44, behavior: 'smooth' });
+              highlightPortion(val);
+            });
+            scroller.appendChild(opt);
+          })(p);
+        }
+        modal.classList.add('open');
+        scroller.scrollTop = 0;
+        highlightPortion(1);
+      }
+
+      function confirmPortionWheel() {
+        var modal = document.getElementById('portionWheelModal');
+        if (modal) modal.classList.remove('open');
+        var dish = getDishById(pendingLike);
+        pendingLike = null;
+        if (!dish) { renderSwipe(); return; }
+
+        var qty = Math.max(1, selectedPortion || 1);
         var wasNewLike = false;
         if (state.likedIds.indexOf(dish.id) === -1) {
           state.likedIds.push(dish.id);
           wasNewLike = true;
         }
+        markDishUsed(dish.id);
+        var addedItems = [];
         (dish.ingredients || []).forEach(function (ing) {
-          var added = addIngredientToList(ing, 1);
+          var added = addIngredientToList(ing, qty);
           if (added) addedItems.push(added);
         });
-        if (removeFromDeck) {
-          var idx = state.swipeDeck.indexOf(dish.id);
-          if (idx !== -1) state.swipeDeck.splice(idx, 1);
-        }
-        state.undoStack.push({
-          dishId: dish.id,
-          liked: true,
-          wasNewLike: wasNewLike,
-          addedItems: addedItems
-        });
+        var idx = state.swipeDeck.indexOf(dish.id);
+        if (idx !== -1) state.swipeDeck.splice(idx, 1);
+
+        state.undoStack.push({ dishId: dish.id, liked: true, wasNewLike: wasNewLike, addedItems: addedItems });
         saveState();
-        showToast('❤️ ' + dish.name + (addedItems.length ? ' (+' + addedItems.length + ' Zutaten)' : ''));
         renderSwipe();
+        showToast('♥ ' + qty + '× ' + dish.name + ' hinzugefügt');
       }
 
+      // ===== TAB 1: SWIPE =====
       function handleSwipeDecision(liked) {
         if (state.swipeDeck.length === 0) return;
-        var dishId = state.swipeDeck.shift();
+        var dishId = state.swipeDeck[0];
         var dish = getDishById(dishId);
-        if (!dish) {
-          renderSwipe();
-          return;
-        }
+        if (!dish) { state.swipeDeck.shift(); renderSwipe(); return; }
         if (liked) {
-          var addedItems = [];
-          var wasNewLike = false;
-          if (state.likedIds.indexOf(dish.id) === -1) {
-            state.likedIds.push(dish.id);
-            wasNewLike = true;
-          }
-          (dish.ingredients || []).forEach(function (ing) {
-            var added = addIngredientToList(ing, 1);
-            if (added) addedItems.push(added);
-          });
-          state.undoStack.push({
-            dishId: dish.id,
-            liked: true,
-            wasNewLike: wasNewLike,
-            addedItems: addedItems
-          });
-          showToast('❤️ ' + dish.name + (addedItems.length ? ' (+' + addedItems.length + ' Zutaten)' : ''));
+          openPortionWheel(dishId);
         } else {
-          state.undoStack.push({
-            dishId: dish.id,
-            liked: false,
-            wasNewLike: false,
-            addedItems: []
-          });
+          state.swipeDeck.shift();
+          state.undoStack.push({ dishId: dishId, liked: false, wasNewLike: false, addedItems: [] });
+          saveState();
+          renderSwipe();
           showToast('Übersprungen: ' + dish.name);
         }
-        saveState();
-        renderSwipe();
       }
 
       function handleUndo() {
-        if (state.undoStack.length === 0) {
-          showToast('Nichts zum Rückgängigmachen');
-          return;
-        }
+        if (state.undoStack.length === 0) { showToast('Nichts zum Rückgängigmachen'); return; }
         var last = state.undoStack.pop();
-        if (state.swipeDeck.indexOf(last.dishId) === -1) {
-          state.swipeDeck.unshift(last.dishId);
-        }
+        if (state.swipeDeck.indexOf(last.dishId) === -1) state.swipeDeck.unshift(last.dishId);
         if (last.liked) {
-          if (last.wasNewLike) {
-            state.likedIds = state.likedIds.filter(function (id) { return id !== last.dishId; });
-          }
-          (last.addedItems || []).forEach(function (item) {
-            removeIngredientQuantity(item.name, item.qty);
-          });
+          if (last.wasNewLike) state.likedIds = state.likedIds.filter(function (id) { return id !== last.dishId; });
+          (last.addedItems || []).forEach(function (it) { removeIngredientQuantity(it.name, it.qty); });
         }
         saveState();
         renderSwipe();
         var dish = getDishById(last.dishId);
         showToast('↩️ Rückgängig: ' + (dish ? dish.name : 'Gericht'));
+      }
+
+      function attachDrag(card) {
+        var startX = 0, currentX = 0, dragging = false;
+        var likeBadge = card.querySelector('.swipe-badge.like');
+        var nopeBadge = card.querySelector('.swipe-badge.nope');
+
+        function start(x) { dragging = true; startX = x; currentX = 0; card.style.transition = 'none'; }
+        function move(x) {
+          if (!dragging) return;
+          currentX = x - startX;
+          card.style.transform = 'translateX(' + currentX + 'px) rotate(' + (currentX * 0.05) + 'deg)';
+          var ratio = Math.min(1, Math.abs(currentX) / 90);
+          if (likeBadge) likeBadge.style.opacity = currentX > 0 ? String(ratio) : '0';
+          if (nopeBadge) nopeBadge.style.opacity = currentX < 0 ? String(ratio) : '0';
+        }
+        function end() {
+          if (!dragging) return;
+          dragging = false;
+          card.style.transition = 'transform 0.2s ease, opacity 0.2s ease';
+          if (currentX > 95) {
+            card.style.transform = '';
+            if (likeBadge) likeBadge.style.opacity = '0';
+            if (nopeBadge) nopeBadge.style.opacity = '0';
+            handleSwipeDecision(true);
+          } else if (currentX < -95) {
+            card.style.transform = 'translateX(-420px) rotate(-18deg)';
+            card.style.opacity = '0';
+            setTimeout(function () { handleSwipeDecision(false); }, 170);
+          } else {
+            card.style.transform = '';
+            if (likeBadge) likeBadge.style.opacity = '0';
+            if (nopeBadge) nopeBadge.style.opacity = '0';
+          }
+        }
+        card.addEventListener('touchstart', function (e) { start(e.touches[0].clientX); }, { passive: true });
+        card.addEventListener('touchmove', function (e) { move(e.touches[0].clientX); }, { passive: true });
+        card.addEventListener('touchend', end);
+        card.addEventListener('mousedown', function (e) { start(e.clientX); });
+        window.addEventListener('mousemove', function (e) { if (dragging) move(e.clientX); });
+        window.addEventListener('mouseup', function () { if (dragging) end(); });
       }
 
       function renderSwipe() {
@@ -1906,7 +2301,6 @@
         stage.innerHTML = '';
 
         state.swipeDeck = state.swipeDeck.filter(function (id) { return !!getDishById(id); });
-
         if (state.swipeDeck.length === 0) {
           var empty = document.createElement('div');
           empty.className = 'swipe-card';
@@ -1914,115 +2308,41 @@
           empty.innerHTML =
             '<div class="swipe-emoji">🎉</div>' +
             '<h2 class="swipe-name">Alles durchgeswiped!</h2>' +
-            '<p class="muted" style="margin:0 0 18px;">Du hast alle Gerichte angesehen.</p>' +
+            '<p class="muted" style="margin:0 0 18px;">Du hast alle 33 Gerichte angesehen.</p>' +
             '<button id="resetDeckBtn" class="btn btn-primary" type="button">🔄 Stapel neu mischen</button>';
           stage.appendChild(empty);
-          document.getElementById('resetDeckBtn').addEventListener('click', function () {
-            resetSwipeDeck(true);
+          var rBtn = document.getElementById('resetDeckBtn');
+          if (rBtn) rBtn.addEventListener('click', function () {
+            state.swipeDeck = shuffle(state.dishes.map(function (d) { return d.id; }));
+            saveState();
             renderSwipe();
           });
-          progress.textContent = '0 übrig';
-        } else {
-          progress.textContent = state.swipeDeck.length + ' von ' + state.dishes.length + ' übrig';
-          var topTwo = state.swipeDeck.slice(0, 2).reverse();
-          topTwo.forEach(function (dishId, idx) {
-            var dish = getDishById(dishId);
-            var isTop = idx === topTwo.length - 1;
-            var card = document.createElement('div');
-            card.className = 'swipe-card' + (isTop ? '' : ' is-back');
-
-            var chipsHtml = (dish.ingredients && dish.ingredients.length > 0)
-              ? dish.ingredients.map(function (ing) { return '<span class="chip">' + capitalizeFirst(ing) + '</span>'; }).join('')
-              : '<span class="chip">Keine Zutaten hinterlegt</span>';
-
-            card.innerHTML =
-              '<div class="swipe-badge like">WILL ICH</div>' +
-              '<div class="swipe-badge nope">NEIN</div>' +
-              '<div class="swipe-emoji">' + (dish.emoji || '🍽️') + '</div>' +
-              '<h2 class="swipe-name">' + dish.name + '</h2>' +
-              '<div class="swipe-chips">' + chipsHtml + '</div>';
-
-            if (isTop) attachDrag(card);
-            stage.appendChild(card);
-          });
+          if (progress) progress.textContent = '0 übrig';
+          return;
         }
 
-        // Render vertical scroll wheel
-        var wheel = document.getElementById('swipeWheel');
-        var wheelCount = document.getElementById('wheelCount');
-        if (wheel) {
-          wheel.innerHTML = '';
-          if (wheelCount) wheelCount.textContent = state.dishes.length + ' Gerichte';
-          state.dishes.forEach(function (dish) {
-            var row = document.createElement('button');
-            row.type = 'button';
-            row.className = 'wheel-item';
-            var isLiked = state.likedIds.indexOf(dish.id) !== -1;
-            row.innerHTML =
-              '<div class="wheel-item-left">' +
-                '<span style="font-size:18px;">' + (dish.emoji || '🍽️') + '</span>' +
-                '<span class="wheel-item-name">' + dish.name + '</span>' +
-              '</div>' +
-              '<span style="font-size:13px; color:' + (isLiked ? 'var(--success)' : 'var(--primary)') + ';">' + (isLiked ? '❤️ Gelikt' : '+ Like') + '</span>';
-            row.addEventListener('click', function () {
-              likeDishById(dish.id, false);
-            });
-            wheel.appendChild(row);
-          });
-        }
-      }
-
-      function attachDrag(card) {
-        var startX = 0;
-        var currentX = 0;
-        var dragging = false;
-        var likeBadge = card.querySelector('.swipe-badge.like');
-        var nopeBadge = card.querySelector('.swipe-badge.nope');
-
-        function start(x) {
-          dragging = true;
-          startX = x;
-          currentX = 0;
-          card.style.transition = 'none';
-        }
-        function move(x) {
-          if (!dragging) return;
-          currentX = x - startX;
-          card.style.transform = 'translateX(' + currentX + 'px) rotate(' + (currentX * 0.05) + 'deg)';
-          var ratio = Math.min(1, Math.abs(currentX) / 90);
-          if (currentX > 0) {
-            likeBadge.style.opacity = String(ratio);
-            nopeBadge.style.opacity = '0';
-          } else {
-            nopeBadge.style.opacity = String(ratio);
-            likeBadge.style.opacity = '0';
-          }
-        }
-        function end() {
-          if (!dragging) return;
-          dragging = false;
-          card.style.transition = 'transform 0.22s ease, opacity 0.22s ease';
-          if (currentX > 95) {
-            card.style.transform = 'translateX(420px) rotate(18deg)';
-            card.style.opacity = '0';
-            setTimeout(function () { handleSwipeDecision(true); }, 180);
-          } else if (currentX < -95) {
-            card.style.transform = 'translateX(-420px) rotate(-18deg)';
-            card.style.opacity = '0';
-            setTimeout(function () { handleSwipeDecision(false); }, 180);
-          } else {
-            card.style.transform = '';
-            likeBadge.style.opacity = '0';
-            nopeBadge.style.opacity = '0';
-          }
-        }
-
-        card.addEventListener('touchstart', function (e) { start(e.touches[0].clientX); }, { passive: true });
-        card.addEventListener('touchmove', function (e) { move(e.touches[0].clientX); }, { passive: true });
-        card.addEventListener('touchend', end);
-        card.addEventListener('mousedown', function (e) { start(e.clientX); });
-        window.addEventListener('mousemove', function (e) { if (dragging) move(e.clientX); });
-        window.addEventListener('mouseup', function () { if (dragging) end(); });
+        if (progress) progress.textContent = state.swipeDeck.length + ' von ' + state.dishes.length + ' übrig';
+        var topTwo = state.swipeDeck.slice(0, 2).reverse();
+        topTwo.forEach(function (dishId, idx) {
+          var dish = getDishById(dishId);
+          if (!dish) return;
+          var isTop = idx === topTwo.length - 1;
+          var card = document.createElement('div');
+          card.className = 'swipe-card' + (isTop ? '' : ' is-back');
+          var stale = getStaleInfo(dish.id);
+          var chips = (dish.ingredients || []).map(function (ing) {
+            return '<span class="chip">' + capitalizeFirst(ing) + '</span>';
+          }).join('');
+          card.innerHTML =
+            '<div class="swipe-badge like">WILL ICH</div>' +
+            '<div class="swipe-badge nope">NEIN</div>' +
+            (stale.show ? '<div class="swipe-hourglass">' + stale.label + '</div>' : '') +
+            '<div class="swipe-emoji">' + (dish.emoji || '🍽️') + '</div>' +
+            '<h2 class="swipe-name">' + dish.name + '</h2>' +
+            '<div class="swipe-chips">' + (chips || '<span class="chip">Keine Zutaten</span>') + '</div>';
+          if (isTop) attachDrag(card);
+          stage.appendChild(card);
+        });
       }
 
       // ===== TAB 2: PLAN =====
@@ -2037,19 +2357,13 @@
           var col = document.createElement('button');
           col.type = 'button';
           col.className = 'day-col' + (d.key === selectedDay ? ' selected' : '');
-
           var html = '<div class="day-col-name">' + d.short + '</div>';
           MEALS.forEach(function (m) {
             var dish = plan[m.key] ? getDishById(plan[m.key]) : null;
-            html += dish
-              ? '<div class="day-col-emoji">' + (dish.emoji || '🍽️') + '</div>'
-              : '<div class="day-col-emoji empty">·</div>';
+            html += dish ? '<div class="day-col-emoji">' + (dish.emoji || '🍽️') + '</div>' : '<div class="day-col-emoji empty">·</div>';
           });
           col.innerHTML = html;
-          col.addEventListener('click', function () {
-            selectedDay = d.key;
-            renderPlan();
-          });
+          col.addEventListener('click', function () { selectedDay = d.key; renderPlan(); });
           grid.appendChild(col);
         });
 
@@ -2061,71 +2375,27 @@
           var dish = dayPlan[m.key] ? getDishById(dayPlan[m.key]) : null;
           var slot = document.createElement('div');
           slot.className = 'meal-slot';
-
-          var info = document.createElement('div');
-          info.className = 'meal-slot-info';
-          info.innerHTML =
-            '<div class="meal-slot-label">' + m.icon + ' ' + m.label + '</div>' +
-            '<div class="meal-slot-value">' + (dish ? (dish.emoji || '🍽️') + ' ' + dish.name : '<span class="muted">+ Auswählen</span>') + '</div>';
-          slot.appendChild(info);
-
+          slot.innerHTML =
+            '<div class="meal-slot-info">' +
+              '<div class="meal-slot-label">' + m.icon + ' ' + m.label + '</div>' +
+              '<div class="meal-slot-value">' + (dish ? (dish.emoji || '🍽️') + ' ' + dish.name : '<span class="muted">+ Auswählen</span>') + '</div>' +
+            '</div>';
           if (dish) {
-            var delBtn = document.createElement('button');
-            delBtn.type = 'button';
-            delBtn.className = 'del-x';
-            delBtn.textContent = '✕';
-            delBtn.addEventListener('click', function (e) {
+            var del = document.createElement('button');
+            del.type = 'button';
+            del.className = 'del-x';
+            del.textContent = '✕';
+            del.addEventListener('click', function (e) {
               e.stopPropagation();
               state.weeklyPlan[selectedDay][m.key] = null;
               saveState();
               renderPlan();
             });
-            slot.appendChild(delBtn);
+            slot.appendChild(del);
           }
-
-          slot.addEventListener('click', function () {
-            openMealPicker(selectedDay, m.key);
-          });
+          slot.addEventListener('click', function () { openMealPicker(selectedDay, m.key); });
           detail.appendChild(slot);
         });
-      }
-
-      function openMealPicker(dayKey, mealKey) {
-        currentPicker = { dayKey: dayKey, mealKey: mealKey };
-        var dayObj = DAYS.find(function (d) { return d.key === dayKey; });
-        var mealObj = MEALS.find(function (m) { return m.key === mealKey; });
-        document.getElementById('mealPickerTitle').textContent = (dayObj ? dayObj.full : '') + ' · ' + (mealObj ? mealObj.icon + ' ' + mealObj.label : '');
-
-        var body = document.getElementById('mealPickerBody');
-        body.innerHTML = '';
-
-        var likedDishes = state.likedIds.map(getDishById).filter(Boolean);
-        var otherDishes = state.dishes.filter(function (d) { return state.likedIds.indexOf(d.id) === -1; });
-
-        var h1 = document.createElement('div');
-        h1.className = 'cat-header';
-        h1.textContent = 'Momentan gelikte Gerichte';
-        body.appendChild(h1);
-
-        if (likedDishes.length === 0) {
-          var hint = document.createElement('div');
-          hint.className = 'muted';
-          hint.style.marginBottom = '10px';
-          hint.textContent = 'Noch keine Gerichte gelikt – swipe zuerst im Tab „Swipe“ oder wähle unten ein Gericht.';
-          body.appendChild(hint);
-        } else {
-          likedDishes.forEach(function (dish) { body.appendChild(createPickBtn(dish)); });
-        }
-
-        if (otherDishes.length > 0) {
-          var h2 = document.createElement('div');
-          h2.className = 'cat-header';
-          h2.textContent = 'Alle anderen Gerichte';
-          body.appendChild(h2);
-          otherDishes.forEach(function (dish) { body.appendChild(createPickBtn(dish)); });
-        }
-
-        document.getElementById('mealPickerModal').classList.add('open');
       }
 
       function createPickBtn(dish) {
@@ -2135,33 +2405,105 @@
         btn.innerHTML = '<span style="font-size:20px;">' + (dish.emoji || '🍽️') + '</span><span>' + dish.name + '</span>';
         btn.addEventListener('click', function () {
           if (!currentPicker) return;
-          if (!state.weeklyPlan[currentPicker.dayKey]) {
-            state.weeklyPlan[currentPicker.dayKey] = { fruehstueck: null, mittag: null, abend: null };
-          }
+          if (!state.weeklyPlan[currentPicker.dayKey]) state.weeklyPlan[currentPicker.dayKey] = { fruehstueck: null, mittag: null, abend: null };
           state.weeklyPlan[currentPicker.dayKey][currentPicker.mealKey] = dish.id;
+          markDishUsed(dish.id);
           saveState();
-          document.getElementById('mealPickerModal').classList.remove('open');
+          var modal = document.getElementById('mealPickerModal');
+          if (modal) modal.classList.remove('open');
           renderPlan();
           showToast(dish.name + ' eingeplant');
         });
         return btn;
       }
 
+      function openMealPicker(dayKey, mealKey) {
+        currentPicker = { dayKey: dayKey, mealKey: mealKey };
+        var dayObj = DAYS.find(function (d) { return d.key === dayKey; });
+        var mealObj = MEALS.find(function (m) { return m.key === mealKey; });
+        var title = document.getElementById('mealPickerTitle');
+        var body = document.getElementById('mealPickerBody');
+        var modal = document.getElementById('mealPickerModal');
+        if (!body || !modal) return;
+
+        if (title) title.textContent = (dayObj ? dayObj.full : '') + ' · ' + (mealObj ? mealObj.icon + ' ' + mealObj.label : '');
+        body.innerHTML = '';
+
+        var liked = state.likedIds.map(getDishById).filter(Boolean);
+        var others = state.dishes.filter(function (d) { return state.likedIds.indexOf(d.id) === -1; });
+
+        var h1 = document.createElement('div');
+        h1.className = 'cat-header';
+        h1.textContent = 'Gelikte Gerichte';
+        body.appendChild(h1);
+        if (liked.length === 0) {
+          var hint = document.createElement('div');
+          hint.className = 'muted';
+          hint.style.marginBottom = '10px';
+          hint.textContent = 'Noch keine gelikten Gerichte – wähle einfach unten aus.';
+          body.appendChild(hint);
+        } else {
+          liked.forEach(function (d) { body.appendChild(createPickBtn(d)); });
+        }
+
+        if (others.length > 0) {
+          var h2 = document.createElement('div');
+          h2.className = 'cat-header';
+          h2.textContent = 'Alle anderen Gerichte';
+          body.appendChild(h2);
+          others.forEach(function (d) { body.appendChild(createPickBtn(d)); });
+        }
+        modal.classList.add('open');
+      }
+
       // ===== TAB 3: LISTE =====
-      function populateCategorySelect() {
-        var sel = document.getElementById('newItemCat');
-        if (!sel) return;
-        sel.innerHTML = '';
-        CATEGORIES.forEach(function (cat) {
-          var opt = document.createElement('option');
-          opt.value = cat;
-          opt.textContent = cat;
-          sel.appendChild(opt);
+      function createShoppingRow(item) {
+        var row = document.createElement('div');
+        row.className = 'list-item' + (item.checked ? ' is-completed' : '');
+
+        var check = document.createElement('button');
+        check.type = 'button';
+        check.className = 'check-btn' + (item.checked ? ' checked' : '');
+        check.textContent = item.checked ? '✓' : '';
+        check.addEventListener('click', function () { item.checked = !item.checked; saveState(); renderList(); });
+
+        var name = document.createElement('div');
+        name.className = 'list-item-name' + (item.checked ? ' checked' : '');
+        name.textContent = capitalizeFirst(item.name);
+
+        var qtyCtrl = document.createElement('div');
+        qtyCtrl.className = 'qty-control';
+        var minus = document.createElement('button');
+        minus.type = 'button'; minus.className = 'qty-btn'; minus.textContent = '−';
+        minus.addEventListener('click', function () { item.qty = Math.max(1, (item.qty || 1) - 1); saveState(); renderList(); });
+        var qVal = document.createElement('span');
+        qVal.className = 'qty-val'; qVal.textContent = String(item.qty || 1);
+        var plus = document.createElement('button');
+        plus.type = 'button'; plus.className = 'qty-btn'; plus.textContent = '+';
+        plus.addEventListener('click', function () { item.qty = (item.qty || 1) + 1; saveState(); renderList(); });
+        qtyCtrl.appendChild(minus); qtyCtrl.appendChild(qVal); qtyCtrl.appendChild(plus);
+
+        var del = document.createElement('button');
+        del.type = 'button'; del.className = 'del-x'; del.textContent = '✕';
+        del.addEventListener('click', function () {
+          state.shoppingList = state.shoppingList.filter(function (x) { return x.id !== item.id; });
+          saveState(); renderList();
         });
+
+        row.appendChild(check); row.appendChild(name); row.appendChild(qtyCtrl); row.appendChild(del);
+        return row;
       }
 
       function renderList() {
+        normalizeShoppingList();
         var container = document.getElementById('shoppingListContainer');
+        var clearCheckedBtn = document.getElementById('clearCheckedBtn');
+        var clearAllBtn = document.getElementById('clearAllListBtn');
+        var openItems = state.shoppingList.filter(function (i) { return !i.checked; });
+        var checkedItems = state.shoppingList.filter(function (i) { return !!i.checked; });
+
+        if (clearCheckedBtn) clearCheckedBtn.style.display = checkedItems.length > 0 ? 'inline-flex' : 'none';
+        if (clearAllBtn) clearAllBtn.style.display = state.shoppingList.length > 0 ? 'inline-flex' : 'none';
         if (!container) return;
         container.innerHTML = '';
 
@@ -2170,155 +2512,136 @@
           return;
         }
 
-        CATEGORIES.forEach(function (cat) {
-          var items = state.shoppingList.filter(function (it) { return (it.category || 'Sonstiges') === cat; });
-          if (items.length === 0) return;
-
-          var header = document.createElement('div');
-          header.className = 'cat-header';
-          header.textContent = cat;
-          container.appendChild(header);
-
-          items.forEach(function (item) {
-            var row = document.createElement('div');
-            row.className = 'list-item';
-
-            var checkBtn = document.createElement('button');
-            checkBtn.type = 'button';
-            checkBtn.className = 'check-btn' + (item.checked ? ' checked' : '');
-            checkBtn.textContent = item.checked ? '✓' : '';
-            checkBtn.addEventListener('click', function () {
-              item.checked = !item.checked;
-              saveState();
-              renderList();
-            });
-
-            var nameEl = document.createElement('div');
-            nameEl.className = 'list-item-name' + (item.checked ? ' checked' : '');
-            nameEl.textContent = capitalizeFirst(item.name);
-
-            var qtyCtrl = document.createElement('div');
-            qtyCtrl.className = 'qty-control';
-            var minus = document.createElement('button');
-            minus.type = 'button';
-            minus.className = 'qty-btn';
-            minus.textContent = '−';
-            minus.addEventListener('click', function () {
-              item.qty = Math.max(1, (item.qty || 1) - 1);
-              saveState();
-              renderList();
-            });
-            var qtyVal = document.createElement('span');
-            qtyVal.className = 'qty-val';
-            qtyVal.textContent = String(item.qty || 1);
-            var plus = document.createElement('button');
-            plus.type = 'button';
-            plus.className = 'qty-btn';
-            plus.textContent = '+';
-            plus.addEventListener('click', function () {
-              item.qty = (item.qty || 1) + 1;
-              saveState();
-              renderList();
-            });
-            qtyCtrl.appendChild(minus);
-            qtyCtrl.appendChild(qtyVal);
-            qtyCtrl.appendChild(plus);
-
-            var del = document.createElement('button');
-            del.type = 'button';
-            del.className = 'del-x';
-            del.textContent = '✕';
-            del.addEventListener('click', function () {
-              state.shoppingList = state.shoppingList.filter(function (x) { return x.id !== item.id; });
-              saveState();
-              renderList();
-            });
-
-            row.appendChild(checkBtn);
-            row.appendChild(nameEl);
-            row.appendChild(qtyCtrl);
-            row.appendChild(del);
-            container.appendChild(row);
+        if (openItems.length > 0) {
+          CATEGORIES.forEach(function (cat) {
+            var items = openItems.filter(function (it) { return (it.category || 'Sonstiges') === cat; });
+            if (items.length === 0) return;
+            var h = document.createElement('div');
+            h.className = 'cat-header';
+            h.textContent = cat;
+            container.appendChild(h);
+            items.forEach(function (it) { container.appendChild(createShoppingRow(it)); });
           });
-        });
+        } else {
+          container.innerHTML = '<div class="muted" style="text-align:center; padding:8px 0;">Alle Artikel abgehakt!</div>';
+        }
+
+        if (checkedItems.length > 0) {
+          var sec = document.createElement('div');
+          sec.className = 'completed-section';
+          var ch = document.createElement('div');
+          ch.className = 'completed-header';
+          ch.textContent = '✓ Erledigt (' + checkedItems.length + ')';
+          sec.appendChild(ch);
+          checkedItems.forEach(function (it) { sec.appendChild(createShoppingRow(it)); });
+          container.appendChild(sec);
+        }
       }
 
       // ===== TAB 4: GERICHTE =====
       function renderDishes() {
         var container = document.getElementById('dishesListContainer');
-        var q = (document.getElementById('dishSearchInput').value || '').trim().toLowerCase();
+        var searchEl = document.getElementById('dishSearchInput');
+        var badge = document.getElementById('dishCountBadge');
         if (!container) return;
-        container.innerHTML = '';
+        var q = searchEl ? String(searchEl.value || '').trim().toLowerCase() : '';
 
         var filtered = state.dishes.filter(function (d) {
-          return !q || d.name.toLowerCase().indexOf(q) !== -1;
+          if (dishFilter === 'liked' && state.likedIds.indexOf(d.id) === -1) return false;
+          if (!q) return true;
+          var inName = d.name.toLowerCase().indexOf(q) !== -1;
+          var inIng = (d.ingredients || []).some(function (i) { return i.toLowerCase().indexOf(q) !== -1; });
+          return inName || inIng;
         });
 
+        if (badge) badge.textContent = String(filtered.length);
+        container.innerHTML = '';
+
         if (filtered.length === 0) {
-          container.innerHTML = '<div class="muted" style="text-align:center; padding:16px 0;">Kein Gericht gefunden.</div>';
+          container.innerHTML = '<div class="muted" style="text-align:center; padding:16px 0;">Keine Gerichte gefunden.</div>';
           return;
         }
 
         filtered.forEach(function (dish) {
+          var isLiked = state.likedIds.indexOf(dish.id) !== -1;
           var row = document.createElement('div');
           row.className = 'dish-item';
-
-          var info = document.createElement('div');
-          info.className = 'dish-info';
-          var count = (dish.ingredients || []).length;
-          info.innerHTML =
-            '<span class="dish-emoji">' + (dish.emoji || '🍽️') + '</span>' +
-            '<div class="dish-meta">' +
-              '<div class="dish-name">' + dish.name + '</div>' +
-              '<div class="dish-count">' + count + (count === 1 ? ' Zutat' : ' Zutaten') + '</div>' +
+          row.innerHTML =
+            '<div class="dish-info">' +
+              '<span class="dish-emoji">' + (dish.emoji || '🍽️') + '</span>' +
+              '<div class="dish-meta">' +
+                '<div class="dish-name">' + dish.name + '</div>' +
+                '<div class="dish-count">' + (dish.ingredients || []).length + ' Zutaten</div>' +
+              '</div>' +
             '</div>';
 
           var actions = document.createElement('div');
           actions.className = 'dish-actions';
+
+          var likeBtn = document.createElement('button');
+          likeBtn.type = 'button';
+          likeBtn.className = 'btn btn-sm ' + (isLiked ? 'btn-primary' : 'btn-soft');
+          likeBtn.textContent = isLiked ? '♥' : '♡';
+          likeBtn.addEventListener('click', function () {
+            var idx = state.likedIds.indexOf(dish.id);
+            if (idx === -1) { state.likedIds.push(dish.id); markDishUsed(dish.id); }
+            else { state.likedIds.splice(idx, 1); }
+            saveState(); renderDishes();
+          });
 
           var addBtn = document.createElement('button');
           addBtn.type = 'button';
           addBtn.className = 'btn btn-success btn-sm';
           addBtn.textContent = '+ Liste';
           addBtn.addEventListener('click', function () {
-            if (!dish.ingredients || dish.ingredients.length === 0) {
-              showToast('Keine Zutaten bei ' + dish.name);
-              return;
-            }
-            dish.ingredients.forEach(function (ing) { addIngredientToList(ing, 1); });
+            markDishUsed(dish.id);
+            (dish.ingredients || []).forEach(function (ing) { addIngredientToList(ing, 1); });
             saveState();
             showToast('Zutaten von ' + dish.name + ' hinzugefügt');
           });
 
-          var delBtn = document.createElement('button');
-          delBtn.type = 'button';
-          delBtn.className = 'del-x';
-          delBtn.textContent = '✕';
-          delBtn.addEventListener('click', function () {
-            openConfirm('Gericht löschen?', 'Möchtest du „' + dish.name + '“ wirklich entfernen?', function () {
-              state.dishes = state.dishes.filter(function (d) { return d.id !== dish.id; });
-              state.likedIds = state.likedIds.filter(function (id) { return id !== dish.id; });
-              state.swipeDeck = state.swipeDeck.filter(function (id) { return id !== dish.id; });
-              saveState();
-              renderDishes();
-              showToast(dish.name + ' gelöscht');
-            });
-          });
-
+          actions.appendChild(likeBtn);
           actions.appendChild(addBtn);
-          actions.appendChild(delBtn);
-          row.appendChild(info);
           row.appendChild(actions);
           container.appendChild(row);
         });
       }
 
       // ===== TAB 5: AUSGABEN =====
+      function renderStoreQuickChips() {
+        var wrap = document.getElementById('storeQuickChips');
+        var noteInput = document.getElementById('expNote');
+        if (!wrap || !noteInput) return;
+
+        var defaults = ['Rewe', 'Lidl', 'Bäcker', 'Lieferdienst'];
+        var seen = {};
+        var chips = [];
+        defaults.forEach(function (d) { seen[d.toLowerCase()] = true; chips.push(d); });
+        for (var i = state.expenses.length - 1; i >= 0 && chips.length < 8; i--) {
+          var n = capitalizeFirst(state.expenses[i].note || '');
+          if (n && n.toLowerCase() !== 'einkauf' && !seen[n.toLowerCase()]) {
+            seen[n.toLowerCase()] = true;
+            chips.push(n);
+          }
+        }
+        wrap.innerHTML = '';
+        chips.forEach(function (label) {
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'store-chip';
+          btn.textContent = label;
+          btn.addEventListener('click', function () { noteInput.value = label; noteInput.focus(); });
+          wrap.appendChild(btn);
+        });
+      }
+
       function renderExpenses() {
         var now = new Date();
         var currentYear = now.getFullYear();
         var currentMonth = now.getMonth();
         if (selectedMonth > currentMonth) selectedMonth = currentMonth;
+
+        renderStoreQuickChips();
 
         var monthKey = currentYear + '-' + String(selectedMonth + 1).padStart(2, '0');
         var monthExpenses = state.expenses.filter(function (e) {
@@ -2327,122 +2650,96 @@
           return String(b.date || '').localeCompare(String(a.date || ''));
         });
 
-        var monthTotal = monthExpenses.reduce(function (sum, e) { return sum + (Number(e.amount) || 0); }, 0);
+        var monthTotal = monthExpenses.reduce(function (s, e) { return s + (Number(e.amount) || 0); }, 0);
         document.getElementById('selectedMonthLabel').textContent = MONTHS[selectedMonth] + ' ' + currentYear;
         document.getElementById('selectedMonthTotal').textContent = formatEuro(monthTotal);
         document.getElementById('selectedMonthCount').textContent = monthExpenses.length + (monthExpenses.length === 1 ? ' Einkauf' : ' Einkäufe');
 
-        // Dynamic monthly average across all recorded months (YYYY-MM)
         var byMonth = {};
         state.expenses.forEach(function (e) {
           var mk = String(e.date || '').slice(0, 7);
-          if (/^\d{4}-\d{2}$/.test(mk)) {
-            byMonth[mk] = (byMonth[mk] || 0) + (Number(e.amount) || 0);
-          }
+          if (/^\d{4}-\d{2}$/.test(mk)) byMonth[mk] = (byMonth[mk] || 0) + (Number(e.amount) || 0);
         });
-        var monthKeys = Object.keys(byMonth);
-        var avgVal = monthKeys.length > 0
-          ? monthKeys.reduce(function (s, k) { return s + byMonth[k]; }, 0) / monthKeys.length
-          : 0;
-        document.getElementById('avgMonthlyVal').textContent = formatEuro(avgVal);
-        document.getElementById('avgMonthlyHint').textContent = 'aus ' + monthKeys.length + (monthKeys.length === 1 ? ' Monat' : ' Monaten');
+        var mKeys = Object.keys(byMonth);
+        var avg = mKeys.length > 0 ? mKeys.reduce(function (s, k) { return s + byMonth[k]; }, 0) / mKeys.length : 0;
+        document.getElementById('avgMonthlyVal').textContent = formatEuro(avg);
+        document.getElementById('avgMonthlyHint').textContent = 'aus ' + mKeys.length + (mKeys.length === 1 ? ' Monat' : ' Monaten');
 
-        // Adjustable monthly budget progress bar
         var budget = Number(state.monthlyBudget) || 0;
-        var budgetWrap = document.getElementById('budgetBarWrap');
-        var budgetCardVal = document.getElementById('budgetCardVal');
+        var wrap = document.getElementById('budgetBarWrap');
+        var cardVal = document.getElementById('budgetCardVal');
+        var dailyHint = document.getElementById('dailyBudgetHint');
         if (budget > 0) {
-          budgetCardVal.textContent = formatEuro(budget);
-          budgetWrap.style.display = 'block';
+          cardVal.textContent = formatEuro(budget);
+          wrap.style.display = 'block';
           var pct = (monthTotal / budget) * 100;
           var fill = document.getElementById('budgetBarFill');
           fill.style.width = Math.min(100, Math.max(0, pct)) + '%';
           fill.classList.remove('is-warn', 'is-over');
-          var statusEl = document.getElementById('budgetStatusText');
+          var remaining = budget - monthTotal;
+          var daysInMonth = new Date(currentYear, selectedMonth + 1, 0).getDate();
+          var remDays = selectedMonth === currentMonth ? Math.max(1, daysInMonth - now.getDate() + 1) : 1;
+
           if (monthTotal > budget) {
             fill.classList.add('is-over');
-            statusEl.textContent = formatEuro(monthTotal - budget) + ' über Limit';
+            document.getElementById('budgetStatusText').textContent = formatEuro(monthTotal - budget) + ' über Limit';
+            dailyHint.textContent = '0,00 € / Tag';
           } else {
             if (pct >= 80) fill.classList.add('is-warn');
-            statusEl.textContent = 'Noch ' + formatEuro(budget - monthTotal) + ' übrig';
+            document.getElementById('budgetStatusText').textContent = 'Noch ' + formatEuro(remaining) + ' übrig';
+            dailyHint.textContent = formatEuro(remaining / remDays) + ' / Tag';
           }
           document.getElementById('budgetPercentText').textContent = Math.round(pct) + ' %';
         } else {
-          budgetCardVal.textContent = 'Kein Limit';
-          budgetWrap.style.display = 'none';
+          cardVal.textContent = 'Kein Limit';
+          wrap.style.display = 'none';
+          dailyHint.textContent = 'Einstellbar';
         }
 
-        // Year calendar grid
-        var yearTotal = 0;
         var yearGrid = document.getElementById('yearGrid');
         yearGrid.innerHTML = '';
-
+        var yearTotal = 0;
         for (var m = 0; m <= currentMonth; m++) {
-          (function (idx) {
-            var mk = currentYear + '-' + String(idx + 1).padStart(2, '0');
-            var mSum = state.expenses.filter(function (e) {
-              return String(e.date || '').indexOf(mk) === 0;
-            }).reduce(function (s, e) { return s + (Number(e.amount) || 0); }, 0);
-            yearTotal += mSum;
-
+          var mk2 = currentYear + '-' + String(m + 1).padStart(2, '0');
+          var mSum = byMonth[mk2] || 0;
+          yearTotal += mSum;
+          (function (mIdx, sumVal) {
             var tile = document.createElement('button');
             tile.type = 'button';
-            tile.className = 'month-tile' + (idx === selectedMonth ? ' active' : '');
-            tile.innerHTML =
-              '<div class="month-name">' + MONTHS_SHORT[idx] + '</div>' +
-              '<div class="month-amount">' + formatEuro(mSum) + '</div>';
-            tile.addEventListener('click', function () {
-              selectedMonth = idx;
-              renderExpenses();
-            });
+            tile.className = 'month-tile' + (mIdx === selectedMonth ? ' active' : '');
+            tile.innerHTML = '<div class="month-name">' + MONTHS_SHORT[mIdx] + '</div><div class="month-amount">' + formatEuro(sumVal) + '</div>';
+            tile.addEventListener('click', function () { selectedMonth = mIdx; renderExpenses(); });
             yearGrid.appendChild(tile);
-          })(m);
+          })(m, mSum);
         }
         document.getElementById('yearTotalPill').textContent = formatEuro(yearTotal);
 
         document.getElementById('expenseListHeading').textContent = 'Einkäufe im ' + MONTHS[selectedMonth];
-        var listContainer = document.getElementById('expenseListContainer');
-        listContainer.innerHTML = '';
+        var listEl = document.getElementById('expenseListContainer');
+        listEl.innerHTML = '';
         if (monthExpenses.length === 0) {
-          listContainer.innerHTML = '<div class="muted" style="text-align:center; padding:12px 0;">Keine Einkäufe in diesem Monat.</div>';
+          listEl.innerHTML = '<div class="muted" style="text-align:center; padding:12px 0;">Keine Einkäufe in diesem Monat.</div>';
           return;
         }
-
-        monthExpenses.forEach(function (ex) {
+        monthExpenses.forEach(function (exp) {
           var row = document.createElement('div');
           row.className = 'expense-entry';
-          var parts = String(ex.date || '').split('-');
-          var dateFmt = parts.length === 3 ? parts[2] + '.' + parts[1] + '.' + parts[0] : ex.date;
-
-          var left = document.createElement('div');
-          left.style.minWidth = '0';
-          left.style.flex = '1';
-          left.innerHTML =
-            '<div style="font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">' + (ex.note || 'Einkauf') + '</div>' +
-            '<div class="muted" style="font-size:12px;">' + dateFmt + '</div>';
-
-          var right = document.createElement('div');
-          right.style.display = 'flex';
-          right.style.alignItems = 'center';
-          right.style.gap = '10px';
-          right.style.flexShrink = '0';
-          right.innerHTML = '<span style="font-weight:800;">' + formatEuro(ex.amount) + '</span>';
-
+          var dParts = String(exp.date || '').split('-');
+          var dateFmt = dParts.length === 3 ? (dParts[2] + '.' + dParts[1] + '.' + dParts[0]) : exp.date;
+          row.innerHTML =
+            '<div style="min-width:0; flex:1;">' +
+              '<div style="font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">' + (exp.note || 'Einkauf') + '</div>' +
+              '<div class="muted">' + dateFmt + '</div>' +
+            '</div>' +
+            '<div style="font-weight:800; white-space:nowrap;">' + formatEuro(exp.amount) + '</div>';
           var del = document.createElement('button');
-          del.type = 'button';
-          del.className = 'del-x';
-          del.textContent = '✕';
+          del.type = 'button'; del.className = 'del-x'; del.textContent = '✕';
           del.addEventListener('click', function () {
-            state.expenses = state.expenses.filter(function (x) { return x.id !== ex.id; });
-            saveState();
-            renderExpenses();
-            showToast('Einkauf gelöscht');
+            state.expenses = state.expenses.filter(function (x) { return x.id !== exp.id; });
+            saveState(); renderExpenses(); showToast('Eintrag gelöscht');
           });
-
-          right.appendChild(del);
-          row.appendChild(left);
-          row.appendChild(right);
-          listContainer.appendChild(row);
+          row.appendChild(del);
+          listEl.appendChild(row);
         });
       }
 
@@ -2450,12 +2747,12 @@
       function buildBackupJSON() {
         return JSON.stringify({
           app: 'Happa-App',
-          version: 4,
+          version: 5,
           exportedAt: new Date().toISOString(),
           data: {
             dishes: state.dishes,
             likedIds: state.likedIds,
-            undoStack: state.undoStack,
+            lastUsedMap: state.lastUsedMap,
             shoppingList: state.shoppingList,
             weeklyPlan: state.weeklyPlan,
             expenses: state.expenses,
@@ -2470,16 +2767,14 @@
         try {
           var parsed = JSON.parse(raw);
           var d = parsed.data || parsed;
-          if (!d || typeof d !== 'object') throw new Error('Ungültiges Format');
+          if (!d || typeof d !== 'object') throw new Error('Ungültig');
           if (Array.isArray(d.dishes) && d.dishes.length > 0) state.dishes = d.dishes;
           if (Array.isArray(d.likedIds)) state.likedIds = d.likedIds;
-          if (Array.isArray(d.undoStack)) state.undoStack = d.undoStack;
+          if (d.lastUsedMap && typeof d.lastUsedMap === 'object') state.lastUsedMap = d.lastUsedMap;
           if (Array.isArray(d.shoppingList)) state.shoppingList = d.shoppingList;
           if (d.weeklyPlan && typeof d.weeklyPlan === 'object') state.weeklyPlan = Object.assign(createEmptyWeekPlan(), d.weeklyPlan);
           if (Array.isArray(d.expenses)) state.expenses = d.expenses;
-          if (typeof d.monthlyBudget === 'number' && !isNaN(d.monthlyBudget) && d.monthlyBudget >= 0) {
-            state.monthlyBudget = d.monthlyBudget;
-          }
+          if (typeof d.monthlyBudget === 'number' && !isNaN(d.monthlyBudget) && d.monthlyBudget >= 0) state.monthlyBudget = d.monthlyBudget;
           if (d.profile && typeof d.profile === 'object') {
             state.profile = {
               name: typeof d.profile.name === 'string' ? d.profile.name : '',
@@ -2489,14 +2784,15 @@
             };
           }
           if (typeof d.darkMode === 'boolean') state.darkMode = d.darkMode;
-          resetSwipeDeck(false);
+          normalizeShoppingList();
+          state.swipeDeck = shuffle(state.dishes.map(function (x) { return x.id; }));
           saveState();
           applyTheme();
           renderProfile();
-          showToast('Backup erfolgreich importiert!');
           switchTab('swipe');
+          showToast('Backup erfolgreich importiert!');
         } catch (err) {
-          showToast('Fehler beim Importieren der JSON-Daten');
+          showToast('Fehler beim JSON-Import');
         }
       }
 
@@ -2505,190 +2801,138 @@
         loadState();
         applyTheme();
         renderProfile();
-        populateCategorySelect();
+        updateListBadge();
 
-        var expDate = document.getElementById('expDate');
-        if (expDate) expDate.value = getTodayISO();
+        // Populate category select
+        var catSel = document.getElementById('newItemCat');
+        if (catSel) {
+          CATEGORIES.forEach(function (c) {
+            var opt = document.createElement('option');
+            opt.value = c; opt.textContent = c;
+            catSel.appendChild(opt);
+          });
+        }
 
-        document.getElementById('menuBtn').addEventListener('click', function () {
-          switchTab(activeTab === 'settings' ? previousTab : 'settings');
-        });
-        document.getElementById('headerAvatarBtn').addEventListener('click', function () {
-          switchTab(activeTab === 'settings' ? previousTab : 'settings');
-        });
-        document.getElementById('settingsBackBtn').addEventListener('click', function () {
-          switchTab(previousTab || 'swipe');
-        });
+        // Default date input
+        var dateInput = document.getElementById('expDate');
+        if (dateInput) dateInput.value = getTodayISO();
 
-        // Profile & Avatar events
-        document.getElementById('profileNameInput').addEventListener('input', function () {
-          state.profile.name = this.value.trim();
-          saveState();
-          var nameDisplay = document.getElementById('profileDisplayName');
-          if (nameDisplay) nameDisplay.textContent = state.profile.name ? state.profile.name : 'Noch kein Name eingetragen';
-          var headerAvatar = document.getElementById('headerAvatarBtn');
-          if (headerAvatar) headerAvatar.title = state.profile.name ? state.profile.name : 'Profil & Avatar';
-        });
-        document.getElementById('shapePrevBtn').addEventListener('click', function () {
-          state.profile.shapeIndex = (state.profile.shapeIndex - 1 + AVATAR_SHAPES.length) % AVATAR_SHAPES.length;
-          saveState(); renderProfile();
-        });
-        document.getElementById('shapeNextBtn').addEventListener('click', function () {
-          state.profile.shapeIndex = (state.profile.shapeIndex + 1) % AVATAR_SHAPES.length;
-          saveState(); renderProfile();
-        });
-        document.getElementById('colorPrevBtn').addEventListener('click', function () {
-          state.profile.colorIndex = (state.profile.colorIndex - 1 + AVATAR_COLORS.length) % AVATAR_COLORS.length;
-          saveState(); renderProfile();
-        });
-        document.getElementById('colorNextBtn').addEventListener('click', function () {
-          state.profile.colorIndex = (state.profile.colorIndex + 1) % AVATAR_COLORS.length;
-          saveState(); renderProfile();
-        });
-        document.getElementById('facePrevBtn').addEventListener('click', function () {
-          state.profile.faceIndex = (state.profile.faceIndex - 1 + AVATAR_FACES.length) % AVATAR_FACES.length;
-          saveState(); renderProfile();
-        });
-        document.getElementById('faceNextBtn').addEventListener('click', function () {
-          state.profile.faceIndex = (state.profile.faceIndex + 1) % AVATAR_FACES.length;
-          saveState(); renderProfile();
-        });
-        document.getElementById('avatarRandomBtn').addEventListener('click', function () {
-          state.profile.shapeIndex = Math.floor(Math.random() * AVATAR_SHAPES.length);
-          state.profile.colorIndex = Math.floor(Math.random() * AVATAR_COLORS.length);
-          state.profile.faceIndex = Math.floor(Math.random() * AVATAR_FACES.length);
-          saveState();
-          renderProfile();
-          showToast('Neuer Zufalls-Avatar!');
-        });
-
+        // Header & nav events
+        document.getElementById('menuBtn').addEventListener('click', function () { switchTab(activeTab === 'settings' ? previousTab : 'settings'); });
+        document.getElementById('headerAvatarBtn').addEventListener('click', function () { switchTab(activeTab === 'settings' ? previousTab : 'settings'); });
+        document.getElementById('settingsBackBtn').addEventListener('click', function () { switchTab(previousTab || 'swipe'); });
         document.getElementById('themeBtn').addEventListener('click', toggleTheme);
         document.getElementById('settingsThemeToggle').addEventListener('click', toggleTheme);
 
         var navBtns = document.querySelectorAll('.nav-btn');
         for (var i = 0; i < navBtns.length; i++) {
-          navBtns[i].addEventListener('click', function () {
-            switchTab(this.getAttribute('data-tab'));
-          });
+          (function (btn) {
+            btn.addEventListener('click', function () { switchTab(btn.getAttribute('data-tab')); });
+          })(navBtns[i]);
         }
 
+        // Swipe controls
         document.getElementById('btnNope').addEventListener('click', function () { handleSwipeDecision(false); });
         document.getElementById('btnLike').addEventListener('click', function () { handleSwipeDecision(true); });
         document.getElementById('btnUndo').addEventListener('click', handleUndo);
 
-        document.getElementById('clearWeekBtn').addEventListener('click', function () {
-          openConfirm('Wochenplan leeren?', 'Alle geplanten Mahlzeiten für Mo–So werden entfernt.', function () {
-            state.weeklyPlan = createEmptyWeekPlan();
-            saveState();
-            renderPlan();
-            showToast('Wochenplan geleert');
-          });
+        // Portion wheel events
+        var wheelScroller = document.getElementById('portionWheelScroller');
+        if (wheelScroller) {
+          wheelScroller.addEventListener('scroll', function () {
+            var idx = Math.round(wheelScroller.scrollTop / 44);
+            selectedPortion = Math.max(1, Math.min(10, idx + 1));
+            highlightPortion(selectedPortion);
+          }, { passive: true });
+        }
+        document.getElementById('cancelPortionWheelBtn').addEventListener('click', function () {
+          pendingLike = null;
+          document.getElementById('portionWheelModal').classList.remove('open');
         });
-        document.getElementById('closeMealPickerBtn').addEventListener('click', function () {
-          document.getElementById('mealPickerModal').classList.remove('open');
+        document.getElementById('portionWheelModal').addEventListener('click', function (e) {
+          if (e.target === this) { pendingLike = null; this.classList.remove('open'); }
         });
-        document.getElementById('mealPickerModal').addEventListener('click', function (e) {
-          if (e.target === this) this.classList.remove('open');
-        });
+        document.getElementById('confirmPortionWheelBtn').addEventListener('click', confirmPortionWheel);
 
+        // Plan events
+        document.getElementById('clearWeekBtn').addEventListener('click', function () {
+          openConfirm('Wochenplan leeren?', 'Alle Mahlzeiten für Mo–So werden entfernt.', function () {
+            state.weeklyPlan = createEmptyWeekPlan(); saveState(); renderPlan(); showToast('Wochenplan geleert');
+          }, 'Ja, leeren');
+        });
+        document.getElementById('closeMealPickerBtn').addEventListener('click', function () { document.getElementById('mealPickerModal').classList.remove('open'); });
+        document.getElementById('mealPickerModal').addEventListener('click', function (e) { if (e.target === this) this.classList.remove('open'); });
+
+        // List events
         document.getElementById('addItemForm').addEventListener('submit', function (e) {
           e.preventDefault();
-          var nameInput = document.getElementById('newItemName');
-          var catInput = document.getElementById('newItemCat');
-          var name = capitalizeFirst(nameInput.value);
+          var nameEl = document.getElementById('newItemName');
+          var qtyEl = document.getElementById('newItemQty');
+          var catEl = document.getElementById('newItemCat');
+          var name = capitalizeFirst(nameEl.value);
           if (!name) return;
-          state.shoppingList.push({
-            id: 'i_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-            name: name,
-            category: catInput.value || 'Sonstiges',
-            qty: 1,
-            checked: false
-          });
-          nameInput.value = '';
-          saveState();
-          renderList();
-          showToast(name + ' hinzugefügt');
+          var qty = Math.max(1, parseInt(qtyEl.value, 10) || 1);
+          addIngredientToList(name, qty, catEl.value || 'Sonstiges');
+          nameEl.value = ''; qtyEl.value = '1';
+          saveState(); renderList(); showToast(name + ' hinzugefügt');
         });
         document.getElementById('clearCheckedBtn').addEventListener('click', function () {
-          state.shoppingList = state.shoppingList.filter(function (i) { return !i.checked; });
-          saveState();
-          renderList();
-          showToast('Abgehakte Einträge gelöscht');
+          state.shoppingList = state.shoppingList.filter(function (x) { return !x.checked; });
+          saveState(); renderList(); showToast('Abgehakte gelöscht');
+        });
+        document.getElementById('clearAllListBtn').addEventListener('click', function () {
+          if (state.shoppingList.length === 0) return;
+          openConfirm('Bist du sicher?', 'Alle Artikel auf der Einkaufsliste werden gelöscht.', function () {
+            state.shoppingList = []; saveState(); renderList(); showToast('Einkaufsliste geleert');
+          }, 'Ja, alles löschen');
         });
 
+        // Dishes events
         document.getElementById('dishSearchInput').addEventListener('input', renderDishes);
-        document.getElementById('openAddDishBtn').addEventListener('click', function () {
-          document.getElementById('addDishModal').classList.add('open');
-        });
-        document.getElementById('closeAddDishBtn').addEventListener('click', function () {
-          document.getElementById('addDishModal').classList.remove('open');
-        });
-        document.getElementById('addDishModal').addEventListener('click', function (e) {
-          if (e.target === this) this.classList.remove('open');
-        });
-        document.getElementById('addDishForm').addEventListener('submit', function (e) {
-          e.preventDefault();
-          var name = capitalizeFirst(document.getElementById('newDishName').value);
-          var emoji = (document.getElementById('newDishEmoji').value || '🍽️').trim();
-          var rawIngs = document.getElementById('newDishIngredients').value || '';
-          var ings = rawIngs.split(',').map(capitalizeFirst).filter(Boolean);
-          if (!name) return;
-          var newDish = { id: 'd_' + Date.now(), name: name, emoji: emoji, ingredients: ings };
-          state.dishes.unshift(newDish);
-          state.swipeDeck.unshift(newDish.id);
-          document.getElementById('addDishForm').reset();
-          document.getElementById('newDishEmoji').value = '🍽️';
-          document.getElementById('addDishModal').classList.remove('open');
-          saveState();
-          renderDishes();
-          showToast(name + ' gespeichert');
-        });
+        var fPills = document.querySelectorAll('.filter-pill');
+        for (var f = 0; f < fPills.length; f++) {
+          (function (pill) {
+            pill.addEventListener('click', function () {
+              dishFilter = pill.getAttribute('data-filter');
+              for (var k = 0; k < fPills.length; k++) fPills[k].classList.remove('active');
+              pill.classList.add('active');
+              renderDishes();
+            });
+          })(fPills[f]);
+        }
 
+        // Expenses events
         document.getElementById('expenseForm').addEventListener('submit', function (e) {
           e.preventDefault();
-          var rawAmount = String(document.getElementById('expAmount').value || '').trim().replace(',', '.');
-          var amount = parseFloat(rawAmount);
-          if (isNaN(amount) || amount <= 0) {
-            showToast('Bitte einen gültigen Betrag eingeben');
-            return;
-          }
-          var dateVal = document.getElementById('expDate').value || getTodayISO();
-          var noteVal = capitalizeFirst(document.getElementById('expNote').value);
-          state.expenses.push({
-            id: 'e_' + Date.now(),
-            amount: Math.round(amount * 100) / 100,
-            date: dateVal,
-            note: noteVal || 'Einkauf'
-          });
-          var dateParts = dateVal.split('-');
-          if (dateParts.length === 3) {
-            var mIdx = parseInt(dateParts[1], 10) - 1;
-            if (mIdx >= 0 && mIdx <= 11) selectedMonth = mIdx;
+          var rawAmt = String(document.getElementById('expAmount').value || '').trim().replace(',', '.');
+          var amt = parseFloat(rawAmt);
+          if (isNaN(amt) || amt <= 0) { showToast('Bitte gültigen Betrag eingeben'); return; }
+          var dVal = document.getElementById('expDate').value || getTodayISO();
+          var nVal = capitalizeFirst(document.getElementById('expNote').value);
+          state.expenses.push({ id: 'e_' + Date.now(), amount: Math.round(amt * 100) / 100, date: dVal, note: nVal || 'Einkauf' });
+          var dp = dVal.split('-');
+          if (dp.length === 3) {
+            var mi = parseInt(dp[1], 10) - 1;
+            if (mi >= 0 && mi <= 11) selectedMonth = mi;
           }
           document.getElementById('expAmount').value = '';
           document.getElementById('expNote').value = '';
-          saveState();
-          renderExpenses();
-          showToast(formatEuro(amount) + ' hinzugefügt');
+          saveState(); renderExpenses(); showToast(formatEuro(amt) + ' hinzugefügt');
         });
 
-        function saveBudgetValue(rawVal) {
-          var cleaned = String(rawVal || '').trim().replace(',', '.');
-          if (!cleaned || cleaned === '0') {
-            state.monthlyBudget = 0;
-          } else {
-            var num = parseFloat(cleaned);
-            if (isNaN(num) || num < 0) {
-              showToast('Bitte ein gültiges Limit eingeben');
-              return false;
-            }
+        function saveBudget(val) {
+          var clean = String(val || '').trim().replace(',', '.');
+          if (!clean || clean === '0') { state.monthlyBudget = 0; }
+          else {
+            var num = parseFloat(clean);
+            if (isNaN(num) || num < 0) { showToast('Ungültiges Limit'); return false; }
             state.monthlyBudget = Math.round(num * 100) / 100;
           }
           saveState();
           var sb = document.getElementById('settingsBudgetInput');
           if (sb) sb.value = state.monthlyBudget > 0 ? String(state.monthlyBudget).replace('.', ',') : '';
           renderExpenses();
-          showToast(state.monthlyBudget > 0 ? 'Limit: ' + formatEuro(state.monthlyBudget) : 'Monatslimit entfernt');
+          showToast(state.monthlyBudget > 0 ? 'Limit: ' + formatEuro(state.monthlyBudget) : 'Limit entfernt');
           return true;
         }
 
@@ -2696,100 +2940,91 @@
           document.getElementById('budgetInput').value = state.monthlyBudget > 0 ? String(state.monthlyBudget).replace('.', ',') : '';
           document.getElementById('budgetModal').classList.add('open');
         });
-        document.getElementById('closeBudgetModalBtn').addEventListener('click', function () {
-          document.getElementById('budgetModal').classList.remove('open');
-        });
-        document.getElementById('budgetModal').addEventListener('click', function (e) {
-          if (e.target === this) this.classList.remove('open');
-        });
+        document.getElementById('closeBudgetModalBtn').addEventListener('click', function () { document.getElementById('budgetModal').classList.remove('open'); });
+        document.getElementById('budgetModal').addEventListener('click', function (e) { if (e.target === this) this.classList.remove('open'); });
         document.getElementById('budgetForm').addEventListener('submit', function (e) {
           e.preventDefault();
-          if (saveBudgetValue(document.getElementById('budgetInput').value)) {
-            document.getElementById('budgetModal').classList.remove('open');
-          }
+          if (saveBudget(document.getElementById('budgetInput').value)) document.getElementById('budgetModal').classList.remove('open');
         });
-        document.getElementById('clearBudgetBtn').addEventListener('click', function () {
-          saveBudgetValue('0');
-          document.getElementById('budgetModal').classList.remove('open');
+        document.getElementById('clearBudgetBtn').addEventListener('click', function () { saveBudget('0'); document.getElementById('budgetModal').classList.remove('open'); });
+        document.getElementById('settingsBudgetSaveBtn').addEventListener('click', function () { saveBudget(document.getElementById('settingsBudgetInput').value); });
+
+        // Profile & Avatar events
+        document.getElementById('profileNameInput').addEventListener('input', function () {
+          state.profile.name = this.value;
+          saveState(); renderProfile();
         });
-        document.getElementById('settingsBudgetSaveBtn').addEventListener('click', function () {
-          saveBudgetValue(document.getElementById('settingsBudgetInput').value);
+        document.getElementById('shapePrevBtn').addEventListener('click', function () { state.profile.shapeIndex = (state.profile.shapeIndex - 1 + AVATAR_SHAPES.length) % AVATAR_SHAPES.length; saveState(); renderProfile(); });
+        document.getElementById('shapeNextBtn').addEventListener('click', function () { state.profile.shapeIndex = (state.profile.shapeIndex + 1) % AVATAR_SHAPES.length; saveState(); renderProfile(); });
+        document.getElementById('colorPrevBtn').addEventListener('click', function () { state.profile.colorIndex = (state.profile.colorIndex - 1 + AVATAR_COLORS.length) % AVATAR_COLORS.length; saveState(); renderProfile(); });
+        document.getElementById('colorNextBtn').addEventListener('click', function () { state.profile.colorIndex = (state.profile.colorIndex + 1) % AVATAR_COLORS.length; saveState(); renderProfile(); });
+        document.getElementById('facePrevBtn').addEventListener('click', function () { state.profile.faceIndex = (state.profile.faceIndex - 1 + AVATAR_FACES.length) % AVATAR_FACES.length; saveState(); renderProfile(); });
+        document.getElementById('faceNextBtn').addEventListener('click', function () { state.profile.faceIndex = (state.profile.faceIndex + 1) % AVATAR_FACES.length; saveState(); renderProfile(); });
+        document.getElementById('avatarRandomBtn').addEventListener('click', function () {
+          state.profile.shapeIndex = Math.floor(Math.random() * AVATAR_SHAPES.length);
+          state.profile.colorIndex = Math.floor(Math.random() * AVATAR_COLORS.length);
+          state.profile.faceIndex = Math.floor(Math.random() * AVATAR_FACES.length);
+          saveState(); renderProfile(); showToast('Neuer Zufalls-Avatar!');
         });
 
+        // Backup & Import events
         document.getElementById('exportCopyBtn').addEventListener('click', function () {
-          var json = buildBackupJSON();
           var ta = document.getElementById('importTextarea');
-          ta.value = json;
+          ta.value = buildBackupJSON();
           ta.select();
-          try {
-            document.execCommand('copy');
-            showToast('Backup in Zwischenablage kopiert!');
-          } catch (err) {
-            showToast('JSON erstellt – bitte manuell kopieren');
-          }
+          try { document.execCommand('copy'); showToast('Backup kopiert!'); }
+          catch (err) { showToast('JSON bereit – bitte manuell kopieren'); }
         });
         document.getElementById('exportDownloadBtn').addEventListener('click', function () {
-          var json = buildBackupJSON();
-          var blob = new Blob([json], { type: 'application/json' });
+          var blob = new Blob([buildBackupJSON()], { type: 'application/json' });
           var url = URL.createObjectURL(blob);
           var a = document.createElement('a');
-          a.href = url;
-          a.download = 'happa-app-backup-' + getTodayISO() + '.json';
-          document.body.appendChild(a);
-          a.click();
-          document.body.removeChild(a);
+          a.href = url; a.download = 'happa-app-backup-' + getTodayISO() + '.json';
+          document.body.appendChild(a); a.click(); document.body.removeChild(a);
           URL.revokeObjectURL(url);
-          showToast('Backup-Datei heruntergeladen');
+          showToast('Backup heruntergeladen');
         });
         document.getElementById('importPasteBtn').addEventListener('click', function () {
           var raw = (document.getElementById('importTextarea').value || '').trim();
-          if (!raw) {
-            showToast('Bitte erst JSON-Daten einfügen');
-            return;
-          }
+          if (!raw) { showToast('Bitte JSON einfügen'); return; }
           importBackupString(raw);
         });
         document.getElementById('importFileInput').addEventListener('change', function (e) {
           var file = e.target.files && e.target.files[0];
           if (!file) return;
-          var reader = new FileReader();
-          reader.onload = function (ev) { importBackupString(ev.target.result); };
-          reader.readAsText(file);
+          var r = new FileReader();
+          r.onload = function (ev) { importBackupString(ev.target.result); };
+          r.readAsText(file);
           e.target.value = '';
         });
 
+        // Reset events
         document.getElementById('resetListBtn').addEventListener('click', function () {
-          openConfirm('Einkaufsliste leeren?', 'Alle Einträge auf deiner Einkaufsliste werden gelöscht.', function () {
-            state.shoppingList = [];
-            saveState();
-            renderList();
-            showToast('Einkaufsliste geleert');
-          });
+          openConfirm('Einkaufsliste leeren?', 'Alle Artikel auf der Einkaufsliste werden gelöscht.', function () {
+            state.shoppingList = []; saveState(); renderList(); showToast('Liste geleert');
+          }, 'Ja, alles löschen');
         });
         document.getElementById('resetWeekBtn').addEventListener('click', function () {
           openConfirm('Wochenplan leeren?', 'Alle Einträge im Wochenplan werden gelöscht.', function () {
-            state.weeklyPlan = createEmptyWeekPlan();
-            saveState();
-            renderPlan();
-            showToast('Wochenplan geleert');
-          });
+            state.weeklyPlan = createEmptyWeekPlan(); saveState(); renderPlan(); showToast('Wochenplan geleert');
+          }, 'Ja, alles löschen');
         });
         document.getElementById('resetAllBtn').addEventListener('click', function () {
-          openConfirm('Auf Standard zurücksetzen?', 'Alle Daten werden gelöscht und deine 33 Standardgerichte wiederhergestellt.', function () {
+          openConfirm('Auf Standard zurücksetzen?', 'Alle Daten werden gelöscht und die 33 Standardgerichte wiederhergestellt.', function () {
             state.dishes = cloneDefaultDishes();
             state.likedIds = [];
+            state.lastUsedMap = {};
             state.undoStack = [];
             state.shoppingList = [];
             state.weeklyPlan = createEmptyWeekPlan();
             state.expenses = [];
             state.monthlyBudget = 0;
-            resetSwipeDeck(false);
-            saveState();
-            switchTab('swipe');
-            showToast('Auf 33 Standardgerichte zurückgesetzt');
-          });
+            state.swipeDeck = shuffle(state.dishes.map(function (d) { return d.id; }));
+            saveState(); switchTab('swipe'); showToast('Zurückgesetzt');
+          }, 'Ja, zurücksetzen');
         });
 
+        // Confirm modal events
         document.getElementById('confirmCancelBtn').addEventListener('click', closeConfirm);
         document.getElementById('confirmOkBtn').addEventListener('click', function () {
           if (typeof confirmCallback === 'function') confirmCallback();
@@ -2799,7 +3034,100 @@
           if (e.target === this) closeConfirm();
         });
 
+        // Immediate initial render
         renderSwipe();
+
+        // Initialize Supabase safely (never blocks UI)
+        supabaseClient = initSupabaseClient();
+        renderCloudUI();
+        if (supabaseClient) {
+          supabaseClient.auth.getSession().then(function (result) {
+            var session = result && result.data ? result.data.session : null;
+            currentUser = session ? session.user : null;
+            renderCloudUI();
+            if (currentUser) pullStateFromCloud(true);
+          }).catch(function (err) {
+            console.warn('getSession error:', err);
+          });
+
+          supabaseClient.auth.onAuthStateChange(function (_event, session) {
+            currentUser = session ? session.user : null;
+            renderCloudUI();
+          });
+        }
+
+        // Cloud Auth events
+        var cloudAuthForm = document.getElementById('cloudAuthForm');
+        if (cloudAuthForm) {
+          cloudAuthForm.addEventListener('submit', async function (e) {
+            e.preventDefault();
+            if (!supabaseClient) return;
+            var email = String(document.getElementById('cloudEmailInput').value || '').trim();
+            var password = String(document.getElementById('cloudPasswordInput').value || '');
+            setCloudFeedback('Melde an...', false);
+            try {
+              var res = await supabaseClient.auth.signInWithPassword({ email: email, password: password });
+              if (res.error) throw res.error;
+              currentUser = res.data.user;
+              document.getElementById('cloudPasswordInput').value = '';
+              renderCloudUI();
+              await pullStateFromCloud(false);
+            } catch (err) {
+              setCloudFeedback('Anmeldung fehlgeschlagen: ' + (err.message || 'Bitte Daten prüfen'), true);
+            }
+          });
+        }
+
+        var cloudSignUpBtn = document.getElementById('cloudSignUpBtn');
+        if (cloudSignUpBtn) {
+          cloudSignUpBtn.addEventListener('click', async function () {
+            if (!supabaseClient) return;
+            var email = String(document.getElementById('cloudEmailInput').value || '').trim();
+            var password = String(document.getElementById('cloudPasswordInput').value || '');
+            if (!email || password.length < 6) {
+              setCloudFeedback('Bitte gültige E-Mail und Passwort (mind. 6 Zeichen) eingeben.', true);
+              return;
+            }
+            setCloudFeedback('Erstelle Account...', false);
+            try {
+              var res = await supabaseClient.auth.signUp({ email: email, password: password });
+              if (res.error) throw res.error;
+              if (res.data && res.data.session && res.data.user) {
+                currentUser = res.data.user;
+                document.getElementById('cloudPasswordInput').value = '';
+                renderCloudUI();
+                await pushStateToCloud(false);
+              } else {
+                setCloudFeedback('Account erstellt! Bitte ggf. E-Mail bestätigen und dann anmelden.', false);
+              }
+            } catch (err) {
+              setCloudFeedback('Registrierung fehlgeschlagen: ' + (err.message || 'Fehler'), true);
+            }
+          });
+        }
+
+        var cloudSyncNowBtn = document.getElementById('cloudSyncNowBtn');
+        if (cloudSyncNowBtn) {
+          cloudSyncNowBtn.addEventListener('click', function () {
+            pushStateToCloud(false);
+          });
+        }
+
+        var cloudSignOutBtn = document.getElementById('cloudSignOutBtn');
+        if (cloudSignOutBtn) {
+          cloudSignOutBtn.addEventListener('click', async function () {
+            if (!supabaseClient) return;
+            try {
+              await supabaseClient.auth.signOut();
+            } catch (err) {
+              console.warn('signOut error:', err);
+            }
+            currentUser = null;
+            lastSyncLabel = 'Bereit zum Synchronisieren';
+            setCloudFeedback('Abgemeldet. Daten bleiben lokal erhalten.', false);
+            renderCloudUI();
+          });
+        }
       });
     })();
   </script>
