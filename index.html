@@ -1368,6 +1368,15 @@
               <button id="cloudSignInBtn" class="btn btn-primary" type="submit">Anmelden</button>
               <button id="cloudSignUpBtn" class="btn btn-soft" type="button">Registrieren</button>
             </div>
+            <button id="cloudForgotBtn" type="button" style="background:none; border:none; padding:4px 0 0; margin:0; color:var(--primary); font-size:13px; font-weight:700; cursor:pointer; text-align:center;">Passwort vergessen?</button>
+          </form>
+        </div>
+
+        <div id="cloudRecoveryBox" class="stack-gap" style="display:none;">
+          <p class="muted" style="margin:0;">Neues Passwort festlegen (mind. 6 Zeichen).</p>
+          <form id="cloudRecoveryForm" class="stack-gap">
+            <input id="cloudNewPasswordInput" type="password" placeholder="Neues Passwort (mind. 6 Zeichen)" autocomplete="new-password" minlength="6" required />
+            <button id="cloudSaveNewPasswordBtn" class="btn btn-primary btn-full" type="submit">Passwort speichern</button>
           </form>
         </div>
 
@@ -1905,6 +1914,7 @@
         var unconf = document.getElementById('cloudUnconfiguredBox');
         var outBox = document.getElementById('cloudLoggedOutBox');
         var inBox = document.getElementById('cloudLoggedInBox');
+        var recBox = document.getElementById('cloudRecoveryBox');
         var emailEl = document.getElementById('cloudUserEmail');
         var syncEl = document.getElementById('cloudLastSyncText');
         if (!unconf || !outBox || !inBox) return;
@@ -1913,10 +1923,19 @@
           unconf.style.display = 'block';
           outBox.style.display = 'none';
           inBox.style.display = 'none';
+          if (recBox) recBox.style.display = 'none';
           if (badge) badge.textContent = 'Lokal';
           return;
         }
         unconf.style.display = 'none';
+        if (recBox && recBox.getAttribute('data-active') === '1') {
+          outBox.style.display = 'none';
+          inBox.style.display = 'none';
+          recBox.style.display = 'flex';
+          if (badge) badge.textContent = 'Passwort';
+          return;
+        }
+        if (recBox) recBox.style.display = 'none';
         if (currentUser) {
           outBox.style.display = 'none';
           inBox.style.display = 'flex';
@@ -3044,14 +3063,14 @@
           supabaseClient.auth.getSession().then(function (result) {
             var session = result && result.data ? result.data.session : null;
             currentUser = session ? session.user : null;
-            renderCloudUI();
-            if (currentUser) pullStateFromCloud(true);
-          }).catch(function (err) {
-            console.warn('getSession error:', err);
-          });
-
-          supabaseClient.auth.onAuthStateChange(function (_event, session) {
+          supabaseClient.auth.onAuthStateChange(function (event, session) {
             currentUser = session ? session.user : null;
+            if (event === 'PASSWORD_RECOVERY') {
+              var recBox = document.getElementById('cloudRecoveryBox');
+              if (recBox) recBox.setAttribute('data-active', '1');
+              switchTab('settings');
+              setCloudFeedback('Bitte lege jetzt dein neues Passwort fest.', false);
+            }
             renderCloudUI();
           });
         }
@@ -3102,6 +3121,56 @@
               }
             } catch (err) {
               setCloudFeedback('Registrierung fehlgeschlagen: ' + (err.message || 'Fehler'), true);
+            }
+          });
+        }
+
+        var cloudForgotBtn = document.getElementById('cloudForgotBtn');
+        if (cloudForgotBtn) {
+          cloudForgotBtn.addEventListener('click', async function () {
+            if (!supabaseClient) return;
+            var email = String(document.getElementById('cloudEmailInput').value || '').trim();
+            if (!email) {
+              setCloudFeedback('Bitte gib zuerst deine E-Mail-Adresse ein.', true);
+              document.getElementById('cloudEmailInput').focus();
+              return;
+            }
+            setCloudFeedback('Sende Link zum Zurücksetzen...', false);
+            try {
+              var redirectTo = window.location.origin + window.location.pathname;
+              var res = await supabaseClient.auth.resetPasswordForEmail(email, { redirectTo: redirectTo });
+              if (res.error) throw res.error;
+              setCloudFeedback('Link zum Zurücksetzen wurde an ' + email + ' gesendet. Bitte Postfach prüfen.', false);
+              showToast('Reset-Link gesendet');
+            } catch (err) {
+              setCloudFeedback('Fehler beim Senden: ' + (err.message || 'Bitte E-Mail prüfen'), true);
+            }
+          });
+        }
+
+        var cloudRecoveryForm = document.getElementById('cloudRecoveryForm');
+        if (cloudRecoveryForm) {
+          cloudRecoveryForm.addEventListener('submit', async function (e) {
+            e.preventDefault();
+            if (!supabaseClient) return;
+            var newPwInput = document.getElementById('cloudNewPasswordInput');
+            var newPassword = String(newPwInput.value || '');
+            if (newPassword.length < 6) {
+              setCloudFeedback('Das neue Passwort muss mindestens 6 Zeichen lang sein.', true);
+              return;
+            }
+            setCloudFeedback('Speichere neues Passwort...', false);
+            try {
+              var res = await supabaseClient.auth.updateUser({ password: newPassword });
+              if (res.error) throw res.error;
+              newPwInput.value = '';
+              var recBox = document.getElementById('cloudRecoveryBox');
+              if (recBox) recBox.setAttribute('data-active', '0');
+              renderCloudUI();
+              setCloudFeedback('Passwort erfolgreich geändert!', false);
+              showToast('Neues Passwort gespeichert');
+            } catch (err) {
+              setCloudFeedback('Passwort konnte nicht geändert werden: ' + (err.message || 'Fehler'), true);
             }
           });
         }
