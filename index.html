@@ -1,0 +1,2324 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Happa-App" />
+  <meta name="theme-color" id="themeColorMeta" content="#f2f2f7" />
+  <title>Happa-App</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Supabase JS v2 -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg: #f2f2f7;
+      --surface: #ffffff;
+      --surface-alt: #e5e5ea;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #d1d5db;
+      --accent: #f97316;
+      --accent-hover: #ea580c;
+      --accent-soft: rgba(249, 115, 22, 0.14);
+      --danger: #e11d48;
+      --success: #16a34a;
+      --header-bg: rgba(242, 242, 247, 0.85);
+      --nav-bg: rgba(255, 255, 255, 0.94);
+    }
+
+    html.dark {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-alt: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #334155;
+      --accent: #fb923c;
+      --accent-hover: #f97316;
+      --accent-soft: rgba(251, 146, 60, 0.18);
+      --danger: #fb7185;
+      --header-bg: rgba(15, 23, 42, 0.85);
+      --nav-bg: rgba(30, 41, 59, 0.94);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      min-height: 100dvh;
+      overflow-x: hidden;
+      overflow-y: auto;
+    }
+
+    /* Sticky Frosted-Glass Header respecting Dynamic Island / Notch */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--header-bg);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+      padding-top: max(12px, env(safe-area-inset-top));
+      padding-bottom: 10px;
+      padding-left: 16px;
+      padding-right: 16px;
+    }
+
+    .app-main {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 16px 14px calc(112px + env(safe-area-inset-bottom, 12px));
+    }
+
+    /* Fixed Bottom Navigation (5 Tabs) */
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 40;
+      background: var(--nav-bg);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-top: 1px solid var(--border);
+      padding-top: 8px;
+      padding-bottom: calc(env(safe-area-inset-bottom, 8px) + 6px);
+      padding-left: 6px;
+      padding-right: 6px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      box-shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+    }
+
+    .input-field {
+      width: 100%;
+      background: var(--surface-alt);
+      border: 1px solid transparent;
+      color: var(--text);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 15px;
+      outline: none;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .input-field:focus {
+      border-color: var(--accent);
+      background: var(--surface);
+    }
+
+    /* Avatar strictly without ANY white border or padding */
+    .avatar-clean {
+      padding: 0;
+      border: none;
+      outline: none;
+      overflow: hidden;
+      background: transparent;
+      display: block;
+    }
+
+    .avatar-clean svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* STRICT display:none WHEN CLOSED (never invisible clickable overlays) */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(15, 23, 42, 0.48);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .drawer-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 55;
+      background: rgba(15, 23, 42, 0.48);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+    }
+
+    .drawer-overlay.open {
+      display: block;
+    }
+
+    .drawer-panel {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      z-index: 56;
+      width: min(92vw, 390px);
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      overflow-y: auto;
+      padding-top: max(14px, env(safe-area-inset-top));
+      padding-bottom: calc(env(safe-area-inset-bottom, 16px) + 32px);
+      padding-left: 16px;
+      padding-right: 16px;
+      box-shadow: 10px 0 36px rgba(15, 23, 42, 0.22);
+    }
+
+    .drawer-panel.open {
+      display: block;
+    }
+
+    /* Apple-style vertical-only scroll wheel (1-10 portions) */
+    .wheel-wrap {
+      position: relative;
+      height: 180px;
+      border-radius: 16px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+
+    .wheel-highlight {
+      position: absolute;
+      left: 12px;
+      right: 12px;
+      top: 50%;
+      height: 44px;
+      transform: translateY(-50%);
+      border-radius: 12px;
+      background: var(--accent-soft);
+      border: 1.5px solid var(--accent);
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .wheel-scroller {
+      position: relative;
+      z-index: 2;
+      height: 100%;
+      overflow-y: auto;
+      overflow-x: hidden;
+      scroll-snap-type: y mandatory;
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-y;
+      scrollbar-width: none;
+      padding: 68px 0;
+    }
+
+    .wheel-scroller::-webkit-scrollbar {
+      display: none;
+    }
+
+    .wheel-item {
+      height: 44px;
+      line-height: 44px;
+      text-align: center;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--muted);
+      scroll-snap-align: center;
+      cursor: pointer;
+      user-select: none;
+      transition: color 0.12s ease, transform 0.12s ease;
+    }
+
+    .wheel-item.active {
+      color: var(--accent);
+      transform: scale(1.08);
+    }
+
+    /* Toast Notification */
+    .toast-box {
+      display: none;
+      position: fixed;
+      left: 50%;
+      bottom: calc(92px + env(safe-area-inset-bottom, 12px));
+      transform: translateX(-50%);
+      z-index: 90;
+      background: #111827;
+      color: #ffffff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.25);
+      max-width: 90vw;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      pointer-events: none;
+    }
+
+    html.dark .toast-box {
+      background: #f8fafc;
+      color: #0f172a;
+    }
+
+    .toast-box.show {
+      display: block;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- STICKY HEADER (Dynamic Island Safe) -->
+  <header class="app-header">
+    <div class="max-w-[720px] mx-auto flex items-center justify-between gap-3">
+      <button id="openMenuBtn" type="button" aria-label="Menü öffnen"
+        class="w-10 h-10 rounded-xl flex items-center justify-center border border-[var(--border)] bg-[var(--surface)] text-[var(--text)] active:scale-95 transition shrink-0">
+        <span class="text-xl leading-none font-bold">☰</span>
+      </button>
+
+      <div class="flex items-center gap-2 min-w-0">
+        <span class="text-xl font-extrabold tracking-tight truncate">Happa-App</span>
+        <span id="headerSyncDot" title="Sync-Status" class="w-2.5 h-2.5 rounded-full bg-slate-400 shrink-0"></span>
+      </div>
+
+      <!-- Runder Avatar OHNE weißen Rand -->
+      <button id="headerAvatarBtn" type="button" aria-label="Profil &amp; Einstellungen"
+        class="avatar-clean w-10 h-10 rounded-full active:scale-95 transition shrink-0"
+        style="padding:0; border:none; outline:none; background:transparent;">
+      </button>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <main class="app-main">
+
+    <!-- TAB 1: ENTDECKEN (Swipe-Karte) -->
+    <section id="view-discover" class="space-y-4">
+      <div id="swipeCard" class="card p-5 min-h-[330px] flex flex-col justify-between select-none"></div>
+
+      <div class="grid grid-cols-3 gap-2.5">
+        <button id="swipeDislikeBtn" type="button"
+          class="py-3.5 rounded-2xl bg-[var(--surface)] border border-[var(--border)] font-bold text-sm text-rose-500 shadow-sm active:scale-95 transition">
+          ✕ Dislike
+        </button>
+        <button id="swipeSkipBtn" type="button"
+          class="py-3.5 rounded-2xl bg-[var(--surface)] border border-[var(--border)] font-bold text-sm text-[var(--text)] shadow-sm active:scale-95 transition">
+          ↷ Überspringen
+        </button>
+        <button id="swipeLikeBtn" type="button"
+          class="py-3.5 rounded-2xl bg-orange-500 hover:bg-orange-600 text-white font-bold text-sm shadow-md shadow-orange-500/25 active:scale-95 transition">
+          ♥ Like
+        </button>
+      </div>
+      <p id="discoverCounter" class="text-center text-xs text-[var(--muted)] font-medium"></p>
+    </section>
+
+    <!-- TAB 2: GERICHTE (Eigener Tab) -->
+    <section id="view-gerichte" class="hidden space-y-4">
+      <div class="flex items-center justify-between gap-2">
+        <h2 class="text-lg font-extrabold">📖 Gerichte</h2>
+        <button id="openAddDishBtn" type="button"
+          class="shrink-0 px-3 py-2 rounded-xl font-bold text-xs text-white bg-orange-500 hover:bg-orange-600 active:scale-95 transition">
+          + Neues Gericht
+        </button>
+      </div>
+
+      <input id="gerichteSearchInput" type="search" class="input-field" placeholder="Gericht, Kategorie oder Zutat suchen..." />
+
+      <!-- Schnell-Filter -->
+      <div id="gerichteFilterChips" class="flex gap-1.5 overflow-x-auto pb-1 -mx-1 px-1">
+        <button type="button" data-gfilter="all" class="gfilter-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-bold bg-orange-500 text-white transition">Alle</button>
+        <button type="button" data-gfilter="fav" class="gfilter-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-bold bg-[var(--surface)] border border-[var(--border)] text-[var(--text)] transition">❤️ Favoriten</button>
+        <button type="button" data-gfilter="stale" class="gfilter-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-bold bg-[var(--surface)] border border-[var(--border)] text-[var(--text)] transition">⏳ Lange nicht gehabt</button>
+        <button type="button" data-gfilter="few" class="gfilter-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-bold bg-[var(--surface)] border border-[var(--border)] text-[var(--text)] transition">Wenig Zutaten</button>
+      </div>
+
+      <p id="gerichteCountLabel" class="text-xs text-[var(--muted)] font-medium px-1"></p>
+      <div id="gerichteListContainer" class="space-y-2.5"></div>
+    </section>
+
+    <!-- TAB 3: PLAN (7-Spalten-Wochenkalender) -->
+    <section id="view-plan" class="hidden space-y-4">
+      <div class="flex items-center justify-between gap-2 flex-wrap">
+        <h2 class="text-lg font-extrabold">📅 Wochenplan</h2>
+        <div class="flex items-center gap-2">
+          <button id="planToListBtn" type="button"
+            class="px-3 py-1.5 rounded-xl text-xs font-bold text-white bg-orange-500 active:scale-95 transition">
+            Fehlende Zutaten der Woche auf die Liste
+          </button>
+          <button id="clearPlanBtn" type="button"
+            class="px-3 py-1.5 rounded-xl text-xs font-bold bg-rose-500/10 text-rose-500 active:scale-95 transition">
+            Leeren
+          </button>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto -mx-2 px-2 pb-2">
+        <div id="weekPlanGrid" class="grid grid-cols-7 gap-2 min-w-[680px]"></div>
+      </div>
+      <p class="text-xs text-[var(--muted)] text-center">Tippe auf einen Slot (Mo–So), um ein Gericht zuzuweisen oder zu entfernen.</p>
+    </section>
+
+    <!-- TAB 4: LISTE (REWE-Gänge Sortierung) -->
+    <section id="view-list" class="hidden space-y-4">
+      <div class="card p-4 space-y-3">
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <h2 class="text-lg font-extrabold">🛒 Einkaufsliste</h2>
+          <div class="flex items-center gap-2">
+            <button id="clearCheckedBtn" type="button"
+              class="hidden px-3 py-1.5 rounded-xl text-xs font-bold bg-[var(--surface-alt)] border border-[var(--border)] active:scale-95 transition">
+              Abgehakte löschen
+            </button>
+            <button id="clearAllListBtn" type="button"
+              class="hidden px-3 py-1.5 rounded-xl text-xs font-bold bg-rose-500/10 text-rose-500 active:scale-95 transition">
+              Liste leeren
+            </button>
+          </div>
+        </div>
+
+        <!-- Sortierung Toggle: REWE-Gänge vs. Alphabetisch -->
+        <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-[var(--surface-alt)]">
+          <button id="sortReweBtn" type="button" class="py-1.5 rounded-lg text-xs font-bold transition bg-[var(--surface)] text-orange-500 shadow-sm">
+            🛒 REWE-Gänge
+          </button>
+          <button id="sortAlphaBtn" type="button" class="py-1.5 rounded-lg text-xs font-bold transition text-[var(--muted)]">
+            Alphabetisch
+          </button>
+        </div>
+
+        <form id="quickAddItemForm" class="flex gap-2">
+          <input id="quickItemInput" type="text" class="input-field flex-1" placeholder="z. B. Milch oder 2x Äpfel oder 500g Nudeln" required />
+          <button type="submit" class="px-4 rounded-xl font-bold text-white bg-orange-500 hover:bg-orange-600 active:scale-95 transition shrink-0">+</button>
+        </form>
+      </div>
+
+      <div id="listOpenContainer" class="space-y-3"></div>
+
+      <div id="listDoneWrap" class="hidden card p-4 space-y-2">
+        <button id="toggleDoneListBtn" type="button" class="w-full flex items-center justify-between text-xs font-bold uppercase tracking-wider text-[var(--muted)]">
+          <span id="listDoneHeader">✓ Erledigt (0)</span>
+          <span id="listDoneChevron">▾</span>
+        </button>
+        <div id="listDoneContainer" class="divide-y divide-[var(--border)] opacity-75"></div>
+      </div>
+    </section>
+
+    <!-- TAB 5: AUSGABEN (inkl. Jahresübersicht pro Monat) -->
+    <section id="view-expenses" class="hidden space-y-4">
+      <div class="grid grid-cols-3 gap-2">
+        <div class="card p-3 text-center">
+          <div class="text-[10px] font-bold uppercase text-[var(--muted)]">Diesen Monat</div>
+          <div id="expMonthTotal" class="text-sm sm:text-base font-extrabold mt-1 truncate">0,00 €</div>
+        </div>
+        <div class="card p-3 text-center">
+          <div class="text-[10px] font-bold uppercase text-[var(--muted)]">Ø / Monat</div>
+          <div id="expAvgMonth" class="text-sm sm:text-base font-extrabold mt-1 truncate">0,00 €</div>
+        </div>
+        <div class="card p-3 text-center">
+          <div class="text-[10px] font-bold uppercase text-[var(--muted)]">Rest-Budget / Tag</div>
+          <div id="expDailyRest" class="text-sm sm:text-base font-extrabold text-orange-500 mt-1 truncate">–</div>
+        </div>
+      </div>
+
+      <!-- Monatslimit -->
+      <div class="card p-4 space-y-2">
+        <div class="flex items-center justify-between text-xs font-bold">
+          <span>Monatslimit</span>
+          <span id="budgetLabelText">Kein Limit gesetzt</span>
+        </div>
+        <div class="w-full h-2.5 rounded-full bg-[var(--surface-alt)] overflow-hidden">
+          <div id="budgetProgressBar" class="h-full rounded-full bg-emerald-500 transition-all duration-300" style="width: 0%;"></div>
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-1">
+          <input id="monthlyBudgetInput" type="text" inputmode="decimal" class="input-field max-w-[140px] py-1.5 text-sm" placeholder="z. B. 400" />
+          <button id="saveBudgetBtn" type="button" class="px-3 py-1.5 rounded-xl text-xs font-bold text-white bg-orange-500 active:scale-95 transition">Speichern</button>
+        </div>
+      </div>
+
+      <!-- JAHRESÜBERSICHT PRO MONAT (Jan–Dez) -->
+      <div class="card p-4 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <h3 class="text-sm font-extrabold">📊 Jahresübersicht</h3>
+          <div class="flex items-center gap-1.5">
+            <button id="yearPrevBtn" type="button" class="w-8 h-8 rounded-lg bg-[var(--surface-alt)] border border-[var(--border)] text-xs font-bold active:scale-95 transition">◀</button>
+            <span id="selectedYearLabel" class="text-sm font-extrabold min-w-[46px] text-center">2026</span>
+            <button id="yearNextBtn" type="button" class="w-8 h-8 rounded-lg bg-[var(--surface-alt)] border border-[var(--border)] text-xs font-bold active:scale-95 transition">▶</button>
+          </div>
+        </div>
+        <div id="yearlySummaryTotal" class="text-xs font-bold text-[var(--muted)]">Jahresgesamt: 0,00 €</div>
+        <div id="yearlyChartGrid" class="space-y-2"></div>
+      </div>
+
+      <!-- Neue Ausgabe -->
+      <div class="card p-4 space-y-3">
+        <h3 class="text-sm font-extrabold">➕ Neue Ausgabe</h3>
+        <form id="addExpenseForm" class="space-y-2.5">
+          <div class="grid grid-cols-2 gap-2">
+            <input id="expAmountInput" type="text" inputmode="decimal" class="input-field" placeholder="Betrag (€) z. B. 14,90" required />
+            <input id="expDateInput" type="date" class="input-field" required />
+          </div>
+          <div id="storeChipsContainer" class="flex flex-wrap gap-1.5"></div>
+          <input id="expNoteInput" type="text" class="input-field" placeholder="Laden / Notiz" />
+          <button type="submit" class="w-full py-2.5 rounded-xl font-bold text-white bg-orange-500 active:scale-95 transition">Ausgabe speichern</button>
+        </form>
+      </div>
+
+      <!-- Alle Ausgaben -->
+      <div class="card p-4 space-y-2">
+        <h3 class="text-sm font-extrabold">Alle Ausgaben</h3>
+        <div id="expensesListContainer" class="divide-y divide-[var(--border)]"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- FIXED BOTTOM NAVIGATION (5 TABS) -->
+  <nav class="bottom-nav" aria-label="Hauptnavigation">
+    <div class="max-w-[720px] mx-auto grid grid-cols-5 gap-0.5">
+      <button type="button" data-tab="discover" class="tab-btn flex flex-col items-center justify-center py-1.5 px-0.5 rounded-xl text-orange-500 bg-[var(--accent-soft)] transition min-w-0">
+        <span class="text-lg leading-none">🔥</span>
+        <span class="text-[10px] font-bold mt-1 truncate max-w-full">Entdecken</span>
+      </button>
+      <button type="button" data-tab="gerichte" class="tab-btn flex flex-col items-center justify-center py-1.5 px-0.5 rounded-xl text-[var(--muted)] transition min-w-0">
+        <span class="text-lg leading-none">📖</span>
+        <span class="text-[10px] font-bold mt-1 truncate max-w-full">Gerichte</span>
+      </button>
+      <button type="button" data-tab="plan" class="tab-btn flex flex-col items-center justify-center py-1.5 px-0.5 rounded-xl text-[var(--muted)] transition min-w-0">
+        <span class="text-lg leading-none">📅</span>
+        <span class="text-[10px] font-bold mt-1 truncate max-w-full">Plan</span>
+      </button>
+      <button type="button" data-tab="list" class="tab-btn flex flex-col items-center justify-center py-1.5 px-0.5 rounded-xl text-[var(--muted)] transition min-w-0">
+        <span class="relative inline-flex">
+          <span class="text-lg leading-none">🛒</span>
+          <span id="listLiveBadge" class="hidden absolute -top-1.5 -right-2.5 min-w-[16px] h-[16px] px-1 rounded-full bg-rose-500 text-white text-[9px] font-extrabold leading-[16px] text-center shadow">0</span>
+        </span>
+        <span class="text-[10px] font-bold mt-1 truncate max-w-full">Liste</span>
+      </button>
+      <button type="button" data-tab="expenses" class="tab-btn flex flex-col items-center justify-center py-1.5 px-0.5 rounded-xl text-[var(--muted)] transition min-w-0">
+        <span class="text-lg leading-none">💶</span>
+        <span class="text-[10px] font-bold mt-1 truncate max-w-full">Ausgaben</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ☰ EINSTELLUNGEN-DRAWER -->
+  <div id="drawerOverlay" class="drawer-overlay"></div>
+  <aside id="settingsDrawer" class="drawer-panel space-y-4">
+    <div class="flex items-center justify-between">
+      <h2 class="text-lg font-extrabold">Einstellungen</h2>
+      <button id="closeMenuBtn" type="button" class="w-9 h-9 rounded-xl border border-[var(--border)] bg-[var(--surface-alt)] font-bold">✕</button>
+    </div>
+
+    <!-- PROFIL & VERSPIELTER AVATAR-CREATOR (OHNE weißen Rand) -->
+    <div class="card p-4 space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-extrabold">Profil &amp; Avatar</h3>
+        <button id="avatarRandomBtn" type="button" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-[var(--surface-alt)] border border-[var(--border)] active:scale-95 transition">🎲 Zufall</button>
+      </div>
+
+      <div class="flex flex-col items-center gap-2">
+        <div id="avatarPreview"
+          class="avatar-clean w-24 h-24 rounded-2xl"
+          style="padding:0; border:none; outline:none; background:transparent;"></div>
+        <input id="profileNameInput" type="text" class="input-field text-center font-semibold" placeholder="Dein Name..." maxlength="28" />
+      </div>
+
+      <!-- EXAKTE REIHENFOLGE: Form -> Farbe -> Frisur (+ Haarfarbe) -> Gesicht -->
+      <div class="grid grid-cols-4 gap-1 p-1 rounded-xl bg-[var(--surface-alt)]">
+        <button type="button" data-acat="shape" class="acat-btn py-1.5 rounded-lg text-[11px] font-bold bg-[var(--surface)] text-orange-500 shadow-sm transition">Form</button>
+        <button type="button" data-acat="color" class="acat-btn py-1.5 rounded-lg text-[11px] font-bold text-[var(--muted)] transition">Farbe</button>
+        <button type="button" data-acat="hair" class="acat-btn py-1.5 rounded-lg text-[11px] font-bold text-[var(--muted)] transition">Frisur</button>
+        <button type="button" data-acat="face" class="acat-btn py-1.5 rounded-lg text-[11px] font-bold text-[var(--muted)] transition">Gesicht</button>
+      </div>
+
+      <!-- Anklickbares Auswahl-Menü der aktiven Kategorie -->
+      <div id="avatarOptionsGrid" class="grid grid-cols-4 gap-2 pt-0.5"></div>
+
+      <!-- Haarfarben-Palette (nur im Tab "Frisur" sichtbar) -->
+      <div id="avatarHairColorWrap" class="hidden pt-2 border-t border-[var(--border)] space-y-1.5">
+        <div class="text-[10px] font-bold uppercase tracking-wider text-[var(--muted)]">Haarfarbe</div>
+        <div id="avatarHairColorsGrid" class="grid grid-cols-5 gap-2"></div>
+      </div>
+    </div>
+
+    <!-- ACCOUNT & CLOUD-SYNC -->
+    <div class="card p-4 space-y-3">
+      <div class="flex items-center justify-between gap-2">
+        <h3 class="text-sm font-extrabold">Account &amp; Cloud-Sync</h3>
+        <span id="cloudBadge" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-[var(--surface-alt)] text-[var(--muted)]">Lokal</span>
+      </div>
+
+      <form id="authForm" class="space-y-2.5">
+        <input id="authEmail" type="email" autocomplete="email" class="input-field" placeholder="E-Mail-Adresse" required />
+        <input id="authPassword" type="password" autocomplete="current-password" class="input-field" placeholder="Passwort (mind. 6 Zeichen)" required minlength="6" />
+        <div class="grid grid-cols-2 gap-2">
+          <button type="submit" class="py-2 rounded-xl font-bold text-sm text-white bg-orange-500 active:scale-95 transition">Anmelden</button>
+          <button id="signUpBtn" type="button" class="py-2 rounded-xl font-bold text-sm bg-[var(--surface-alt)] border border-[var(--border)] active:scale-95 transition">Registrieren</button>
+        </div>
+        <div class="text-center pt-0.5">
+          <button id="forgotPasswordBtn" type="button" class="text-xs font-semibold text-orange-500 hover:underline">Passwort vergessen?</button>
+        </div>
+      </form>
+
+      <form id="recoveryForm" data-active="0" class="hidden space-y-2.5 pt-2 border-t border-[var(--border)]">
+        <p class="text-xs font-semibold text-orange-500">Neues Passwort festlegen</p>
+        <input id="newPasswordInput" type="password" autocomplete="new-password" class="input-field" placeholder="Neues Passwort (mind. 6 Zeichen)" minlength="6" required />
+        <button type="submit" class="w-full py-2 rounded-xl font-bold text-sm text-white bg-orange-500 active:scale-95 transition">Passwort speichern</button>
+      </form>
+
+      <div id="loggedInBox" class="hidden space-y-2.5">
+        <div class="p-2.5 rounded-xl bg-[var(--surface-alt)] text-xs">
+          <div id="loggedInEmail" class="font-bold truncate"></div>
+          <div id="lastSyncText" class="text-[var(--muted)] mt-0.5">Bereit zum Synchronisieren</div>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <button id="syncNowBtn" type="button" class="py-2 rounded-xl font-bold text-xs text-white bg-orange-500 active:scale-95 transition">Jetzt syncen</button>
+          <button id="signOutBtn" type="button" class="py-2 rounded-xl font-bold text-xs bg-[var(--surface-alt)] border border-[var(--border)] active:scale-95 transition">Abmelden</button>
+        </div>
+      </div>
+
+      <p id="cloudFeedback" class="hidden text-xs font-semibold"></p>
+    </div>
+
+    <!-- DARSTELLUNG & BACKUP -->
+    <div class="card p-4 space-y-2.5">
+      <h3 class="text-sm font-extrabold">Darstellung &amp; Daten</h3>
+      <button id="toggleDarkBtn" type="button" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl bg-[var(--surface-alt)] border border-[var(--border)] text-sm font-semibold">
+        <span>Dark Mode</span>
+        <span id="darkModeLabel" class="text-xs font-bold text-orange-500">Hell</span>
+      </button>
+      <div class="grid grid-cols-2 gap-2">
+        <button id="exportJsonBtn" type="button" class="py-2 rounded-xl text-xs font-bold bg-[var(--surface-alt)] border border-[var(--border)]">Backup exportieren</button>
+        <label class="py-2 rounded-xl text-xs font-bold bg-[var(--surface-alt)] border border-[var(--border)] text-center cursor-pointer">
+          Backup importieren
+          <input id="importJsonFile" type="file" accept="application/json" class="hidden" />
+        </label>
+      </div>
+      <button id="resetAllDataBtn" type="button" class="w-full py-2 rounded-xl text-xs font-bold text-rose-500 bg-rose-500/10">Alle Daten zurücksetzen</button>
+    </div>
+  </aside>
+
+  <!-- MODAL: NEUES GERICHT -->
+  <div id="addDishModal" class="modal-overlay">
+    <div class="w-full max-w-[460px] bg-[var(--surface)] rounded-t-3xl p-5 border-t border-[var(--border)] space-y-3 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-extrabold">➕ Neues Gericht</h3>
+        <button id="closeAddDishBtn" type="button" class="w-8 h-8 rounded-full bg-[var(--surface-alt)] font-bold">✕</button>
+      </div>
+      <form id="modalAddDishForm" class="space-y-2.5">
+        <div class="grid grid-cols-[64px_1fr] gap-2">
+          <input id="modalDishEmoji" type="text" class="input-field text-center text-xl" value="🍽️" maxlength="4" />
+          <input id="modalDishName" type="text" class="input-field" placeholder="Name des Gerichts" required />
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <input id="modalDishCat" type="text" class="input-field" placeholder="Kategorie (z. B. Pasta)" value="Alltag" />
+          <input id="modalDishTime" type="text" class="input-field" placeholder="Dauer (z. B. 25 Min.)" value="25 Min." />
+        </div>
+        <textarea id="modalDishIngs" class="input-field" rows="3" placeholder="Zutaten mit Komma trennen, z. B. 250g Nudeln, 200ml Sahne, 150g Käse" required></textarea>
+        <button type="submit" class="w-full py-3 rounded-xl font-bold text-white bg-orange-500 active:scale-95 transition">Gericht speichern</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: PORTIONEN-SCROLLRAD (1–10) -->
+  <div id="portionModal" class="modal-overlay">
+    <div class="w-full max-w-[440px] bg-[var(--surface)] rounded-t-3xl p-5 border-t border-[var(--border)] space-y-4 shadow-2xl">
+      <div class="text-center">
+        <h3 id="portionModalTitle" class="text-lg font-extrabold">Portionen wählen</h3>
+        <p class="text-xs text-[var(--muted)] mt-0.5">Vertikal scrollen oder mit − / + wählen</p>
+      </div>
+
+      <div class="flex items-center justify-center gap-3">
+        <button id="portionMinusBtn" type="button" class="w-11 h-11 rounded-full bg-[var(--surface-alt)] border border-[var(--border)] text-xl font-bold">−</button>
+        <div class="wheel-wrap flex-1 max-w-[200px]">
+          <div class="wheel-highlight"></div>
+          <div id="portionWheelScroller" class="wheel-scroller"></div>
+        </div>
+        <button id="portionPlusBtn" type="button" class="w-11 h-11 rounded-full bg-[var(--surface-alt)] border border-[var(--border)] text-xl font-bold">+</button>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2">
+        <button id="cancelPortionBtn" type="button" class="py-3 rounded-xl font-bold bg-[var(--surface-alt)] border border-[var(--border)]">Abbrechen</button>
+        <button id="confirmPortionBtn" type="button" class="py-3 rounded-xl font-bold text-white bg-orange-500 active:scale-95 transition">Auf die Liste</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: WOCHENPLAN SLOT PICKER -->
+  <div id="slotPickerModal" class="modal-overlay">
+    <div class="w-full max-w-[460px] bg-[var(--surface)] rounded-t-3xl p-5 border-t border-[var(--border)] max-h-[75dvh] flex flex-col gap-3 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 id="slotPickerTitle" class="text-base font-extrabold">Gericht wählen</h3>
+        <button id="closeSlotPickerBtn" type="button" class="w-8 h-8 rounded-full bg-[var(--surface-alt)] font-bold">✕</button>
+      </div>
+      <div id="slotPickerList" class="overflow-y-auto space-y-1.5 flex-1"></div>
+      <button id="clearSlotBtn" type="button" class="hidden w-full py-2.5 rounded-xl font-bold text-sm text-rose-500 bg-rose-500/10">Slot leeren</button>
+    </div>
+  </div>
+
+  <!-- MODAL: BESTÄTIGUNG -->
+  <div id="confirmModal" class="modal-overlay" style="align-items: center; padding: 16px;">
+    <div class="w-full max-w-[360px] bg-[var(--surface)] rounded-3xl p-5 border border-[var(--border)] space-y-4 shadow-2xl text-center">
+      <div>
+        <h3 id="confirmTitle" class="text-base font-extrabold">Bist du sicher?</h3>
+        <p id="confirmMessage" class="text-xs text-[var(--muted)] mt-1"></p>
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <button id="confirmCancelBtn" type="button" class="py-2.5 rounded-xl font-bold text-sm bg-[var(--surface-alt)] border border-[var(--border)]">Abbrechen</button>
+        <button id="confirmOkBtn" type="button" class="py-2.5 rounded-xl font-bold text-sm text-white bg-rose-500 active:scale-95 transition">Bestätigen</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toastBox" class="toast-box"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // ===== SUPABASE CONFIG (FEST EINGETRAGEN) =====
+      const SUPABASE_URL = 'https://amxbnwlerrmcshuxkkjm.supabase.co';
+      const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFteGJud2xlcnJtY3NodXhra2ptIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc1MTE0NzYsImV4cCI6MjExMzA4NzQ3Nn0.lbdXKHSyJTVgH7z42ja_Tt7rbSoVwvCbo76Pk-PDh8E';
+      const STORAGE_KEY = 'happa_app_state_v6';
+      const DISHES_VERSION = 4;
+
+      const DAYS = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
+      const MONTH_NAMES = ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'];
+      const MEALS = [
+        { key: 'breakfast', label: 'Frühstück' },
+        { key: 'lunch', label: 'Mittag' },
+        { key: 'dinner', label: 'Abend' }
+      ];
+      const DEFAULT_STORES = ['REWE', 'Aldi', 'Lidl', 'Edeka', 'Sonstiges'];
+
+      // 8 REWE-Gänge Reihenfolge & Definition
+      const REWE_AISLES = [
+        { id: 'obst_gemuese', label: 'Obst & Gemüse', icon: '🥬' },
+        { id: 'kuehlregal', label: 'Kühlregal', icon: '🥛' },
+        { id: 'fleisch_fisch', label: 'Fleisch & Fisch', icon: '🥩' },
+        { id: 'trocken', label: 'Trockenwaren & Nudeln', icon: '🍝' },
+        { id: 'backwaren', label: 'Backwaren', icon: '🥖' },
+        { id: 'tiefkuehl', label: 'Tiefkühl', icon: '🧊' },
+        { id: 'konserven', label: 'Konserven & Saucen', icon: '🥫' },
+        { id: 'sonstiges', label: 'Sonstiges', icon: '🧂' }
+      ];
+
+      // ===== VERSPIELTER AVATAR-CREATOR PALETTEN =====
+      const AVATAR_SHAPES = [
+        { id: 'round', label: 'Rund', svg: '<circle cx="50" cy="54" r="29" fill="#fff5eb" stroke="#0f172a" stroke-width="3.8"/>' },
+        { id: 'oval', label: 'Oval', svg: '<ellipse cx="50" cy="54" rx="25" ry="31" fill="#fff5eb" stroke="#0f172a" stroke-width="3.8"/>' },
+        { id: 'softsquare', label: 'Weich-Eckig', svg: '<rect x="23" y="25" width="54" height="58" rx="18" fill="#fff5eb" stroke="#0f172a" stroke-width="3.8"/>' },
+        { id: 'wide', label: 'Breit', svg: '<ellipse cx="50" cy="55" rx="31" ry="27" fill="#fff5eb" stroke="#0f172a" stroke-width="3.8"/>' },
+        { id: 'heart', label: 'Herzform', svg: '<path d="M50 84 C32 76 22 60 22 46 C22 30 34 24 50 26 C66 24 78 30 78 46 C78 60 68 76 50 84 Z" fill="#fff5eb" stroke="#0f172a" stroke-width="3.8" stroke-linejoin="round"/>' }
+      ];
+
+      const AVATAR_COLORS = [
+        '#ffedd5', '#fed7aa', '#fef08a', '#bbf7d0', '#a7f3d0',
+        '#bae6fd', '#c7d2fe', '#e9d5ff', '#fbcfe8', '#fecdd3'
+      ];
+
+      const AVATAR_HAIR_COLORS = [
+        { name: 'Dunkelbraun', hex: '#5c3317' },
+        { name: 'Braun', hex: '#8b5a2b' },
+        { name: 'Blond', hex: '#eab308' },
+        { name: 'Schwarz', hex: '#1e293b' },
+        { name: 'Rot', hex: '#dc2626' },
+        { name: 'Kupfer', hex: '#d97706' },
+        { name: 'Grau', hex: '#94a3b8' },
+        { name: 'Blau', hex: '#2563eb' },
+        { name: 'Pink', hex: '#ec4899' },
+        { name: 'Lila', hex: '#9333ea' }
+      ];
+
+      const AVATAR_HAIRS = [
+        { id: 'none', label: 'Glatze', render: function () { return ''; } },
+        { id: 'messy', label: 'Wuschel', render: function (c) { return '<path d="M22 43 C20 20 35 16 44 26 C50 13 66 15 70 26 C80 20 82 35 78 43 Q50 31 22 43 Z" fill="' + c + '" stroke="#0f172a" stroke-width="3" stroke-linejoin="round"/>'; } },
+        { id: 'punk', label: 'Iro', render: function (c) { return '<path d="M40 31 L38 14 L46 24 L50 8 L54 24 L62 14 L60 31 Z" fill="' + c + '" stroke="#0f172a" stroke-width="3" stroke-linejoin="round"/>'; } },
+        { id: 'bob', label: 'Pony', render: function (c) { return '<path d="M20 51 C20 18 80 18 80 51 L73 43 L65 36 L50 38 L35 36 L27 43 Z" fill="' + c + '" stroke="#0f172a" stroke-width="3" stroke-linejoin="round"/>'; } },
+        { id: 'bun', label: 'Dutt', render: function (c) { return '<circle cx="50" cy="15" r="9.5" fill="' + c + '" stroke="#0f172a" stroke-width="3"/><path d="M23 40 C27 19 73 19 77 40 Q50 30 23 40 Z" fill="' + c + '" stroke="#0f172a" stroke-width="2.8"/>'; } },
+        { id: 'curls', label: 'Locken', render: function (c) { return '<circle cx="30" cy="31" r="8.5" fill="' + c + '" stroke="#0f172a" stroke-width="2.8"/><circle cx="43" cy="23" r="9.5" fill="' + c + '" stroke="#0f172a" stroke-width="2.8"/><circle cx="58" cy="23" r="9.5" fill="' + c + '" stroke="#0f172a" stroke-width="2.8"/><circle cx="70" cy="31" r="8.5" fill="' + c + '" stroke="#0f172a" stroke-width="2.8"/>'; } },
+        { id: 'crown', label: 'Krone', render: function () { return '<polygon points="28,33 32,12 43,23 50,8 57,23 68,12 72,33" fill="#facc15" stroke="#0f172a" stroke-width="3" stroke-linejoin="round"/><circle cx="50" cy="24" r="2.8" fill="#e11d48"/>'; } },
+        { id: 'beanie', label: 'Beanie', render: function (c) { return '<path d="M22 37 C22 15 78 15 78 37 Z" fill="' + c + '" stroke="#0f172a" stroke-width="3"/><rect x="19" y="32" width="62" height="9.5" rx="4.5" fill="' + c + '" stroke="#0f172a" stroke-width="3"/><circle cx="50" cy="12" r="5" fill="' + c + '" stroke="#0f172a" stroke-width="2.5"/>'; } }
+      ];
+
+      const AVATAR_FACES = [
+        { id: 'smile', label: 'Lächeln', svg: '<circle cx="38" cy="51" r="4" fill="#0f172a"/><circle cx="62" cy="51" r="4" fill="#0f172a"/><path d="M39 65 Q50 74 61 65" fill="none" stroke="#0f172a" stroke-width="3.8" stroke-linecap="round"/>' },
+        { id: 'wink', label: 'Zwinkern', svg: '<circle cx="38" cy="51" r="4.2" fill="#0f172a"/><path d="M56 51 Q62 45 68 51" fill="none" stroke="#0f172a" stroke-width="4" stroke-linecap="round"/><path d="M38 66 Q50 74 62 65" fill="none" stroke="#0f172a" stroke-width="4" stroke-linecap="round"/>' },
+        { id: 'cool', label: 'Cool', svg: '<rect x="26" y="44" width="20" height="12" rx="4" fill="#0f172a"/><rect x="54" y="44" width="20" height="12" rx="4" fill="#0f172a"/><line x1="46" y1="49" x2="54" y2="49" stroke="#0f172a" stroke-width="3.5"/><path d="M39 68 Q50 73 61 67" fill="none" stroke="#0f172a" stroke-width="4" stroke-linecap="round"/>' },
+        { id: 'wow', label: 'Staunen', svg: '<circle cx="38" cy="50" r="4.5" fill="#0f172a"/><circle cx="62" cy="50" r="4.5" fill="#0f172a"/><ellipse cx="50" cy="67" rx="6.5" ry="7.5" fill="#0f172a"/>' },
+        { id: 'cheeky', label: 'Frech', svg: '<circle cx="38" cy="50" r="4.2" fill="#0f172a"/><circle cx="62" cy="50" r="4.2" fill="#0f172a"/><path d="M37 64 Q50 72 63 64" fill="none" stroke="#0f172a" stroke-width="4" stroke-linecap="round"/><path d="M46 67 L46 75 C46 79 54 79 54 75 L54 67 Z" fill="#f43f5e" stroke="#0f172a" stroke-width="2.5"/>' },
+        { id: 'grin', label: 'Grinsen', svg: '<circle cx="38" cy="50" r="4.2" fill="#0f172a"/><circle cx="62" cy="50" r="4.2" fill="#0f172a"/><path d="M34 62 Q50 78 66 62 Z" fill="#ffffff" stroke="#0f172a" stroke-width="3.5" stroke-linejoin="round"/>' },
+        { id: 'love', label: 'Verliebt', svg: '<path d="M38 56 C32 51 31 44 35 44 C37 44 38 46 38 46 C38 46 39 44 41 44 C45 44 44 51 38 56 Z" fill="#f43f5e"/><path d="M62 56 C56 51 55 44 59 44 C61 44 62 46 62 46 C62 46 63 44 65 44 C69 44 68 51 62 56 Z" fill="#f43f5e"/><path d="M39 67 Q50 75 61 67" fill="none" stroke="#0f172a" stroke-width="4" stroke-linecap="round"/>' },
+        { id: 'sleepy', label: 'Schlafmütze', svg: '<path d="M32 52 Q38 57 44 52" fill="none" stroke="#0f172a" stroke-width="3.8" stroke-linecap="round"/><path d="M56 52 Q62 57 68 52" fill="none" stroke="#0f172a" stroke-width="3.8" stroke-linecap="round"/><circle cx="50" cy="68" r="3.5" fill="#0f172a"/><text x="69" y="42" font-size="11" font-weight="900" fill="#0f172a">z</text>' }
+      ];
+
+      // ===== EXAKT DIE 32 GERICHTE (dishesVersion: 4) =====
+      const DEFAULT_DISHES = [
+        { id: 'r1', name: 'Kartoffelpuffer', emoji: '🥞', time: '20 Min.', basePortions: 2, category: 'Klassiker', lastMade: '2026-11-20', ingredients: [
+          { name: 'Kartoffelpuffer', qty: 1, unit: 'Pck', aisle: 'tiefkuehl' },
+          { name: 'Apfelmus', qty: 1, unit: 'Glas', aisle: 'konserven' }
+        ]},
+        { id: 'r2', name: 'Pfannkuchen', emoji: '🥞', time: '15 Min.', basePortions: 2, category: 'Süß', lastMade: '2026-12-01', ingredients: [
+          { name: 'Apfelmus', qty: 1, unit: 'Glas', aisle: 'konserven' },
+          { name: 'Fertige Pfannkuchen', qty: 1, unit: 'Pck', aisle: 'kuehlregal' }
+        ]},
+        { id: 'r3', name: 'Kartoffelauflauf', emoji: '🥘', time: '45 Min.', basePortions: 2, category: 'Ofen', lastMade: '2026-11-12', ingredients: [
+          { name: 'Kartoffeln', qty: 500, unit: 'g', aisle: 'obst_gemuese' },
+          { name: 'Sahne', qty: 200, unit: 'ml', aisle: 'kuehlregal' },
+          { name: 'Gemüsebrühe', qty: 250, unit: 'ml', aisle: 'konserven' },
+          { name: 'Hähnchen', qty: 250, unit: 'g', aisle: 'fleisch_fisch' },
+          { name: 'Streukäse', qty: 150, unit: 'g', aisle: 'kuehlregal' }
+        ]},
+        { id: 'r4', name: 'Cessadilla', emoji: '🌮', time: '20 Min.', basePortions: 2, category: 'Schnell', lastMade: '2026-12-05', ingredients: [
+          { name: 'Wraps', qty: 4, unit: 'Stk', aisle: 'backwaren' },
+          { name: 'Hack', qty: 250, unit: 'g', aisle: 'fleisch_fisch' },
+          { name: 'Mayo Mix', qty: 1, unit: 'Fl', aisle: 'konserven' },
+          { name: 'Streukäse', qty: 150, unit: 'g', aisle: 'kuehlregal' }
+        ]},
+        { id: 'r5', name: 'Lamacun', emoji: '🌯', time: '15 Min.', basePortions: 2, category: 'Fast Food', lastMade: '2026-11-18', ingredients: [
+          { name: 'Lamacun', qty: 2, unit: 'Stk', aisle: 'kuehlregal' }
+        ]},
+        { id: 'r6', name: 'Flammkuchenbrezel', emoji: '🥨', time: '20 Min.', basePortions: 2, category: 'Ofen', lastMade: '2026-11-28', ingredients: [
+          { name: 'Tiefkühl Brezel', qty: 4, unit: 'Stk', aisle: 'tiefkuehl' },
+          { name: 'Creme Fraiche', qty: 1, unit: 'Becher', aisle: 'kuehlregal' },
+          { name: 'Schinken Würfel', qty: 100, unit: 'g', aisle: 'fleisch_fisch' },
+          { name: 'Käse', qty: 150, unit: 'g', aisle: 'kuehlregal' }
+        ]},
+        { id: 'r7', name: 'Türkisch Pasta', emoji: '🍝', time: '25 Min.', basePortions: 2, category: 'Pasta', lastMade: '2026-12-08', ingredients: [
+          { name: 'Joghurt', qty: 250, unit: 'g', aisle: 'kuehlregal' },
+          { name: 'Knoblauch', qty: 2, unit: 'Zehen', aisle: 'obst_gemuese' },
+          { name: 'Hack', qty: 250, unit: 'g', aisle: 'fleisch_fisch' },
+          { name: 'Paprika Gewürz', qty: 2, unit: 'TL', aisle: 'sonstiges' },
+          { name: 'Butter', qty: 30, unit: 'g', aisle: 'kuehlregal' },
+          { name: 'Nudeln', qty: 250, unit: 'g', aisle: 'trocken' }
+        ]},
+        { id: 'r8', name: 'Wraps (Hack)', emoji: '🌯', time: '20 Min.', basePortions: 2, category: 'Wraps', lastMade: '2026-12-02', ingredients: [
+          { name: 'Hack', qty: 250, unit: 'g', aisle: 'fleisch_fisch' },
+          { name: 'Reis', qty: 150, unit: 'g', aisle: 'trocken' },
+          { name: 'Knoblauch Dip', qty: 1, unit: 'Becher', aisle: 'kuehlregal' },
+          { name: 'Remoulade', qty: 1, unit: 'Fl', aisle: 'konserven' },
+          { name: 'Mayo Mix', qty: 1, unit: 'Fl', aisle: 'konserven' },
+          { name: 'Ananas', qty: 1, unit: 'Dose', aisle: 'konserven' }
+        ]},
+        { id: 'r9', name: 'Wraps (Gyros)', emoji: '🌯', time: '20 Min.', basePortions: 2, category: 'Wraps', lastMade: '2026-11-29', ingredients: [
+          { name: 'Gyros', qty: 300, unit: 'g', aisle: 'fleisch_fisch' },
+          { name: 'Ananas', qty: 1, unit: 'Dose', aisle: 'konserven' },
+          { name: 'Mayo Mix', qty: 1, unit: 'Fl', aisle: 'konserven' },
+          { name: 'Remoulade', qty: 1, unit: 'Fl', aisle: 'konserven' },
+          { name: 'Knoblauch Sauce', qty: 1, unit: 'Fl', aisle: 'konserven' },
+          { name: 'Reis', qty: 150, unit: 'g', aisle: 'trocken' }
+        ]},
+        { id: 'r10', name: 'Bolo', emoji: '🍝', time: '35 Min.', basePortions: 2, category: 'Pasta', lastMade: '2026-12-10', ingredients: [
+          { name: 'Nudeln', qty: 250, unit: 'g', aisle: 'trocken' },
+          { name: 'Hack', qty: 250, unit: 'g', aisle: 'fleisch_fisch' },
+          { name: 'Möhre', qty: 1, unit: 'Stk', aisle: 'obst_gemuese' },
+          { name: 'Sahne', qty: 100, unit: 'ml', aisle: 'kuehlregal' },
+          { name: 'Tomatenmark', qty: 2, unit: 'EL', aisle: 'konserven' },
+          { name: 'Passata', qty: 400, unit: 'ml', aisle: 'konserven' }
+        ]},
+        { id: 'r11', name: 'Carbo', emoji: '🍝', time: '20 Min.', basePortions: 2, category: 'Pasta', lastMade: '2026-12-03', ingredients: [
+          { name: 'Speck', qty: 150, unit: 'g', aisle: 'fleisch_fisch' },
+          { name: 'Sahne', qty: 200, unit: 'ml', aisle: 'kuehlregal' },
+          { name: 'Nudeln', qty: 250, unit: 'g', aisle: 'trocken' }
+        ]},
+        { id: 'r12', name: 'Auflauf', emoji: '🥘', time: '35 Min.', basePortions: 2, category: 'Ofen', lastMade: '2026-11-15', ingredients: [
+          { name: 'Nudeln', qty: 250, unit: 'g', aisle: 'trocken' },
+          { name: 'Tomatensauce', qty: 1, unit: 'Glas', aisle: 'konserven' },
+          { name: 'Streukäse', qty: 150, unit: 'g', aisle: 'kuehlregal' },
+          { name: 'Sahne', qty: 150, unit: 'ml', aisle: 'kuehlregal' }
+        ]},
+        { id: 'r13', name: 'Butter Chicken', emoji: '🍛', time: '35 Min.', basePortions: 2, category: 'Reis', lastMade: '2026-10-28', ingredients: [
+          { name: 'Hähnchen', qty: 300, unit: 'g', aisle: 'fleisch_fisch' },
+          { name: 'Joghurt', qty: 150, unit: 'g', aisle: 'kuehlregal' },
+          { name: 'Hähnchen Gewürz', qty: 2, unit: 'TL', aisle: 'sonstiges' },
+          { name: 'Reis', qty: 180, unit: 'g', aisle: 'trocken' }
+        ]},
+        { id: 'r14', name: 'Hähnchen Curry', emoji: '🍛', time: '30 Min.', basePortions: 2, category: 'Reis', lastMade: '2026-11-19', ingredients: [
+          { name: 'Hähnchen', qty: 300, unit: 'g', aisle: 'fleisch_fisch' },
+          { name: 'Curry', qty: 2, unit: 'TL', aisle: 'sonstiges' },
+          { name: 'Kokosmilch', qty: 1, unit: 'Dose', aisle: 'konserven' },
+          { name: 'Gemüse', qty: 300, unit: 'g', aisle: 'obst_gemuese' }
+        ]},
+        { id: 'r15', name: 'Chilli con/sin carne', emoji: '🌶️', time: '40 Min.', basePortions: 2, category: 'Eintopf', lastMade: '2026-11-05', ingredients: [
+          { name: 'Zucchini', qty: 1, unit: 'Stk', aisle: 'obst_gemuese' },
+          { name: 'Aubergine', qty: 1, unit: 'Stk', aisle: 'obst_gemuese' },
+          { name: 'Hack', qty: 250, unit: 'g', aisle: 'fleisch_fisch' },
+          { name: 'Passata', qty: 400, unit: 'ml', aisle: 'konserven' },
+          { name: 'Bohnen', qty: 1, unit: 'Dose', aisle: 'konserven' },
+          { name: 'Reis', qty: 180, unit: 'g', aisle: 'trocken' }
+        ]},
+        { id: 'r16', name: 'Flammkuchen', emoji: '🫓', time: '20 Min.', basePortions: 2, category: 'Ofen', lastMade: '2026-11-01', ingredients: [
+          { name: 'Flammkuchenteig', qty: 1, unit: 'Stk', aisle: 'kuehlregal' },
+          { name: 'Creme Fraiche', qty: 1, unit: 'Becher', aisle: 'kuehlregal' },
+          { name: 'Schinken Würfel', qty: 100, unit: 'g', aisle: 'fleisch_fisch' },
+          { name: 'Käse', qty: 150, unit: 'g', aisle: 'kuehlregal' }
+        ]},
+        { id: 'r17', name: 'Pizzaschnecken', emoji: '🍕', time: '25 Min.', basePortions: 2, category: 'Ofen', lastMade: '2026-11-22', ingredients: [
+          { name: 'Pizzakit', qty: 1, unit: 'Pck', aisle: 'kuehlregal' },
+          { name: 'Streukäse', qty: 150, unit: 'g', aisle: 'kuehlregal' }
+        ]},
+        { id: 'r18', name: 'Pizza', emoji: '🍕', time: '25 Min.', basePortions: 2, category: 'Ofen', lastMade: '2026-12-06', ingredients: [
+          { name: 'Pizzakit', qty: 1, unit: 'Pck', aisle: 'kuehlregal' },
+          { name: 'Mozzarella', qty: 1, unit: 'Stk', aisle: 'kuehlregal' },
+          { name: 'Streukäse', qty: 150, unit: 'g', aisle: 'kuehlregal' }
+        ]},
+        { id: 'r19', name: 'Spätzle in Sahnesauce', emoji: '🍲', time: '25 Min.', basePortions: 2, category: 'Hausmannskost', lastMade: '2026-11-11', ingredients: [
+          { name: 'Sahne', qty: 200, unit: 'ml', aisle: 'kuehlregal' },
+          { name: 'Gemüsebrühe', qty: 200, unit: 'ml', aisle: 'konserven' },
+          { name: 'Hähnchen', qty: 250, unit: 'g', aisle: 'fleisch_fisch' },
+          { name: 'Spätzle', qty: 500, unit: 'g', aisle: 'kuehlregal' }
+        ]},
+        { id: 'r20', name: 'Burger / Smashburger', emoji: '🍔', time: '20 Min.', basePortions: 2, category: 'Burger', lastMade: '2026-12-04', ingredients: [
+          { name: 'Burger Brötchen', qty: 2, unit: 'Stk', aisle: 'backwaren' },
+          { name: 'Plastik Käse', qty: 2, unit: 'Scheiben', aisle: 'kuehlregal' },
+          { name: 'Mayo Mix', qty: 1, unit: 'Fl', aisle: 'konserven' },
+          { name: 'Knoblauch Sauce', qty: 1, unit: 'Fl', aisle: 'konserven' },
+          { name: 'Remoulade', qty: 1, unit: 'Fl', aisle: 'konserven' },
+          { name: 'Röstzwiebeln', qty: 1, unit: 'Dose', aisle: 'konserven' }
+        ]},
+        { id: 'r21', name: 'Sandwich', emoji: '🥪', time: '10 Min.', basePortions: 2, category: 'Schnell', lastMade: '2026-12-14', ingredients: [
+          { name: 'Toast', qty: 4, unit: 'Scheiben', aisle: 'backwaren' },
+          { name: 'Käse', qty: 4, unit: 'Scheiben', aisle: 'kuehlregal' }
+        ]},
+        { id: 'r22', name: 'Würstchen', emoji: '🌭', time: '10 Min.', basePortions: 2, category: 'Schnell', lastMade: '2026-11-27', ingredients: [
+          { name: 'Würstchen', qty: 1, unit: 'Pck', aisle: 'fleisch_fisch' }
+        ]},
+        { id: 'r23', name: 'Lachs in Sahne', emoji: '🐟', time: '25 Min.', basePortions: 2, category: 'Pasta', lastMade: '2026-12-09', ingredients: [
+          { name: 'Lachs', qty: 250, unit: 'g', aisle: 'fleisch_fisch' },
+          { name: 'Sahne', qty: 200, unit: 'ml', aisle: 'kuehlregal' },
+          { name: 'Nudeln', qty: 250, unit: 'g', aisle: 'trocken' }
+        ]},
+        { id: 'r24', name: 'Eingelegtes Hähnchen', emoji: '🍗', time: '25 Min.', basePortions: 2, category: 'Schnell', lastMade: '2026-11-16', ingredients: [
+          { name: 'Eingelegtes Hähnchen', qty: 350, unit: 'g', aisle: 'fleisch_fisch' },
+          { name: 'Baguette', qty: 1, unit: 'Stk', aisle: 'backwaren' }
+        ]},
+        { id: 'r25', name: 'Burger Taco', emoji: '🌮', time: '20 Min.', basePortions: 2, category: 'Burger', lastMade: '2026-12-07', ingredients: [
+          { name: 'Wraps', qty: 4, unit: 'Stk', aisle: 'backwaren' },
+          { name: 'Hack', qty: 250, unit: 'g', aisle: 'fleisch_fisch' },
+          { name: 'Käse', qty: 150, unit: 'g', aisle: 'kuehlregal' },
+          { name: 'Mayo Mix', qty: 1, unit: 'Fl', aisle: 'konserven' },
+          { name: 'Knoblauch Sauce', qty: 1, unit: 'Fl', aisle: 'konserven' }
+        ]},
+        { id: 'r26', name: 'Hotdog', emoji: '🌭', time: '15 Min.', basePortions: 2, category: 'Schnell', lastMade: '2026-11-30', ingredients: [
+          { name: 'Hot Dog Brötchen', qty: 4, unit: 'Stk', aisle: 'backwaren' },
+          { name: 'Mayo Mix', qty: 1, unit: 'Fl', aisle: 'konserven' },
+          { name: 'Würstchen', qty: 4, unit: 'Stk', aisle: 'fleisch_fisch' },
+          { name: 'Röstzwiebeln', qty: 1, unit: 'Dose', aisle: 'konserven' }
+        ]},
+        { id: 'r27', name: 'Gyros mit Reis', emoji: '🥙', time: '25 Min.', basePortions: 2, category: 'Reis', lastMade: '2026-11-24', ingredients: [
+          { name: 'Gyros', qty: 300, unit: 'g', aisle: 'fleisch_fisch' },
+          { name: 'Reis', qty: 180, unit: 'g', aisle: 'trocken' },
+          { name: 'Mayo Mix', qty: 1, unit: 'Fl', aisle: 'konserven' }
+        ]},
+        { id: 'r28', name: 'Sloppy Joe', emoji: '🍔', time: '25 Min.', basePortions: 2, category: 'Burger', lastMade: '2026-10-30', ingredients: [
+          { name: 'Hack', qty: 250, unit: 'g', aisle: 'fleisch_fisch' },
+          { name: 'Ketchup', qty: 1, unit: 'Fl', aisle: 'konserven' },
+          { name: 'Burger Brötchen', qty: 2, unit: 'Stk', aisle: 'backwaren' },
+          { name: 'Plastik Käse', qty: 2, unit: 'Scheiben', aisle: 'kuehlregal' }
+        ]},
+        { id: 'r29', name: 'Spiegelei', emoji: '🍳', time: '10 Min.', basePortions: 2, category: 'Schnell', lastMade: '2026-12-13', ingredients: [
+          { name: 'Eier', qty: 4, unit: 'Stk', aisle: 'kuehlregal' },
+          { name: 'Speck Würfel', qty: 100, unit: 'g', aisle: 'fleisch_fisch' },
+          { name: 'Streukäse', qty: 80, unit: 'g', aisle: 'kuehlregal' },
+          { name: 'Brot', qty: 4, unit: 'Scheiben', aisle: 'backwaren' }
+        ]},
+        { id: 'r30', name: 'Döner', emoji: '🥙', time: '15 Min.', basePortions: 2, category: 'Fast Food', lastMade: '2026-12-11', ingredients: [
+          { name: 'Döner Fleisch', qty: 300, unit: 'g', aisle: 'fleisch_fisch' },
+          { name: 'Cocktail Sauce', qty: 1, unit: 'Fl', aisle: 'konserven' },
+          { name: 'Fladenbrot', qty: 1, unit: 'Stk', aisle: 'backwaren' }
+        ]},
+        { id: 'r31', name: "McDonald's", emoji: '🍟', time: '10 Min.', basePortions: 2, category: 'Fast Food', lastMade: '2026-11-18', ingredients: [
+          { name: 'Bestellung', qty: 1, unit: 'Menü', aisle: 'sonstiges' }
+        ]},
+        { id: 'r32', name: 'Köttbullar', emoji: '🧆', time: '30 Min.', basePortions: 2, category: 'Klassiker', lastMade: '2026-11-10', ingredients: [
+          { name: 'Köttbullar', qty: 300, unit: 'g', aisle: 'tiefkuehl' },
+          { name: 'Kartoffeln', qty: 500, unit: 'g', aisle: 'obst_gemuese' },
+          { name: 'Rahmsauce', qty: 1, unit: 'Pck', aisle: 'konserven' },
+          { name: 'Preiselbeeren', qty: 1, unit: 'Glas', aisle: 'konserven' }
+        ]}
+      ];
+
+      function createEmptyPlan() {
+        const plan = {};
+        DAYS.forEach(function (d) {
+          plan[d] = { breakfast: null, lunch: null, dinner: null };
+        });
+        return plan;
+      }
+
+      // Automatische REWE-Gang-Erkennung für frei eingegebene Zutaten
+      function guessAisle(itemName) {
+        const n = String(itemName || '').toLowerCase();
+        if (/(apfel|äpfel|banan|tomat|gurk|salat|zwiebel|knoblauch|kartoffel|möhre|karott|paprika|zucchini|aubergine|brokkoli|avocado|zitrone|obst|gemüse|beeren|kräuter|basilikum|schnittlauch)/.test(n)) return 'obst_gemuese';
+        if (/(brot|brötchen|wrap|toast|fladen|dürüm|baguette|croissant|kuchen|brezel)/.test(n)) return 'backwaren';
+        if (/(hack|hähnchen|gyros|fleisch|wurst|würstchen|schinken|speck|schnitzel|gulasch|lachs|fisch|thunfisch|döner|bacon|steak|puten|rind|schwein)/.test(n)) return 'fleisch_fisch';
+        if (/(milch|sahne|käse|streukäse|plastik käse|mozzarella|feta|parmesan|cheddar|butter|joghurt|quark|frischkäse|creme|crème|ei|eier|spätzle|gnocchi|schupfnudel|pizzakit|pizzateig|flammkuchenteig|lamacun|pfannkuchen)/.test(n)) return 'kuehlregal';
+        if (/(nudel|spaghetti|reis|mehl|haferflocken|linsen|lasagne|ramen|wok|paniermehl|zucker|müsli|pasta|püree|kartoffelpüree)/.test(n)) return 'trocken';
+        if (/(passata|dose|bohnen|mais|ananas|sauerkraut|soße|sauce|rahmsauce|salsa|preiselbeer|apfelmus|kokosmilch|brühe|gemüsebrühe|tomatenmark|mayo|remoulade|ketchup|pesto|senf|röstzwiebeln|glas)/.test(n)) return 'konserven';
+        if (/(pommes|tiefkühl|tk|spinat|edamame|köttbullar|kartoffelpuffer|eis|brezel)/.test(n)) return 'tiefkuehl';
+        return 'sonstiges';
+      }
+
+      // ===== APP STATE =====
+      let state = {
+        dishesVersion: DISHES_VERSION,
+        dishes: DEFAULT_DISHES.slice(),
+        plan: createEmptyPlan(),
+        shoppingList: [],
+        expenses: [],
+        monthlyBudget: 0,
+        lastUsedMap: {},
+        favorites: [],
+        listSortMode: 'rewe',
+        profile: { name: '', shapeIdx: 0, colorIdx: 0, hairIdx: 1, hairColorIdx: 0, faceIdx: 0 },
+        darkMode: false
+      };
+
+      let supabaseClient = null;
+      let currentUser = null;
+      let syncTimer = null;
+      let lastSyncInfo = 'Bereit zum Synchronisieren';
+      let currentTab = 'discover';
+      let avatarCategory = 'shape'; // 'shape' | 'color' | 'hair' | 'face'
+      let gerichteFilter = 'all';
+      let doneListCollapsed = false;
+      let discoverDeck = [];
+      let pendingDishForWheel = null;
+      let selectedPortions = 2;
+      let activeSlot = null;
+      let confirmHandler = null;
+      let toastTimer = null;
+      let selectedYear = new Date().getFullYear();
+
+      // ===== HELPERS =====
+      function el(id) { return document.getElementById(id); }
+
+      function showToast(msg) {
+        const box = el('toastBox');
+        if (!box) return;
+        box.textContent = msg;
+        box.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { box.classList.remove('show'); }, 2300);
+      }
+
+      function formatEuro(num) {
+        const n = Number(num) || 0;
+        return n.toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+      }
+
+      function parseNumber(val) {
+        if (typeof val === 'number') return isNaN(val) ? 0 : val;
+        const n = parseFloat(String(val || '').replace(',', '.').trim());
+        return isNaN(n) ? 0 : n;
+      }
+
+      function todayISO() {
+        const d = new Date();
+        return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+      }
+
+      function normalizeKey(str) {
+        return String(str || '').trim().toLowerCase().replace(/\s+/g, ' ');
+      }
+
+      function getDishById(id) {
+        return state.dishes.find(function (d) { return d.id === id; }) || null;
+      }
+
+      function daysSinceUsed(dishId) {
+        const ts = state.lastUsedMap && state.lastUsedMap[dishId];
+        if (ts) return Math.floor((Date.now() - Number(ts)) / 86400000);
+        const dish = getDishById(dishId);
+        if (dish && dish.lastMade) {
+          const parsed = Date.parse(dish.lastMade);
+          if (!isNaN(parsed)) return Math.floor((Date.now() - parsed) / 86400000);
+        }
+        return 999;
+      }
+
+      function markDishUsed(dishId) {
+        if (!state.lastUsedMap || typeof state.lastUsedMap !== 'object') state.lastUsedMap = {};
+        state.lastUsedMap[dishId] = Date.now();
+        const dish = getDishById(dishId);
+        if (dish) dish.lastMade = todayISO();
+      }
+
+      function shuffle(arr) {
+        const a = arr.slice();
+        for (let i = a.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const t = a[i]; a[i] = a[j]; a[j] = t;
+        }
+        return a;
+      }
+
+      function parseQuickIngredientText(raw) {
+        const text = String(raw || '').trim();
+        if (!text) return null;
+        const m1 = text.match(/^(\d+(?:[.,]\d+)?)\s*x\s+(.+)$/i);
+        if (m1) return { qty: parseNumber(m1[1]), unit: 'Stk', name: m1[2].trim() };
+        const m2 = text.match(/^(\d+(?:[.,]\d+)?)\s*([a-zA-ZäöüÄÖÜ]+)?\s+(.+)$/);
+        if (m2) return { qty: parseNumber(m2[1]), unit: m2[2] || 'Stk', name: m2[3].trim() };
+        return { qty: 1, unit: 'Stk', name: text };
+      }
+
+      function saveState(skipCloud) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {
+          console.warn('localStorage save error:', err);
+        }
+        updateLiveBadge();
+        if (!skipCloud && currentUser && supabaseClient) scheduleCloudSync();
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === 'object') {
+              if (parsed.dishesVersion === DISHES_VERSION && Array.isArray(parsed.dishes) && parsed.dishes.length > 0) {
+                state.dishes = parsed.dishes;
+              } else {
+                state.dishes = DEFAULT_DISHES.slice();
+                state.dishesVersion = DISHES_VERSION;
+              }
+              if (parsed.plan && typeof parsed.plan === 'object') state.plan = Object.assign(createEmptyPlan(), parsed.plan);
+              if (Array.isArray(parsed.shoppingList)) state.shoppingList = parsed.shoppingList;
+              if (Array.isArray(parsed.expenses)) state.expenses = parsed.expenses;
+              if (typeof parsed.monthlyBudget === 'number' && !isNaN(parsed.monthlyBudget)) state.monthlyBudget = parsed.monthlyBudget;
+              if (parsed.lastUsedMap && typeof parsed.lastUsedMap === 'object') state.lastUsedMap = parsed.lastUsedMap;
+              if (Array.isArray(parsed.favorites)) state.favorites = parsed.favorites;
+              if (parsed.listSortMode === 'alpha' || parsed.listSortMode === 'rewe') state.listSortMode = parsed.listSortMode;
+              if (parsed.profile && typeof parsed.profile === 'object') {
+                state.profile = Object.assign(state.profile, parsed.profile);
+              }
+              if (typeof parsed.darkMode === 'boolean') state.darkMode = parsed.darkMode;
+            }
+          }
+        } catch (err) {
+          console.warn('localStorage load error:', err);
+        }
+        discoverDeck = shuffle(state.dishes.map(function (d) { return d.id; }));
+        saveState(true);
+      }
+
+      function applyTheme() {
+        document.documentElement.classList.toggle('dark', !!state.darkMode);
+        const meta = el('themeColorMeta');
+        if (meta) meta.setAttribute('content', state.darkMode ? '#0f172a' : '#f2f2f7');
+        const label = el('darkModeLabel');
+        if (label) label.textContent = state.darkMode ? 'Dunkel' : 'Hell';
+      }
+
+      // ===== CONFIRMATION SHEET =====
+      function openConfirm(title, message, onConfirm) {
+        confirmHandler = onConfirm;
+        el('confirmTitle').textContent = title;
+        el('confirmMessage').textContent = message;
+        el('confirmModal').classList.add('open');
+      }
+
+      function closeConfirm() {
+        el('confirmModal').classList.remove('open');
+        confirmHandler = null;
+      }
+
+      // ===== AUTO-MERGE SHOPPING LIST =====
+      function addOrMergeIngredient(name, qty, unit, aisle) {
+        const cleanName = String(name || '').trim();
+        if (!cleanName) return;
+        const cleanUnit = String(unit || '').trim();
+        const addQty = Math.max(0.1, parseNumber(qty) || 1);
+        const resolvedAisle = aisle || guessAisle(cleanName);
+        const key = normalizeKey(cleanName) + '::' + normalizeKey(cleanUnit);
+
+        const existing = state.shoppingList.find(function (item) {
+          return !item.checked && (normalizeKey(item.name) + '::' + normalizeKey(item.unit)) === key;
+        });
+
+        if (existing) {
+          existing.qty = Math.round((parseNumber(existing.qty) + addQty) * 100) / 100;
+          if (!existing.aisle) existing.aisle = resolvedAisle;
+        } else {
+          state.shoppingList.push({
+            id: 'i_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+            name: cleanName,
+            qty: Math.round(addQty * 100) / 100,
+            unit: cleanUnit,
+            aisle: resolvedAisle,
+            checked: false
+          });
+        }
+      }
+
+      function updateLiveBadge() {
+        const badge = el('listLiveBadge');
+        if (!badge) return;
+        const openCount = state.shoppingList.filter(function (i) { return !i.checked; }).length;
+        if (openCount > 0) {
+          badge.textContent = openCount > 99 ? '99+' : String(openCount);
+          badge.classList.remove('hidden');
+        } else {
+          badge.classList.add('hidden');
+        }
+      }
+
+      // ===== VERSPIELTER AVATAR-CREATOR (0 % WEISSER RAND) =====
+      function buildAvatarSvg(override) {
+        const p = Object.assign({}, state.profile, override || {});
+        const bg = AVATAR_COLORS[(p.colorIdx || 0) % AVATAR_COLORS.length];
+        const shape = AVATAR_SHAPES[(p.shapeIdx || 0) % AVATAR_SHAPES.length];
+        const face = AVATAR_FACES[(p.faceIdx || 0) % AVATAR_FACES.length];
+        const hair = AVATAR_HAIRS[(p.hairIdx || 0) % AVATAR_HAIRS.length];
+        const hairColorObj = AVATAR_HAIR_COLORS[(p.hairColorIdx || 0) % AVATAR_HAIR_COLORS.length];
+        const hairSvg = hair && typeof hair.render === 'function' ? hair.render(hairColorObj.hex) : '';
+        return '<svg viewBox="0 0 100 100" width="100%" height="100%" preserveAspectRatio="xMidYMid slice" style="display:block;width:100%;height:100%;" xmlns="http://www.w3.org/2000/svg">' +
+          '<rect x="0" y="0" width="100" height="100" fill="' + bg + '"/>' +
+          shape.svg +
+          face.svg +
+          hairSvg +
+          '</svg>';
+      }
+
+      function renderAvatarOptions() {
+        document.querySelectorAll('.acat-btn').forEach(function (btn) {
+          const active = btn.getAttribute('data-acat') === avatarCategory;
+          btn.className = 'acat-btn py-1.5 rounded-lg text-[11px] font-bold transition ' +
+            (active ? 'bg-[var(--surface)] text-orange-500 shadow-sm' : 'text-[var(--muted)]');
+        });
+
+        const grid = el('avatarOptionsGrid');
+        const hairColorWrap = el('avatarHairColorWrap');
+        const hairColorsGrid = el('avatarHairColorsGrid');
+        if (!grid) return;
+
+        if (hairColorWrap) hairColorWrap.classList.toggle('hidden', avatarCategory !== 'hair');
+
+        if (avatarCategory === 'shape') {
+          grid.className = 'grid grid-cols-3 gap-2 pt-0.5';
+          grid.innerHTML = AVATAR_SHAPES.map(function (s, idx) {
+            const active = (state.profile.shapeIdx || 0) === idx;
+            return '<button type="button" data-pick-shape="' + idx + '" ' +
+              'class="flex flex-col items-center gap-1 p-1.5 rounded-xl border-2 transition active:scale-95 ' +
+              (active ? 'border-orange-500 bg-[var(--accent-soft)]' : 'border-transparent bg-[var(--surface-alt)]') + '">' +
+              '<span class="avatar-clean w-11 h-11 rounded-lg">' + buildAvatarSvg({ shapeIdx: idx }) + '</span>' +
+              '<span class="text-[10px] font-bold">' + s.label + '</span>' +
+              '</button>';
+          }).join('');
+        } else if (avatarCategory === 'color') {
+          grid.className = 'grid grid-cols-5 gap-2 pt-0.5';
+          grid.innerHTML = AVATAR_COLORS.map(function (hex, idx) {
+            const active = (state.profile.colorIdx || 0) === idx;
+            return '<button type="button" data-pick-color="' + idx + '" aria-label="Farbe ' + (idx + 1) + '" ' +
+              'class="h-10 rounded-xl border-2 transition active:scale-95 ' + (active ? 'border-orange-500 scale-105 shadow' : 'border-transparent') + '" ' +
+              'style="background:' + hex + ';"></button>';
+          }).join('');
+        } else if (avatarCategory === 'hair') {
+          grid.className = 'grid grid-cols-4 gap-2 pt-0.5';
+          grid.innerHTML = AVATAR_HAIRS.map(function (h, idx) {
+            const active = (state.profile.hairIdx || 0) === idx;
+            return '<button type="button" data-pick-hair="' + idx + '" ' +
+              'class="flex flex-col items-center gap-1 p-1.5 rounded-xl border-2 transition active:scale-95 ' +
+              (active ? 'border-orange-500 bg-[var(--accent-soft)]' : 'border-transparent bg-[var(--surface-alt)]') + '">' +
+              '<span class="avatar-clean w-11 h-11 rounded-lg">' + buildAvatarSvg({ hairIdx: idx }) + '</span>' +
+              '<span class="text-[9px] font-bold truncate max-w-full">' + h.label + '</span>' +
+              '</button>';
+          }).join('');
+
+          if (hairColorsGrid) {
+            hairColorsGrid.innerHTML = AVATAR_HAIR_COLORS.map(function (hc, idx) {
+              const active = (state.profile.hairColorIdx || 0) === idx;
+              return '<button type="button" data-pick-hair-color="' + idx + '" aria-label="' + hc.name + '" title="' + hc.name + '" ' +
+                'class="h-8 rounded-lg border-2 transition active:scale-95 ' + (active ? 'border-orange-500 scale-105 shadow' : 'border-transparent') + '" ' +
+                'style="background:' + hc.hex + ';"></button>';
+            }).join('');
+          }
+        } else if (avatarCategory === 'face') {
+          grid.className = 'grid grid-cols-4 gap-2 pt-0.5';
+          grid.innerHTML = AVATAR_FACES.map(function (f, idx) {
+            const active = (state.profile.faceIdx || 0) === idx;
+            return '<button type="button" data-pick-face="' + idx + '" ' +
+              'class="flex flex-col items-center gap-1 p-1.5 rounded-xl border-2 transition active:scale-95 ' +
+              (active ? 'border-orange-500 bg-[var(--accent-soft)]' : 'border-transparent bg-[var(--surface-alt)]') + '">' +
+              '<span class="avatar-clean w-11 h-11 rounded-lg">' + buildAvatarSvg({ faceIdx: idx }) + '</span>' +
+              '<span class="text-[9px] font-bold truncate max-w-full">' + f.label + '</span>' +
+              '</button>';
+          }).join('');
+        }
+      }
+
+      function renderAvatar() {
+        const svg = buildAvatarSvg();
+        el('headerAvatarBtn').innerHTML = svg;
+        el('avatarPreview').innerHTML = svg;
+        const nameInput = el('profileNameInput');
+        if (document.activeElement !== nameInput) nameInput.value = state.profile.name || '';
+        renderAvatarOptions();
+      }
+
+      // ===== NAVIGATION =====
+      function switchTab(tab) {
+        currentTab = tab;
+        ['discover', 'gerichte', 'plan', 'list', 'expenses'].forEach(function (t) {
+          el('view-' + t).classList.toggle('hidden', t !== tab);
+        });
+        document.querySelectorAll('.tab-btn').forEach(function (btn) {
+          const active = btn.getAttribute('data-tab') === tab;
+          btn.classList.toggle('text-orange-500', active);
+          btn.classList.toggle('bg-[var(--accent-soft)]', active);
+          btn.classList.toggle('text-[var(--muted)]', !active);
+        });
+        if (tab === 'discover') renderDiscover();
+        if (tab === 'gerichte') renderGerichte();
+        if (tab === 'plan') renderPlan();
+        if (tab === 'list') renderList();
+        if (tab === 'expenses') renderExpenses();
+        window.scrollTo({ top: 0, behavior: 'auto' });
+      }
+
+      function openMenu() {
+        el('drawerOverlay').classList.add('open');
+        el('settingsDrawer').classList.add('open');
+        renderAvatar();
+        renderCloudUI();
+      }
+
+      function closeMenu() {
+        el('drawerOverlay').classList.remove('open');
+        el('settingsDrawer').classList.remove('open');
+      }
+
+      // ===== RENDER: DISCOVER =====
+      function renderDiscover() {
+        const card = el('swipeCard');
+        const counter = el('discoverCounter');
+        if (!card || !counter) return;
+
+        discoverDeck = discoverDeck.filter(function (id) { return !!getDishById(id); });
+        if (discoverDeck.length === 0) {
+          discoverDeck = shuffle(state.dishes.map(function (d) { return d.id; }));
+        }
+        const dish = getDishById(discoverDeck[0]);
+        if (!dish) return;
+
+        const staleDays = daysSinceUsed(dish.id);
+        const showHourglass = staleDays > 21;
+        const ingCount = (dish.ingredients || []).length;
+        const chips = (dish.ingredients || []).map(function (ing) {
+          return '<span class="px-2.5 py-1 rounded-full text-xs font-medium bg-[var(--surface-alt)] border border-[var(--border)]">' +
+            ing.qty + (ing.unit ? ' ' + ing.unit : '') + ' ' + ing.name + '</span>';
+        }).join('');
+
+        card.innerHTML =
+          '<div class="flex items-center justify-between gap-2">' +
+            '<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-[var(--accent-soft)] text-orange-500">' + (dish.category || 'Gericht') + '</span>' +
+            (showHourglass
+              ? '<span title="Länger als 21 Tage nicht gemacht" class="px-2.5 py-1 rounded-full text-xs font-bold bg-[var(--surface-alt)] border border-[var(--border)] text-[var(--muted)]">⏳ ' + (staleDays >= 900 ? 'Lange her' : staleDays + ' Tage') + '</span>'
+              : '<span class="text-xs font-bold text-[var(--muted)]">⏱ ' + (dish.time || '') + '</span>') +
+          '</div>' +
+          '<div class="text-center my-6">' +
+            '<div class="text-7xl leading-none mb-3">' + (dish.emoji || '🍽️') + '</div>' +
+            '<h2 class="text-2xl font-extrabold tracking-tight">' + dish.name + '</h2>' +
+            '<p class="text-xs text-[var(--muted)] mt-1">' + ingCount + ' Zutaten · ⏱ ' + (dish.time || '25 Min.') + ' · Basis: ' + (dish.basePortions || 2) + ' Port.</p>' +
+          '</div>' +
+          '<div class="flex flex-wrap justify-center gap-1.5">' + chips + '</div>';
+
+        counter.textContent = discoverDeck.length + ' von ' + state.dishes.length + ' Gerichten im Stapel';
+      }
+
+      // ===== RENDER: GERICHTE =====
+      function isFavorite(dishId) {
+        return Array.isArray(state.favorites) && state.favorites.indexOf(dishId) !== -1;
+      }
+
+      function toggleFavorite(dishId) {
+        if (!Array.isArray(state.favorites)) state.favorites = [];
+        const idx = state.favorites.indexOf(dishId);
+        if (idx === -1) { state.favorites.push(dishId); showToast('Zu Favoriten hinzugefügt'); }
+        else { state.favorites.splice(idx, 1); showToast('Aus Favoriten entfernt'); }
+        saveState();
+        renderGerichte();
+      }
+
+      function quickAddDishToNextPlanSlot(dishId) {
+        for (let i = 0; i < DAYS.length; i++) {
+          const day = DAYS[i];
+          if (!state.plan[day]) state.plan[day] = { breakfast: null, lunch: null, dinner: null };
+          for (let j = 0; j < MEALS.length; j++) {
+            const mKey = MEALS[j].key;
+            if (!state.plan[day][mKey]) {
+              state.plan[day][mKey] = dishId;
+              markDishUsed(dishId);
+              saveState();
+              showToast('Im Plan: ' + day + ' · ' + MEALS[j].label);
+              return;
+            }
+          }
+        }
+        showToast('Wochenplan ist bereits voll');
+      }
+
+      function renderGerichte() {
+        const container = el('gerichteListContainer');
+        const countLabel = el('gerichteCountLabel');
+        if (!container || !countLabel) return;
+
+        const q = (el('gerichteSearchInput') ? el('gerichteSearchInput').value : '').trim().toLowerCase();
+
+        document.querySelectorAll('.gfilter-btn').forEach(function (btn) {
+          const active = btn.getAttribute('data-gfilter') === gerichteFilter;
+          btn.className = 'gfilter-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-bold transition ' +
+            (active ? 'bg-orange-500 text-white' : 'bg-[var(--surface)] border border-[var(--border)] text-[var(--text)]');
+        });
+
+        const filtered = state.dishes.filter(function (d) {
+          if (q) {
+            const matchName = d.name.toLowerCase().includes(q);
+            const matchCat = (d.category || '').toLowerCase().includes(q);
+            const matchIng = (d.ingredients || []).some(function (i) { return i.name.toLowerCase().includes(q); });
+            if (!matchName && !matchCat && !matchIng) return false;
+          }
+          if (gerichteFilter === 'fav') return isFavorite(d.id);
+          if (gerichteFilter === 'stale') return daysSinceUsed(d.id) > 21;
+          if (gerichteFilter === 'few') return (d.ingredients || []).length <= 3;
+          return true;
+        });
+
+        countLabel.textContent = filtered.length + ' von ' + state.dishes.length + ' Gerichten';
+
+        if (filtered.length === 0) {
+          container.innerHTML = '<div class="card p-6 text-center text-sm text-[var(--muted)]">Keine passenden Gerichte gefunden.</div>';
+          return;
+        }
+
+        container.innerHTML = filtered.map(function (d) {
+          const fav = isFavorite(d.id);
+          const ingCount = (d.ingredients || []).length;
+          const staleDays = daysSinceUsed(d.id);
+          const showHourglass = staleDays > 21;
+          return '<div class="card p-3.5 space-y-2.5">' +
+            '<div class="flex items-start justify-between gap-2">' +
+              '<div class="flex items-center gap-3 min-w-0">' +
+                '<span class="text-3xl leading-none shrink-0">' + (d.emoji || '🍽️') + '</span>' +
+                '<div class="min-w-0">' +
+                  '<div class="flex items-center gap-1.5 flex-wrap">' +
+                    '<span class="font-extrabold text-sm truncate">' + d.name + '</span>' +
+                    (showHourglass ? '<span title="Länger als 21 Tage nicht gehabt" class="text-[11px] font-bold px-1.5 py-0.5 rounded-full bg-[var(--surface-alt)] border border-[var(--border)] text-[var(--muted)]">⏳</span>' : '') +
+                  '</div>' +
+                  '<div class="text-xs text-[var(--muted)] mt-0.5">' + (d.category || 'Alltag') + ' · ' + ingCount + ' Zutaten · ' + (d.time || '25 Min.') + '</div>' +
+                '</div>' +
+              '</div>' +
+              '<button type="button" data-gfav="' + d.id + '" aria-label="Favorit umschalten" class="w-9 h-9 rounded-xl bg-[var(--surface-alt)] border border-[var(--border)] text-base shrink-0 active:scale-95 transition">' + (fav ? '❤️' : '🤍') + '</button>' +
+            '</div>' +
+            '<div class="grid grid-cols-2 gap-2">' +
+              '<button type="button" data-glist="' + d.id + '" class="py-2 rounded-xl text-xs font-bold text-white bg-orange-500 active:scale-95 transition">+ Auf Liste</button>' +
+              '<button type="button" data-gplan="' + d.id + '" class="py-2 rounded-xl text-xs font-bold bg-[var(--surface-alt)] border border-[var(--border)] active:scale-95 transition">📅 In Plan</button>' +
+            '</div>' +
+          '</div>';
+        }).join('');
+      }
+
+      // ===== RENDER: PLAN =====
+      function renderPlan() {
+        const grid = el('weekPlanGrid');
+        if (!grid) return;
+        grid.innerHTML = DAYS.map(function (day) {
+          const dayData = state.plan[day] || { breakfast: null, lunch: null, dinner: null };
+          const slotsHtml = MEALS.map(function (m) {
+            const dish = dayData[m.key] ? getDishById(dayData[m.key]) : null;
+            return '<button type="button" data-day="' + day + '" data-meal="' + m.key + '" ' +
+              'class="w-full text-left p-2 rounded-xl border transition active:scale-95 ' +
+              (dish ? 'bg-[var(--accent-soft)] border-orange-400/50' : 'bg-[var(--surface-alt)] border-transparent') + '">' +
+              '<div class="text-[9px] font-bold uppercase text-[var(--muted)]">' + m.label + '</div>' +
+              '<div class="text-xs font-bold mt-0.5 truncate">' + (dish ? (dish.emoji + ' ' + dish.name) : '+') + '</div>' +
+              '</button>';
+          }).join('');
+          return '<div class="card p-2 space-y-1.5">' +
+            '<div class="text-center text-xs font-extrabold text-orange-500">' + day + '</div>' +
+            slotsHtml +
+            '</div>';
+        }).join('');
+      }
+
+      function openSlotPicker(day, mealKey) {
+        activeSlot = { day: day, mealKey: mealKey };
+        const mealObj = MEALS.find(function (m) { return m.key === mealKey; });
+        el('slotPickerTitle').textContent = day + ' · ' + (mealObj ? mealObj.label : mealKey);
+        const curId = state.plan[day] ? state.plan[day][mealKey] : null;
+        el('clearSlotBtn').classList.toggle('hidden', !curId);
+
+        const list = el('slotPickerList');
+        list.innerHTML = state.dishes.map(function (d) {
+          const active = d.id === curId;
+          return '<button type="button" data-pick-dish="' + d.id + '" ' +
+            'class="w-full flex items-center justify-between gap-2 p-2.5 rounded-xl border text-left transition active:scale-98 ' +
+            (active ? 'bg-[var(--accent-soft)] border-orange-500 font-bold' : 'bg-[var(--surface-alt)] border-transparent') + '">' +
+            '<span class="truncate text-sm">' + (d.emoji || '🍽️') + ' ' + d.name + '</span>' +
+            '<span class="text-xs text-[var(--muted)] shrink-0">' + (d.category || '') + '</span>' +
+            '</button>';
+        }).join('');
+
+        el('slotPickerModal').classList.add('open');
+      }
+
+      // ===== RENDER: SHOPPING LIST (MIT REWE-GÄNGE SORTIERUNG) =====
+      function itemRowHtml(item, isDone) {
+        return '<div class="py-2.5 flex items-center justify-between gap-2">' +
+          '<label class="flex items-center gap-3 flex-1 min-w-0 cursor-pointer">' +
+            '<input type="checkbox" data-toggle-item="' + item.id + '" ' + (isDone ? 'checked' : '') + ' class="w-5 h-5 accent-orange-500 rounded shrink-0" />' +
+            '<span class="text-sm ' + (isDone ? 'line-through text-[var(--muted)]' : 'font-semibold') + ' truncate">' + item.qty + (item.unit ? ' ' + item.unit : '') + ' ' + item.name + '</span>' +
+          '</label>' +
+          '<button type="button" data-del-item="' + item.id + '" class="w-7 h-7 rounded-lg bg-rose-500/10 text-rose-500 text-xs font-bold shrink-0">✕</button>' +
+          '</div>';
+      }
+
+      function renderList() {
+        const openItems = state.shoppingList.filter(function (i) { return !i.checked; });
+        const doneItems = state.shoppingList.filter(function (i) { return !!i.checked; });
+
+        el('clearCheckedBtn').classList.toggle('hidden', doneItems.length === 0);
+        el('clearAllListBtn').classList.toggle('hidden', state.shoppingList.length === 0);
+
+        const isRewe = state.listSortMode !== 'alpha';
+        el('sortReweBtn').className = 'py-1.5 rounded-lg text-xs font-bold transition ' + (isRewe ? 'bg-[var(--surface)] text-orange-500 shadow-sm' : 'text-[var(--muted)]');
+        el('sortAlphaBtn').className = 'py-1.5 rounded-lg text-xs font-bold transition ' + (!isRewe ? 'bg-[var(--surface)] text-orange-500 shadow-sm' : 'text-[var(--muted)]');
+
+        const openContainer = el('listOpenContainer');
+        if (openItems.length === 0) {
+          openContainer.innerHTML = '<div class="card p-6 text-sm text-[var(--muted)] text-center">Alles erledigt! Deine Einkaufsliste ist leer.</div>';
+        } else if (isRewe) {
+          let html = '';
+          REWE_AISLES.forEach(function (aisle) {
+            const group = openItems.filter(function (item) {
+              return (item.aisle || guessAisle(item.name)) === aisle.id;
+            });
+            if (group.length > 0) {
+              html += '<div class="card p-4 space-y-1">' +
+                '<div class="flex items-center justify-between text-xs font-extrabold uppercase tracking-wider text-orange-500 pb-1">' +
+                  '<span>' + aisle.icon + ' ' + aisle.label + '</span>' +
+                  '<span class="text-[var(--muted)] font-bold">' + group.length + '</span>' +
+                '</div>' +
+                '<div class="divide-y divide-[var(--border)]">' +
+                  group.map(function (item) { return itemRowHtml(item, false); }).join('') +
+                '</div>' +
+              '</div>';
+            }
+          });
+          openContainer.innerHTML = html;
+        } else {
+          const sorted = openItems.slice().sort(function (a, b) {
+            return String(a.name || '').localeCompare(String(b.name || ''), 'de');
+          });
+          openContainer.innerHTML = '<div class="card p-4">' +
+            '<div class="text-xs font-extrabold uppercase tracking-wider text-orange-500 pb-1">Offen (A–Z)</div>' +
+            '<div class="divide-y divide-[var(--border)]">' +
+              sorted.map(function (item) { return itemRowHtml(item, false); }).join('') +
+            '</div>' +
+          '</div>';
+        }
+
+        const doneWrap = el('listDoneWrap');
+        const doneContainer = el('listDoneContainer');
+        if (doneItems.length === 0) {
+          doneWrap.classList.add('hidden');
+        } else {
+          doneWrap.classList.remove('hidden');
+          el('listDoneHeader').textContent = '✓ Erledigt (' + doneItems.length + ')';
+          el('listDoneChevron').textContent = doneListCollapsed ? '▸' : '▾';
+          doneContainer.classList.toggle('hidden', doneListCollapsed);
+          doneContainer.innerHTML = doneItems.map(function (item) { return itemRowHtml(item, true); }).join('');
+        }
+
+        updateLiveBadge();
+      }
+
+      // ===== RENDER: EXPENSES & JAHRESÜBERSICHT PRO MONAT =====
+      function renderStoreChips() {
+        const c = el('storeChipsContainer');
+        if (!c) return;
+        c.innerHTML = DEFAULT_STORES.map(function (s) {
+          return '<button type="button" data-store="' + s + '" class="px-2.5 py-1 rounded-full text-xs font-bold bg-[var(--surface-alt)] border border-[var(--border)] active:scale-95 transition">' + s + '</button>';
+        }).join('');
+      }
+
+      function renderYearlyOverview(budget) {
+        el('selectedYearLabel').textContent = String(selectedYear);
+        const monthlyTotals = new Array(12).fill(0);
+        state.expenses.forEach(function (e) {
+          const dStr = String(e.date || '');
+          if (dStr.startsWith(selectedYear + '-')) {
+            const mIdx = parseInt(dStr.slice(5, 7), 10) - 1;
+            if (mIdx >= 0 && mIdx < 12) monthlyTotals[mIdx] += parseNumber(e.amount);
+          }
+        });
+
+        const yearSum = monthlyTotals.reduce(function (a, b) { return a + b; }, 0);
+        el('yearlySummaryTotal').textContent = 'Jahresgesamt ' + selectedYear + ': ' + formatEuro(yearSum);
+
+        const maxVal = Math.max(budget > 0 ? budget : 0, Math.max.apply(null, monthlyTotals), 1);
+        const curNow = new Date();
+        const isThisYear = selectedYear === curNow.getFullYear();
+
+        el('yearlyChartGrid').innerHTML = MONTH_NAMES.map(function (name, idx) {
+          const val = monthlyTotals[idx];
+          const pct = val > 0 ? Math.min(100, Math.max(3, Math.round((val / maxVal) * 100))) : 0;
+          const isOver = budget > 0 && val > budget;
+          const isCurrentMonth = isThisYear && idx === curNow.getMonth();
+          const barColor = isOver ? 'bg-rose-500' : isCurrentMonth ? 'bg-orange-500' : 'bg-emerald-500';
+          return '<div class="grid grid-cols-[36px_1fr_76px] items-center gap-2 text-xs">' +
+            '<span class="font-bold ' + (isCurrentMonth ? 'text-orange-500' : 'text-[var(--muted)]') + '">' + name + '</span>' +
+            '<div class="h-3 rounded-full bg-[var(--surface-alt)] overflow-hidden">' +
+              '<div class="h-full rounded-full ' + barColor + ' transition-all duration-300" style="width:' + pct + '%;"></div>' +
+            '</div>' +
+            '<span class="text-right font-bold ' + (isOver ? 'text-rose-500' : '') + '">' + formatEuro(val) + '</span>' +
+          '</div>';
+        }).join('');
+      }
+
+      function renderExpenses() {
+        renderStoreChips();
+        const now = new Date();
+        const curMonthKey = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
+        const monthSum = state.expenses
+          .filter(function (e) { return String(e.date || '').startsWith(curMonthKey); })
+          .reduce(function (acc, e) { return acc + parseNumber(e.amount); }, 0);
+
+        const byMonth = {};
+        state.expenses.forEach(function (e) {
+          const mk = String(e.date || '').slice(0, 7);
+          if (mk.length === 7) byMonth[mk] = (byMonth[mk] || 0) + parseNumber(e.amount);
+        });
+        const mKeys = Object.keys(byMonth);
+        const avg = mKeys.length > 0 ? mKeys.reduce(function (s, k) { return s + byMonth[k]; }, 0) / mKeys.length : 0;
+
+        el('expMonthTotal').textContent = formatEuro(monthSum);
+        el('expAvgMonth').textContent = formatEuro(avg);
+
+        const budget = parseNumber(state.monthlyBudget);
+        const bar = el('budgetProgressBar');
+        const label = el('budgetLabelText');
+        const dailyRest = el('expDailyRest');
+        const budgetInput = el('monthlyBudgetInput');
+        if (document.activeElement !== budgetInput) budgetInput.value = budget > 0 ? String(budget) : '';
+
+        if (budget > 0) {
+          const pct = Math.min(100, Math.round((monthSum / budget) * 100));
+          bar.style.width = pct + '%';
+          bar.className = 'h-full rounded-full transition-all duration-300 ' +
+            (monthSum > budget ? 'bg-rose-500' : pct >= 80 ? 'bg-amber-400' : 'bg-emerald-500');
+          label.textContent = formatEuro(monthSum) + ' / ' + formatEuro(budget) + ' (' + pct + '%)';
+
+          const daysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+          const remainingDays = Math.max(1, daysInMonth - now.getDate() + 1);
+          const remainingAmount = budget - monthSum;
+          dailyRest.textContent = remainingAmount <= 0 ? '0,00 €' : formatEuro(remainingAmount / remainingDays);
+        } else {
+          bar.style.width = '0%';
+          label.textContent = 'Kein Limit gesetzt';
+          dailyRest.textContent = '–';
+        }
+
+        renderYearlyOverview(budget);
+
+        const list = el('expensesListContainer');
+        const sorted = state.expenses.slice().sort(function (a, b) {
+          return String(b.date || '').localeCompare(String(a.date || ''));
+        });
+        if (sorted.length === 0) {
+          list.innerHTML = '<div class="text-sm text-[var(--muted)] text-center py-4">Noch keine Ausgaben eingetragen.</div>';
+          return;
+        }
+        list.innerHTML = sorted.map(function (e) {
+          return '<div class="py-2.5 flex items-center justify-between gap-2">' +
+            '<div class="min-w-0">' +
+              '<div class="text-sm font-bold truncate">' + (e.note || 'Einkauf') + '</div>' +
+              '<div class="text-xs text-[var(--muted)]">' + (e.date || '') + '</div>' +
+            '</div>' +
+            '<div class="flex items-center gap-2 shrink-0">' +
+              '<span class="text-sm font-extrabold">' + formatEuro(e.amount) + '</span>' +
+              '<button type="button" data-del-exp="' + e.id + '" class="w-7 h-7 rounded-lg bg-rose-500/10 text-rose-500 text-xs font-bold">✕</button>' +
+            '</div>' +
+          '</div>';
+        }).join('');
+      }
+
+      // ===== PORTION WHEEL (1–10) =====
+      function syncWheelUI(val) {
+        selectedPortions = Math.max(1, Math.min(10, Math.round(val)));
+        const scroller = el('portionWheelScroller');
+        if (!scroller) return;
+        scroller.scrollTop = (selectedPortions - 1) * 44;
+        scroller.querySelectorAll('.wheel-item').forEach(function (node) {
+          node.classList.toggle('active', Number(node.getAttribute('data-val')) === selectedPortions);
+        });
+      }
+
+      function openPortionModal(dishId) {
+        const dish = getDishById(dishId);
+        if (!dish) return;
+        pendingDishForWheel = dish;
+        selectedPortions = dish.basePortions || 2;
+        el('portionModalTitle').textContent = (dish.emoji || '🍽️') + ' ' + dish.name;
+
+        const scroller = el('portionWheelScroller');
+        let html = '';
+        for (let i = 1; i <= 10; i++) {
+          html += '<div class="wheel-item" data-val="' + i + '">' + i + (i === 1 ? ' Portion' : ' Portionen') + '</div>';
+        }
+        scroller.innerHTML = html;
+
+        el('portionModal').classList.add('open');
+        requestAnimationFrame(function () { syncWheelUI(selectedPortions); });
+      }
+
+      function addDishFromInputs(emoji, name, category, time, rawIngs) {
+        const cleanName = String(name || '').trim();
+        if (!cleanName) return;
+        const ings = String(rawIngs || '').split(',').map(function (part) {
+          const parsed = parseQuickIngredientText(part.trim());
+          return parsed ? { name: parsed.name, qty: parsed.qty, unit: parsed.unit, aisle: guessAisle(parsed.name) } : null;
+        }).filter(Boolean);
+
+        const newDish = {
+          id: 'd_' + Date.now(),
+          name: cleanName,
+          emoji: (emoji || '🍽️').trim() || '🍽️',
+          category: (category || 'Alltag').trim() || 'Alltag',
+          time: (time || '25 Min.').trim() || '25 Min.',
+          basePortions: 2,
+          lastMade: todayISO(),
+          ingredients: ings.length > 0 ? ings : [{ name: cleanName, qty: 1, unit: 'Portion', aisle: 'sonstiges' }]
+        };
+
+        state.dishes.unshift(newDish);
+        discoverDeck.unshift(newDish.id);
+        saveState();
+        renderDiscover();
+        if (currentTab === 'gerichte') renderGerichte();
+        showToast('Gericht "' + cleanName + '" hinzugefügt');
+      }
+
+      // ===== SUPABASE CLOUD-SYNC =====
+      function setCloudFeedback(msg, isError) {
+        const fb = el('cloudFeedback');
+        if (!fb) return;
+        if (!msg) { fb.classList.add('hidden'); fb.textContent = ''; return; }
+        fb.classList.remove('hidden');
+        fb.textContent = msg;
+        fb.className = 'text-xs font-semibold ' + (isError ? 'text-rose-500' : 'text-emerald-500');
+      }
+
+      function renderCloudUI() {
+        const badge = el('cloudBadge');
+        const dot = el('headerSyncDot');
+        const authForm = el('authForm');
+        const recoveryForm = el('recoveryForm');
+        const loggedInBox = el('loggedInBox');
+        if (!badge || !dot || !authForm || !recoveryForm || !loggedInBox) return;
+
+        if (!supabaseClient) {
+          badge.textContent = 'Offline';
+          dot.className = 'w-2.5 h-2.5 rounded-full bg-slate-400 shrink-0';
+          return;
+        }
+        if (recoveryForm.getAttribute('data-active') === '1') {
+          authForm.classList.add('hidden');
+          loggedInBox.classList.add('hidden');
+          recoveryForm.classList.remove('hidden');
+          badge.textContent = 'Passwort';
+          return;
+        }
+        recoveryForm.classList.add('hidden');
+        if (currentUser) {
+          authForm.classList.add('hidden');
+          loggedInBox.classList.remove('hidden');
+          el('loggedInEmail').textContent = currentUser.email || 'Angemeldet';
+          el('lastSyncText').textContent = lastSyncInfo;
+          badge.textContent = 'Verbunden';
+          dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0';
+        } else {
+          authForm.classList.remove('hidden');
+          loggedInBox.classList.add('hidden');
+          badge.textContent = 'Lokal';
+          dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400 shrink-0';
+        }
+      }
+
+      async function pushCloudState(silent) {
+        if (!supabaseClient || !currentUser) return;
+        try {
+          const res = await supabaseClient.from('happa_state').upsert({
+            user_id: currentUser.id,
+            data: state,
+            updated_at: new Date().toISOString()
+          }, { onConflict: 'user_id' });
+          if (res.error) throw res.error;
+          lastSyncInfo = 'Gesynct: ' + new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) + ' Uhr';
+          renderCloudUI();
+          if (!silent) { setCloudFeedback('Erfolgreich gespeichert.', false); showToast('Cloud-Sync fertig'); }
+        } catch (err) {
+          console.warn('pushCloudState failed:', err);
+          if (!silent) setCloudFeedback('Sync fehlgeschlagen: ' + (err.message || 'Fehler'), true);
+        }
+      }
+
+      function scheduleCloudSync() {
+        clearTimeout(syncTimer);
+        syncTimer = setTimeout(function () { pushCloudState(true); }, 1200);
+      }
+
+      async function pullCloudState(silent) {
+        if (!supabaseClient || !currentUser) return;
+        try {
+          const res = await supabaseClient
+            .from('happa_state')
+            .select('data, updated_at')
+            .eq('user_id', currentUser.id)
+            .maybeSingle();
+          if (res.error) throw res.error;
+          if (res.data && res.data.data && typeof res.data.data === 'object') {
+            const remote = res.data.data;
+            state = Object.assign(state, remote);
+            if (remote.dishesVersion !== DISHES_VERSION) {
+              state.dishes = DEFAULT_DISHES.slice();
+              state.dishesVersion = DISHES_VERSION;
+            }
+            if (!state.plan) state.plan = createEmptyPlan();
+            saveState(true);
+            applyTheme();
+            renderAvatar();
+            switchTab(currentTab);
+            lastSyncInfo = 'Geladen: ' + new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) + ' Uhr';
+            renderCloudUI();
+            if (!silent) setCloudFeedback('Cloud-Daten geladen.', false);
+          } else {
+            await pushCloudState(silent);
+          }
+        } catch (err) {
+          console.warn('pullCloudState failed:', err);
+          if (!silent) setCloudFeedback('Laden fehlgeschlagen: ' + (err.message || 'Fehler'), true);
+        }
+      }
+
+      function initSupabase() {
+        try {
+          if (window.supabase && typeof window.supabase.createClient === 'function') {
+            supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+          }
+        } catch (err) {
+          console.warn('Supabase init error:', err);
+          supabaseClient = null;
+        }
+        renderCloudUI();
+        if (!supabaseClient) return;
+
+        try {
+          supabaseClient.auth.getSession().then(function (result) {
+            const session = result && result.data ? result.data.session : null;
+            currentUser = session ? session.user : null;
+            renderCloudUI();
+            if (currentUser) pullCloudState(true);
+          }).catch(function (err) {
+            console.warn('getSession error:', err);
+            renderCloudUI();
+          });
+        } catch (err) {
+          console.warn('getSession threw:', err);
+        }
+
+        try {
+          supabaseClient.auth.onAuthStateChange(function (event, session) {
+            currentUser = session ? session.user : null;
+            if (event === 'PASSWORD_RECOVERY') {
+              el('recoveryForm').setAttribute('data-active', '1');
+              openMenu();
+              setCloudFeedback('Bitte neues Passwort festlegen.', false);
+            }
+            renderCloudUI();
+          });
+        } catch (err) {
+          console.warn('onAuthStateChange threw:', err);
+        }
+      }
+
+      // ===== INIT & EVENT DELEGATION ON DOMCONTENTLOADED =====
+      document.addEventListener('DOMContentLoaded', function () {
+        try {
+          loadState();
+          applyTheme();
+          renderAvatar();
+          updateLiveBadge();
+          el('expDateInput').value = todayISO();
+          renderDiscover();
+        } catch (err) {
+          console.error('Init error:', err);
+        }
+
+        // Global Click Event Delegation (100% stabil für alle dynamischen Elemente)
+        document.addEventListener('click', function (e) {
+          const target = e.target;
+          if (!target || typeof target.closest !== 'function') return;
+
+          // Bottom Nav Tabs
+          const tabBtn = target.closest('[data-tab]');
+          if (tabBtn) { switchTab(tabBtn.getAttribute('data-tab')); return; }
+
+          // Avatar Kategorie-Tabs
+          const acatBtn = target.closest('[data-acat]');
+          if (acatBtn) { avatarCategory = acatBtn.getAttribute('data-acat'); renderAvatarOptions(); return; }
+
+          // Avatar Auswahl (Form, Farbe, Frisur, Haarfarbe, Gesicht)
+          const shapeBtn = target.closest('[data-pick-shape]');
+          if (shapeBtn) { state.profile.shapeIdx = Number(shapeBtn.getAttribute('data-pick-shape')); renderAvatar(); saveState(); return; }
+
+          const colorBtn = target.closest('[data-pick-color]');
+          if (colorBtn) { state.profile.colorIdx = Number(colorBtn.getAttribute('data-pick-color')); renderAvatar(); saveState(); return; }
+
+          const hairBtn = target.closest('[data-pick-hair]');
+          if (hairBtn) { state.profile.hairIdx = Number(hairBtn.getAttribute('data-pick-hair')); renderAvatar(); saveState(); return; }
+
+          const hairColorBtn = target.closest('[data-pick-hair-color]');
+          if (hairColorBtn) { state.profile.hairColorIdx = Number(hairColorBtn.getAttribute('data-pick-hair-color')); renderAvatar(); saveState(); return; }
+
+          const faceBtn = target.closest('[data-pick-face]');
+          if (faceBtn) { state.profile.faceIdx = Number(faceBtn.getAttribute('data-pick-face')); renderAvatar(); saveState(); return; }
+
+          // Gerichte Filter & Aktionen
+          const gfilterBtn = target.closest('[data-gfilter]');
+          if (gfilterBtn) { gerichteFilter = gfilterBtn.getAttribute('data-gfilter'); renderGerichte(); return; }
+
+          const gfavBtn = target.closest('[data-gfav]');
+          if (gfavBtn) { toggleFavorite(gfavBtn.getAttribute('data-gfav')); return; }
+
+          const glistBtn = target.closest('[data-glist]');
+          if (glistBtn) { openPortionModal(glistBtn.getAttribute('data-glist')); return; }
+
+          const gplanBtn = target.closest('[data-gplan]');
+          if (gplanBtn) { quickAddDishToNextPlanSlot(gplanBtn.getAttribute('data-gplan')); return; }
+
+          // Wochenplan Slot & Picker
+          const slotBtn = target.closest('[data-day][data-meal]');
+          if (slotBtn) { openSlotPicker(slotBtn.getAttribute('data-day'), slotBtn.getAttribute('data-meal')); return; }
+
+          const pickDishBtn = target.closest('[data-pick-dish]');
+          if (pickDishBtn && activeSlot) {
+            const dishId = pickDishBtn.getAttribute('data-pick-dish');
+            if (!state.plan[activeSlot.day]) state.plan[activeSlot.day] = { breakfast: null, lunch: null, dinner: null };
+            state.plan[activeSlot.day][activeSlot.mealKey] = dishId;
+            markDishUsed(dishId);
+            el('slotPickerModal').classList.remove('open');
+            saveState();
+            renderPlan();
+            showToast('Im Wochenplan gespeichert');
+            return;
+          }
+
+          // Einkaufsliste Artikel löschen
+          const delItemBtn = target.closest('[data-del-item]');
+          if (delItemBtn) {
+            const id = delItemBtn.getAttribute('data-del-item');
+            state.shoppingList = state.shoppingList.filter(function (i) { return i.id !== id; });
+            saveState();
+            renderList();
+            return;
+          }
+
+          // Portionen-Wheel Item klick
+          const wheelItem = target.closest('.wheel-item[data-val]');
+          if (wheelItem) { syncWheelUI(Number(wheelItem.getAttribute('data-val'))); return; }
+
+          // Laden Schnell-Chip
+          const storeBtn = target.closest('[data-store]');
+          if (storeBtn) { el('expNoteInput').value = storeBtn.getAttribute('data-store'); return; }
+
+          // Ausgabe löschen
+          const delExpBtn = target.closest('[data-del-exp]');
+          if (delExpBtn) {
+            const id = delExpBtn.getAttribute('data-del-exp');
+            openConfirm('Ausgabe löschen?', 'Dieser Eintrag wird dauerhaft entfernt.', function () {
+              state.expenses = state.expenses.filter(function (x) { return x.id !== id; });
+              saveState();
+              renderExpenses();
+              showToast('Ausgabe gelöscht');
+            });
+          }
+        });
+
+        // Checkbox Change Event Delegation (Einkaufsliste)
+        document.addEventListener('change', function (e) {
+          const cb = e.target;
+          if (cb && cb.matches && cb.matches('[data-toggle-item]')) {
+            const id = cb.getAttribute('data-toggle-item');
+            const target = state.shoppingList.find(function (i) { return i.id === id; });
+            if (target) { target.checked = !!cb.checked; saveState(); renderList(); }
+          }
+        });
+
+        // Drawer & Header
+        el('openMenuBtn').addEventListener('click', openMenu);
+        el('headerAvatarBtn').addEventListener('click', openMenu);
+        el('closeMenuBtn').addEventListener('click', closeMenu);
+        el('drawerOverlay').addEventListener('click', closeMenu);
+
+        // Dark mode
+        el('toggleDarkBtn').addEventListener('click', function () {
+          state.darkMode = !state.darkMode;
+          applyTheme();
+          saveState();
+        });
+
+        // Avatar Name & Zufall
+        el('profileNameInput').addEventListener('input', function () { state.profile.name = this.value; saveState(); });
+        el('avatarRandomBtn').addEventListener('click', function () {
+          state.profile.shapeIdx = Math.floor(Math.random() * AVATAR_SHAPES.length);
+          state.profile.colorIdx = Math.floor(Math.random() * AVATAR_COLORS.length);
+          state.profile.hairIdx = Math.floor(Math.random() * AVATAR_HAIRS.length);
+          state.profile.hairColorIdx = Math.floor(Math.random() * AVATAR_HAIR_COLORS.length);
+          state.profile.faceIdx = Math.floor(Math.random() * AVATAR_FACES.length);
+          renderAvatar();
+          saveState();
+        });
+
+        // Discover Buttons
+        el('swipeDislikeBtn').addEventListener('click', function () {
+          const disliked = discoverDeck.shift();
+          if (disliked) discoverDeck.push(disliked);
+          renderDiscover();
+        });
+        el('swipeSkipBtn').addEventListener('click', function () {
+          const skipped = discoverDeck.shift();
+          if (skipped) discoverDeck.push(skipped);
+          renderDiscover();
+        });
+        el('swipeLikeBtn').addEventListener('click', function () {
+          if (discoverDeck.length > 0) openPortionModal(discoverDeck[0]);
+        });
+
+        // Gerichte Tab Suche
+        el('gerichteSearchInput').addEventListener('input', renderGerichte);
+
+        // Neues Gericht Modal
+        el('openAddDishBtn').addEventListener('click', function () { el('addDishModal').classList.add('open'); });
+        el('closeAddDishBtn').addEventListener('click', function () { el('addDishModal').classList.remove('open'); });
+        el('modalAddDishForm').addEventListener('submit', function (e) {
+          e.preventDefault();
+          addDishFromInputs(
+            el('modalDishEmoji').value,
+            el('modalDishName').value,
+            el('modalDishCat').value,
+            el('modalDishTime').value,
+            el('modalDishIngs').value
+          );
+          el('modalAddDishForm').reset();
+          el('modalDishEmoji').value = '🍽️';
+          el('addDishModal').classList.remove('open');
+        });
+
+        // Portion Wheel (1–10)
+        el('portionWheelScroller').addEventListener('scroll', function () {
+          const idx = Math.round(this.scrollTop / 44);
+          selectedPortions = Math.max(1, Math.min(10, idx + 1));
+          this.querySelectorAll('.wheel-item').forEach(function (node) {
+            node.classList.toggle('active', Number(node.getAttribute('data-val')) === selectedPortions);
+          });
+        }, { passive: true });
+        el('portionMinusBtn').addEventListener('click', function () { syncWheelUI(selectedPortions - 1); });
+        el('portionPlusBtn').addEventListener('click', function () { syncWheelUI(selectedPortions + 1); });
+        el('cancelPortionBtn').addEventListener('click', function () {
+          el('portionModal').classList.remove('open');
+          pendingDishForWheel = null;
+        });
+        el('confirmPortionBtn').addEventListener('click', function () {
+          if (!pendingDishForWheel) return;
+          const dish = pendingDishForWheel;
+          const base = dish.basePortions || 2;
+          const factor = (selectedPortions || base) / base;
+          (dish.ingredients || []).forEach(function (ing) {
+            addOrMergeIngredient(ing.name, (parseNumber(ing.qty) || 1) * factor, ing.unit, ing.aisle);
+          });
+          markDishUsed(dish.id);
+          discoverDeck = discoverDeck.filter(function (id) { return id !== dish.id; });
+          discoverDeck.push(dish.id);
+          el('portionModal').classList.remove('open');
+          pendingDishForWheel = null;
+          saveState();
+          renderDiscover();
+          if (currentTab === 'gerichte') renderGerichte();
+          showToast('✓ ' + selectedPortions + ' Port. ' + dish.name + ' auf Liste');
+        });
+
+        // Plan Buttons
+        el('planToListBtn').addEventListener('click', function () {
+          let count = 0;
+          DAYS.forEach(function (d) {
+            MEALS.forEach(function (m) {
+              const id = state.plan[d] ? state.plan[d][m.key] : null;
+              const dish = id ? getDishById(id) : null;
+              if (dish) {
+                (dish.ingredients || []).forEach(function (ing) {
+                  addOrMergeIngredient(ing.name, ing.qty, ing.unit, ing.aisle);
+                });
+                count++;
+              }
+            });
+          });
+          if (count === 0) return showToast('Noch keine Gerichte im Wochenplan');
+          saveState();
+          showToast('Zutaten von ' + count + ' Mahlzeit(en) übernommen');
+        });
+        el('clearPlanBtn').addEventListener('click', function () {
+          openConfirm('Wochenplan leeren?', 'Alle Einträge der Woche werden entfernt.', function () {
+            state.plan = createEmptyPlan();
+            saveState();
+            renderPlan();
+            showToast('Wochenplan geleert');
+          });
+        });
+        el('closeSlotPickerBtn').addEventListener('click', function () { el('slotPickerModal').classList.remove('open'); });
+        el('clearSlotBtn').addEventListener('click', function () {
+          if (activeSlot && state.plan[activeSlot.day]) {
+            state.plan[activeSlot.day][activeSlot.mealKey] = null;
+            saveState();
+            renderPlan();
+          }
+          el('slotPickerModal').classList.remove('open');
+        });
+
+        // Shopping List Controls
+        el('sortReweBtn').addEventListener('click', function () { state.listSortMode = 'rewe'; saveState(); renderList(); });
+        el('sortAlphaBtn').addEventListener('click', function () { state.listSortMode = 'alpha'; saveState(); renderList(); });
+        el('quickAddItemForm').addEventListener('submit', function (e) {
+          e.preventDefault();
+          const parsed = parseQuickIngredientText(el('quickItemInput').value);
+          if (!parsed) return;
+          addOrMergeIngredient(parsed.name, parsed.qty, parsed.unit, guessAisle(parsed.name));
+          el('quickItemInput').value = '';
+          saveState();
+          renderList();
+        });
+        el('toggleDoneListBtn').addEventListener('click', function () { doneListCollapsed = !doneListCollapsed; renderList(); });
+        el('clearCheckedBtn').addEventListener('click', function () {
+          openConfirm('Abgehakte löschen?', 'Alle erledigten Artikel werden entfernt.', function () {
+            state.shoppingList = state.shoppingList.filter(function (i) { return !i.checked; });
+            saveState();
+            renderList();
+            showToast('Erledigte Artikel gelöscht');
+          });
+        });
+        el('clearAllListBtn').addEventListener('click', function () {
+          openConfirm('Liste leeren?', 'Alle offenen und erledigten Einträge werden gelöscht.', function () {
+            state.shoppingList = [];
+            saveState();
+            renderList();
+            showToast('Liste geleert');
+          });
+        });
+
+        // Expenses & Yearly Overview
+        el('yearPrevBtn').addEventListener('click', function () { selectedYear--; renderYearlyOverview(parseNumber(state.monthlyBudget)); });
+        el('yearNextBtn').addEventListener('click', function () { selectedYear++; renderYearlyOverview(parseNumber(state.monthlyBudget)); });
+        el('saveBudgetBtn').addEventListener('click', function () {
+          const val = parseNumber(el('monthlyBudgetInput').value);
+          state.monthlyBudget = val > 0 ? val : 0;
+          saveState();
+          renderExpenses();
+          showToast(val > 0 ? 'Limit gespeichert: ' + formatEuro(val) : 'Limit entfernt');
+        });
+        el('addExpenseForm').addEventListener('submit', function (e) {
+          e.preventDefault();
+          const amount = parseNumber(el('expAmountInput').value);
+          if (amount <= 0) return showToast('Bitte gültigen Betrag eingeben');
+          state.expenses.push({
+            id: 'e_' + Date.now(),
+            amount: Math.round(amount * 100) / 100,
+            date: el('expDateInput').value || todayISO(),
+            note: (el('expNoteInput').value || 'Einkauf').trim()
+          });
+          el('expAmountInput').value = '';
+          el('expNoteInput').value = '';
+          saveState();
+          renderExpenses();
+          showToast('Ausgabe gespeichert');
+        });
+
+        // Backup & Reset
+        el('exportJsonBtn').addEventListener('click', function () {
+          const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'happa-backup-' + todayISO() + '.json';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          showToast('JSON-Backup heruntergeladen');
+        });
+        el('importJsonFile').addEventListener('change', function (e) {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = function (ev) {
+            try {
+              const imported = JSON.parse(ev.target.result);
+              if (imported && typeof imported === 'object') {
+                state = Object.assign(state, imported);
+                saveState();
+                applyTheme();
+                renderAvatar();
+                switchTab(currentTab);
+                showToast('Backup importiert');
+              }
+            } catch (err) {
+              showToast('Ungültige JSON-Datei');
+            }
+          };
+          reader.readAsText(file);
+          e.target.value = '';
+        });
+        el('resetAllDataBtn').addEventListener('click', function () {
+          openConfirm('Alle Daten zurücksetzen?', 'Wochenplan, Liste, Ausgaben und eigene Gerichte werden lokal zurückgesetzt.', function () {
+            state = {
+              dishesVersion: DISHES_VERSION,
+              dishes: DEFAULT_DISHES.slice(),
+              plan: createEmptyPlan(),
+              shoppingList: [],
+              expenses: [],
+              monthlyBudget: 0,
+              lastUsedMap: {},
+              favorites: [],
+              listSortMode: 'rewe',
+              profile: { name: '', shapeIdx: 0, colorIdx: 0, hairIdx: 1, hairColorIdx: 0, faceIdx: 0 },
+              darkMode: false
+            };
+            discoverDeck = shuffle(state.dishes.map(function (d) { return d.id; }));
+            saveState();
+            applyTheme();
+            renderAvatar();
+            switchTab('discover');
+            closeMenu();
+            showToast('App zurückgesetzt');
+          });
+        });
+
+        // Confirm Modal
+        el('confirmCancelBtn').addEventListener('click', closeConfirm);
+        el('confirmOkBtn').addEventListener('click', function () {
+          if (typeof confirmHandler === 'function') confirmHandler();
+          closeConfirm();
+        });
+
+        // Supabase Auth
+        el('authForm').addEventListener('submit', async function (e) {
+          e.preventDefault();
+          if (!supabaseClient) return setCloudFeedback('Supabase nicht verfügbar.', true);
+          const email = (el('authEmail').value || '').trim();
+          const password = el('authPassword').value || '';
+          setCloudFeedback('Melde an...', false);
+          try {
+            const res = await supabaseClient.auth.signInWithPassword({ email: email, password: password });
+            if (res.error) throw res.error;
+            currentUser = res.data.user;
+            el('authPassword').value = '';
+            renderCloudUI();
+            await pullCloudState(false);
+          } catch (err) {
+            setCloudFeedback('Anmeldung fehlgeschlagen: ' + (err.message || 'Fehler'), true);
+          }
+        });
+
+        el('signUpBtn').addEventListener('click', async function () {
+          if (!supabaseClient) return setCloudFeedback('Supabase nicht verfügbar.', true);
+          const email = (el('authEmail').value || '').trim();
+          const password = el('authPassword').value || '';
+          if (!email || password.length < 6) return setCloudFeedback('Bitte E-Mail und Passwort (mind. 6 Zeichen) eingeben.', true);
+          setCloudFeedback('Erstelle Account...', false);
+          try {
+            const res = await supabaseClient.auth.signUp({ email: email, password: password });
+            if (res.error) throw res.error;
+            if (res.data && res.data.session) {
+              currentUser = res.data.user;
+              renderCloudUI();
+              await pushCloudState(false);
+            } else {
+              setCloudFeedback('Account erstellt! Bitte ggf. E-Mail bestätigen.', false);
+            }
+          } catch (err) {
+            setCloudFeedback('Registrierung fehlgeschlagen: ' + (err.message || 'Fehler'), true);
+          }
+        });
+
+        el('forgotPasswordBtn').addEventListener('click', async function () {
+          if (!supabaseClient) return setCloudFeedback('Supabase nicht verfügbar.', true);
+          const email = (el('authEmail').value || '').trim();
+          if (!email) {
+            el('authEmail').focus();
+            return setCloudFeedback('Bitte zuerst deine E-Mail-Adresse eingeben.', true);
+          }
+          setCloudFeedback('Sende Reset-Link...', false);
+          try {
+            const redirectTo = window.location.origin + window.location.pathname;
+            const res = await supabaseClient.auth.resetPasswordForEmail(email, { redirectTo: redirectTo });
+            if (res.error) throw res.error;
+            setCloudFeedback('Reset-Link wurde an ' + email + ' gesendet.', false);
+            showToast('Reset-Link gesendet');
+          } catch (err) {
+            setCloudFeedback('Fehler: ' + (err.message || 'E-Mail prüfen'), true);
+          }
+        });
+
+        el('recoveryForm').addEventListener('submit', async function (e) {
+          e.preventDefault();
+          if (!supabaseClient) return;
+          const pw = el('newPasswordInput').value || '';
+          if (pw.length < 6) return setCloudFeedback('Mindestens 6 Zeichen eingeben.', true);
+          try {
+            const res = await supabaseClient.auth.updateUser({ password: pw });
+            if (res.error) throw res.error;
+            el('newPasswordInput').value = '';
+            el('recoveryForm').setAttribute('data-active', '0');
+            renderCloudUI();
+            setCloudFeedback('Neues Passwort gespeichert!', false);
+            showToast('Passwort geändert');
+          } catch (err) {
+            setCloudFeedback('Fehler: ' + (err.message || 'Konnte nicht speichern'), true);
+          }
+        });
+
+        el('syncNowBtn').addEventListener('click', function () { pushCloudState(false); });
+
+        el('signOutBtn').addEventListener('click', async function () {
+          if (supabaseClient) {
+            try { await supabaseClient.auth.signOut(); } catch (err) { console.warn(err); }
+          }
+          currentUser = null;
+          lastSyncInfo = 'Bereit zum Synchronisieren';
+          setCloudFeedback('Abgemeldet. Daten bleiben lokal erhalten.', false);
+          renderCloudUI();
+        });
+
+        initSupabase();
+      });
+    })();
+  </script>
+</body>
+</html>
