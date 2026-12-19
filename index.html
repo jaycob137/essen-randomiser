@@ -3874,6 +3874,87 @@
             });
           }
 
+          document.addEventListener('keydown', function (ev) {
+            if (ev.key === 'Escape') {
+              const closeOrder = [
+                'confirmSheet', 'checkoutExpenseSheet', 'fridgeSheet',
+                'groupDishesSheet', 'groupInfoSheet', 'budgetSheet',
+                'newDishSheet', 'slotPickerSheet', 'planDishModal',
+                'portionSheet', 'drawerOverlay'
+              ];
+              for (let i = 0; i < closeOrder.length; i++) {
+                const node = el(closeOrder[i]);
+                if (node && node.classList.contains('open')) {
+                  ev.preventDefault();
+                  node.classList.remove('open');
+                  return;
+                }
+              }
+              return;
+            }
+
+            if (ev.key !== 'Enter') return;
+            const target = ev.target;
+            const tid = target && target.id ? target.id : '';
+            const tag = target && target.tagName ? target.tagName.toUpperCase() : '';
+
+            // 1. Aktiver Bestätigungs-Dialog hat Vorrang
+            const confirmSheet = el('confirmSheet');
+            if (confirmSheet && confirmSheet.classList.contains('open')) {
+              if (tag !== 'BUTTON') {
+                ev.preventDefault();
+                const okBtn = confirmSheet.querySelector('[data-action="confirm-ok"]');
+                if (okBtn) okBtn.click();
+              }
+              return;
+            }
+
+            // 2. Direkte Input-Zuordnungen (Anmelden, Ausgaben, Budget, neues Gericht, ...)
+            const inputActionMap = {
+              onboardEmailInput: 'onboard-submit',
+              onboardPasswordInput: 'onboard-submit',
+              authEmailInput: 'auth-login',
+              authPasswordInput: 'auth-login',
+              authNewPasswordInput: 'auth-save-new-pw',
+              authNewEmailInput: 'auth-change-email',
+              expenseAmountInput: 'add-expense',
+              expenseNoteInput: 'add-expense',
+              groupExpenseAmountInput: 'add-group-expense',
+              groupExpenseNoteInput: 'add-group-expense',
+              checkoutAmountInput: 'confirm-checkout-expense',
+              checkoutNoteInput: 'confirm-checkout-expense',
+              budgetLimitInput: 'save-budget',
+              newDishEmoji: 'save-new-dish',
+              newDishName: 'save-new-dish',
+              newDishCategory: 'save-new-dish'
+            };
+
+            if (tid && inputActionMap[tid]) {
+              ev.preventDefault();
+              const btn = document.querySelector('[data-action="' + inputActionMap[tid] + '"]');
+              if (btn) btn.click();
+              return;
+            }
+
+            // 3. Offene Bestätigungs-Sheets ohne Text-Input (Zutaten-Auswahl, In-Plan)
+            if (tag !== 'BUTTON' && tag !== 'INPUT' && tag !== 'TEXTAREA') {
+              const portionSheet = el('portionSheet');
+              if (portionSheet && portionSheet.classList.contains('open')) {
+                ev.preventDefault();
+                const btn = el('confirmIngredientsBtn');
+                if (btn) btn.click();
+                return;
+              }
+              const planModal = el('planDishModal');
+              if (planModal && planModal.classList.contains('open')) {
+                ev.preventDefault();
+                const btn = planModal.querySelector('[data-action="confirm-plan-dish"]');
+                if (btn) btn.click();
+                return;
+              }
+            }
+          });
+
           document.addEventListener('visibilitychange', function () {
             if (document.visibilityState === 'visible' && activeTab === 'gruppe' && state.groupCode) {
               refreshActiveGroup(true);
