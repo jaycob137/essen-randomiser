@@ -578,6 +578,7 @@
 
     <!-- TAB 1: ENTDECKEN -->
     <section id="view-entdecken" class="view-section active">
+      <div id="discoverCategoryChips" style="display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin-bottom:4px;"></div>
       <div id="discoverStage" class="swipe-stage"></div>
 
       <!-- Zufalls-Ideen Leiste -->
@@ -716,6 +717,19 @@
         </div>
         <div id="yearlyChartWrap"></div>
       </div>
+
+      <div class="card" style="padding:14px;margin-bottom:12px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;">
+          <div style="font-size:14px;font-weight:800;">🏪 Laden-Statistik</div>
+          <div style="display:flex;gap:4px;">
+            <button type="button" class="chip active" style="padding:4px 9px;font-size:11px;" data-store-stat-scope="month">Monat</button>
+            <button type="button" class="chip" style="padding:4px 9px;font-size:11px;" data-store-stat-scope="year">Jahr</button>
+          </div>
+        </div>
+        <div id="storeStatsWrap"></div>
+      </div>
+
+      <div id="groupExpenseSplitCard" class="card" style="display:none;padding:14px;margin-bottom:12px;"></div>
 
       <div class="card" style="padding:14px;">
         <div style="font-size:14px;font-weight:800;margin-bottom:8px;">Letzte Einträge</div>
@@ -1711,6 +1725,8 @@
       let discoverOrder = [];
       let discoverIndex = 0;
       let discoverHistory = [];
+      let discoverCategoryFilter = 'all';
+      let storeStatScope = 'month';
       let randomPickIds = [];
       let pendingRandomSlotIndex = null;
       let dishFilter = 'all';
@@ -1766,8 +1782,17 @@
         if (shouldLock) window.scrollTo(0, 0);
       }
 
+      function getDiscoverPool() {
+        const all = state.dishes || [];
+        if (!discoverCategoryFilter || discoverCategoryFilter === 'all') return all;
+        return all.filter(function (d) {
+          return (d.category || 'Gericht') === discoverCategoryFilter;
+        });
+      }
+
       function shuffleDiscoverDeck(resetHistory) {
-        discoverOrder = state.dishes.map(function (d) { return d.id; });
+        const pool = getDiscoverPool();
+        discoverOrder = pool.map(function (d) { return d.id; });
         for (let i = discoverOrder.length - 1; i > 0; i--) {
           const j = Math.floor(Math.random() * (i + 1));
           const tmp = discoverOrder[i];
@@ -1779,12 +1804,35 @@
       }
 
       function getDiscoverDish() {
-        if (!state.dishes || state.dishes.length === 0) return null;
-        if (!Array.isArray(discoverOrder) || discoverOrder.length !== state.dishes.length) {
+        const pool = getDiscoverPool();
+        if (pool.length === 0) return null;
+        const poolIds = new Set(pool.map(function (d) { return d.id; }));
+        const validOrder = Array.isArray(discoverOrder) && discoverOrder.length === pool.length && discoverOrder.every(function (id) { return poolIds.has(id); });
+        if (!validOrder) {
           shuffleDiscoverDeck(false);
         }
         const id = discoverOrder[discoverIndex % discoverOrder.length];
-        return getDish(id) || state.dishes[discoverIndex % state.dishes.length];
+        return getDish(id) || pool[discoverIndex % pool.length];
+      }
+
+      function renderDiscoverCategoryChips() {
+        const wrap = el('discoverCategoryChips');
+        if (!wrap) return;
+        const catSet = new Set();
+        (state.dishes || []).forEach(function (d) {
+          catSet.add(d.category || 'Gericht');
+        });
+        const cats = Array.from(catSet).sort(function (a, b) {
+          return a.localeCompare(b, 'de', { sensitivity: 'base' });
+        });
+        if (discoverCategoryFilter !== 'all' && !catSet.has(discoverCategoryFilter)) {
+          discoverCategoryFilter = 'all';
+        }
+        wrap.innerHTML =
+          '<button type="button" class="chip' + (discoverCategoryFilter === 'all' ? ' active' : '') + '" data-discover-cat="all">Alle</button>' +
+          cats.map(function (cat) {
+            return '<button type="button" class="chip' + (discoverCategoryFilter === cat ? ' active' : '') + '" data-discover-cat="' + escapeHtml(cat) + '">' + escapeHtml(cat) + '</button>';
+          }).join('');
       }
 
       function setOnboardMode(mode) {
@@ -2207,6 +2255,7 @@
       }
 
       function renderDiscover() {
+        renderDiscoverCategoryChips();
         const stage = el('discoverStage');
         if (!stage) return;
         const dish = getDiscoverDish();
@@ -2522,10 +2571,129 @@
         } else {
           histWrap.innerHTML = state.expenses.slice().reverse().slice(0, 20).map(function (e) {
             return '<div style="display:flex;align-items:center;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border);font-size:13px;">' +
-              '<div><div style="font-weight:700;">' + (e.note || 'Einkauf') + '</div><div style="font-size:11px;color:var(--muted);">' + new Date(e.date).toLocaleDateString('de-DE') + '</div></div>' +
+              '<div><div style="font-weight:700;">' + escapeHtml(e.note || 'Einkauf') + '</div><div style="font-size:11px;color:var(--muted);">' + new Date(e.date).toLocaleDateString('de-DE') + '</div></div>' +
               '<div style="display:flex;align-items:center;gap:8px;"><span style="font-weight:800;">' + Number(e.amount).toFixed(2) + ' €</span><button type="button" data-del-expense="' + e.id + '" style="border:none;background:transparent;color:var(--danger);font-size:14px;cursor:pointer;">✕</button></div>' +
             '</div>';
           }).join('');
+        }
+
+        // Laden-Statistik
+        const storeWrap = el('storeStatsWrap');
+        if (storeWrap) {
+          document.querySelectorAll('[data-store-stat-scope]').forEach(function (b) {
+            b.classList.toggle('active', b.getAttribute('data-store-stat-scope') === storeStatScope);
+          });
+          const scopedExpenses = state.expenses.filter(function (e) {
+            const d = new Date(e.date);
+            if (storeStatScope === 'month') {
+              return d.getFullYear() === curYear && d.getMonth() === curMonth;
+            }
+            return d.getFullYear() === state.expenseYear;
+          });
+          const storeMap = {};
+          let scopedTotal = 0;
+          scopedExpenses.forEach(function (e) {
+            const label = String(e.note || 'Einkauf').trim() || 'Einkauf';
+            const key = label.toLowerCase();
+            const amt = Number(e.amount || 0);
+            scopedTotal += amt;
+            if (!storeMap[key]) storeMap[key] = { label: label, total: 0, count: 0 };
+            storeMap[key].total += amt;
+            storeMap[key].count += 1;
+          });
+          const rows = Object.keys(storeMap)
+            .map(function (k) { return storeMap[k]; })
+            .sort(function (a, b) { return b.total - a.total; });
+
+          if (rows.length === 0) {
+            storeWrap.innerHTML = '<div style="font-size:13px;color:var(--muted);text-align:center;padding:8px;">' +
+              (storeStatScope === 'month' ? 'Diesen Monat noch keine Ausgaben' : 'Keine Ausgaben in ' + state.expenseYear) +
+            '</div>';
+          } else {
+            storeWrap.innerHTML = '<div style="display:flex;flex-direction:column;gap:8px;">' +
+              rows.map(function (r) {
+                const pct = scopedTotal > 0 ? Math.round((r.total / scopedTotal) * 100) : 0;
+                return '<div>' +
+                  '<div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;margin-bottom:3px;">' +
+                    '<span style="font-weight:800;">' + escapeHtml(r.label) + ' <span style="color:var(--muted);font-weight:600;">· ' + r.count + '×</span></span>' +
+                    '<span style="font-weight:800;">' + r.total.toFixed(2) + ' € <span style="color:var(--muted);font-weight:600;">(' + pct + '%)</span></span>' +
+                  '</div>' +
+                  '<div style="width:100%;height:7px;border-radius:999px;background:var(--surface-2);overflow:hidden;">' +
+                    '<div style="width:' + Math.max(4, pct) + '%;height:100%;border-radius:999px;background:var(--accent);"></div>' +
+                  '</div>' +
+                '</div>';
+              }).join('') +
+            '</div>';
+          }
+        }
+
+        // Gruppen-Ausgaben & Split (wenn in einer Gruppe)
+        const splitCard = el('groupExpenseSplitCard');
+        if (splitCard) {
+          if (!state.groupCode || !activeGroup) {
+            splitCard.style.display = 'none';
+            splitCard.innerHTML = '';
+          } else {
+            splitCard.style.display = 'block';
+            const gExpenses = Array.isArray(activeGroup.expenses) ? activeGroup.expenses : [];
+            const monthGExp = gExpenses.filter(function (e) {
+              const d = new Date(e.date);
+              return d.getFullYear() === curYear && d.getMonth() === curMonth;
+            });
+            const members = Array.isArray(activeGroup.members) && activeGroup.members.length > 0
+              ? activeGroup.members
+              : [getCurrentMemberInfo()];
+            const paidMap = {};
+            members.forEach(function (m) {
+              paidMap[m.id] = { id: m.id, name: m.name || (m.email ? m.email.split('@')[0] : 'Mitglied'), total: 0 };
+            });
+            let gTotal = 0;
+            monthGExp.forEach(function (e) {
+              const amt = Number(e.amount || 0);
+              gTotal += amt;
+              const pid = e.paidById || 'unknown';
+              if (!paidMap[pid]) paidMap[pid] = { id: pid, name: e.paidByName || 'Mitglied', total: 0 };
+              paidMap[pid].total += amt;
+            });
+            const memberList = Object.keys(paidMap).map(function (k) { return paidMap[k]; });
+            const share = memberList.length > 0 ? gTotal / memberList.length : 0;
+
+            splitCard.innerHTML =
+              '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">' +
+                '<div style="font-size:14px;font-weight:800;">👥 Gruppen-Split · ' + escapeHtml(activeGroup.name) + '</div>' +
+                '<span style="font-size:11px;font-weight:700;color:var(--muted);">Diesen Monat</span>' +
+              '</div>' +
+              '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px 10px;border-radius:12px;background:var(--surface-2);margin-bottom:10px;text-align:center;">' +
+                '<div><div style="font-size:10px;color:var(--muted);font-weight:700;">Gesamt Gruppe</div><div style="font-size:15px;font-weight:900;">' + gTotal.toFixed(2) + ' €</div></div>' +
+                '<div><div style="font-size:10px;color:var(--muted);font-weight:700;">Pro Person</div><div style="font-size:15px;font-weight:900;">' + share.toFixed(2) + ' €</div></div>' +
+              '</div>' +
+              '<div style="display:flex;flex-direction:column;gap:6px;margin-bottom:10px;">' +
+                memberList.map(function (m) {
+                  const diff = m.total - share;
+                  const diffColor = diff > 0.005 ? 'var(--success)' : (diff < -0.005 ? 'var(--danger)' : 'var(--muted)');
+                  const diffSign = diff > 0.005 ? '+' : '';
+                  return '<div style="display:flex;align-items:center;justify-content:space-between;font-size:13px;padding:6px 8px;border-radius:10px;border:1px solid var(--border);">' +
+                    '<span style="font-weight:700;">' + escapeHtml(m.name) + '</span>' +
+                    '<span style="font-weight:800;">' + m.total.toFixed(2) + ' € <span style="font-size:11px;color:' + diffColor + ';">(' + diffSign + diff.toFixed(2) + ' €)</span></span>' +
+                  '</div>';
+                }).join('') +
+              '</div>' +
+              '<div style="display:flex;gap:6px;margin-bottom:8px;">' +
+                '<input type="number" step="0.01" id="groupExpenseAmountInput" class="ios-input" placeholder="Betrag (€)" />' +
+                '<input type="text" id="groupExpenseNoteInput" class="ios-input" placeholder="Laden / Notiz" />' +
+                '<button type="button" data-action="add-group-expense" style="padding:0 12px;border-radius:12px;border:none;background:var(--accent);color:#FFFFFF;font-size:14px;font-weight:900;cursor:pointer;white-space:nowrap;">+</button>' +
+              '</div>' +
+              (monthGExp.length > 0
+                ? '<div style="display:flex;flex-direction:column;gap:4px;border-top:1px solid var(--border);padding-top:6px;">' +
+                    monthGExp.slice().reverse().slice(0, 6).map(function (e) {
+                      return '<div style="display:flex;align-items:center;justify-content:space-between;font-size:12px;padding:3px 0;">' +
+                        '<div style="min-width:0;flex:1;"><span style="font-weight:700;">' + escapeHtml(e.note || 'Einkauf') + '</span> <span style="color:var(--muted);">· ' + escapeHtml(e.paidByName || '') + '</span></div>' +
+                        '<div style="display:flex;align-items:center;gap:6px;"><span style="font-weight:800;">' + Number(e.amount).toFixed(2) + ' €</span><button type="button" data-del-group-expense="' + e.id + '" style="border:none;background:transparent;color:var(--danger);font-size:13px;cursor:pointer;">✕</button></div>' +
+                      '</div>';
+                    }).join('') +
+                  '</div>'
+                : '');
+          }
         }
       }
 
@@ -2952,6 +3120,9 @@
         if (el('groupDishesSheet') && el('groupDishesSheet').classList.contains('open')) {
           renderGroupDishesSheet();
         }
+        if (activeTab === 'ausgaben') {
+          renderExpenses();
+        }
         updateGroupListBadge();
       }
 
@@ -2968,13 +3139,15 @@
 
         clearInterval(groupPollTimer);
         groupPollTimer = null;
-        if (activeTab === 'gruppe' && state.groupCode) {
+        if ((activeTab === 'gruppe' || activeTab === 'ausgaben') && state.groupCode) {
           refreshActiveGroup(true);
-          groupPollTimer = setInterval(function () {
-            if (activeTab === 'gruppe' && state.groupCode && document.visibilityState === 'visible') {
-              refreshActiveGroup(true);
-            }
-          }, 15000);
+          if (activeTab === 'gruppe') {
+            groupPollTimer = setInterval(function () {
+              if (activeTab === 'gruppe' && state.groupCode && document.visibilityState === 'visible') {
+                refreshActiveGroup(true);
+              }
+            }, 15000);
+          }
         }
       }
 
@@ -3330,6 +3503,7 @@
           dishes: deduplicateDishesArray(Array.isArray(base.dishes) ? base.dishes : []),
           plan: normalizePlan(base.plan),
           list: Array.isArray(base.list) ? base.list : [],
+          expenses: Array.isArray(base.expenses) ? base.expenses : [],
           doneOpen: Boolean(base.doneOpen)
         };
       }
@@ -3737,6 +3911,30 @@
                 dishFilter = df.getAttribute('data-dish-filter');
                 document.querySelectorAll('[data-dish-filter]').forEach(function (b) { b.classList.toggle('active', b === df); });
                 renderDishes();
+                return;
+              }
+
+              const dcat = target.closest('[data-discover-cat]');
+              if (dcat) {
+                discoverCategoryFilter = dcat.getAttribute('data-discover-cat') || 'all';
+                shuffleDiscoverDeck(true);
+                renderDiscover();
+                return;
+              }
+
+              const sss = target.closest('[data-store-stat-scope]');
+              if (sss) {
+                storeStatScope = sss.getAttribute('data-store-stat-scope') || 'month';
+                renderExpenses();
+                return;
+              }
+
+              const dge = target.closest('[data-del-group-expense]');
+              if (dge && activeGroup && Array.isArray(activeGroup.expenses)) {
+                const gid = dge.getAttribute('data-del-group-expense');
+                activeGroup.expenses = activeGroup.expenses.filter(function (e) { return e.id !== gid; });
+                saveGroupState(true);
+                renderExpenses();
                 return;
               }
 
@@ -4210,9 +4408,20 @@
                 const amt = parseFloat(el('checkoutAmountInput').value);
                 if (!amt || amt <= 0) return showToast('Bitte gültigen Betrag eingeben');
                 const note = (el('checkoutNoteInput').value || '').trim() || (checkoutTarget === 'group' && activeGroup ? ('Einkauf · ' + activeGroup.name) : 'Einkauf');
-                state.expenses.push({ id: 'e_' + Date.now(), amount: amt, note: note, date: new Date().toISOString() });
+                const nowIso = new Date().toISOString();
+                state.expenses.push({ id: 'e_' + Date.now(), amount: amt, note: note, date: nowIso });
                 if (checkoutTarget === 'group' && activeGroup && Array.isArray(activeGroup.list)) {
                   activeGroup.list = activeGroup.list.filter(function (i) { return !i.done; });
+                  if (!Array.isArray(activeGroup.expenses)) activeGroup.expenses = [];
+                  const me = getCurrentMemberInfo();
+                  activeGroup.expenses.push({
+                    id: 'ge_' + Date.now(),
+                    amount: amt,
+                    note: note,
+                    paidById: me.id,
+                    paidByName: me.name,
+                    date: nowIso
+                  });
                   saveGroupState(true);
                 } else {
                   state.list = state.list.filter(function (i) { return !i.done; });
@@ -4221,6 +4430,26 @@
                 saveState();
                 renderAll();
                 showToast('Einkauf (' + amt.toFixed(2) + ' €) gebucht & aufgeräumt ✓');
+              }
+              else if (act === 'add-group-expense') {
+                if (!activeGroup) return;
+                const amtInp = el('groupExpenseAmountInput');
+                const noteInp = el('groupExpenseNoteInput');
+                const amt = parseFloat(amtInp ? amtInp.value : '');
+                if (!amt || amt <= 0) return showToast('Bitte gültigen Betrag eingeben');
+                const me = getCurrentMemberInfo();
+                if (!Array.isArray(activeGroup.expenses)) activeGroup.expenses = [];
+                activeGroup.expenses.push({
+                  id: 'ge_' + Date.now(),
+                  amount: amt,
+                  note: (noteInp && noteInp.value.trim()) || 'Einkauf',
+                  paidById: me.id,
+                  paidByName: me.name,
+                  date: new Date().toISOString()
+                });
+                saveGroupState(true);
+                renderExpenses();
+                showToast('Gruppen-Ausgabe gespeichert ✓');
               }
               else if (act === 'open-fridge') {
                 renderFridgeSheet();
