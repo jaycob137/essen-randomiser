@@ -521,6 +521,17 @@
           style="background:transparent;border:none;color:var(--accent);font-size:12px;font-weight:700;padding:4px 0;text-align:center;cursor:pointer;">
           Passwort vergessen?
         </button>
+
+        <div style="display:flex;align-items:center;gap:8px;margin:4px 0;">
+          <div style="flex:1;height:1px;background:var(--border);"></div>
+          <span style="font-size:11px;font-weight:700;color:var(--muted);">oder</span>
+          <div style="flex:1;height:1px;background:var(--border);"></div>
+        </div>
+
+        <button type="button" data-action="onboard-guest"
+          style="width:100%;padding:11px;border-radius:14px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);font-size:13px;font-weight:800;cursor:pointer;">
+          👤 Als Gast fortfahren (nur lokal)
+        </button>
       </div>
     </div>
   </div>
@@ -1209,7 +1220,7 @@
   </div>
 
   <!-- Bestätigungs-Sheet -->
-  <div id="confirmSheet" class="overlay-sheet">
+  <div id="confirmSheet" class="overlay-sheet" style="z-index:90;">
     <div class="sheet-panel">
       <div id="confirmTitle" style="font-size:17px;font-weight:900;margin-bottom:6px;">Bist du sicher?</div>
       <div id="confirmText" style="font-size:14px;color:var(--muted);margin-bottom:14px;"></div>
@@ -1716,7 +1727,8 @@
           darkMode: false,
           avatar: { shape: 'round', color: '#FF9F43', hair: 'messy', hairColor: '#2C1B18', face: 'smile' },
           groupCode: null,
-          localGroups: {}
+          localGroups: {},
+          guestMode: false
         };
       }
 
@@ -3184,6 +3196,11 @@
           if (sub) sub.textContent = 'Cloud aktiv · ' + currentUser.email;
           if (outBox) outBox.style.display = 'none';
           if (inBox) inBox.style.display = 'flex';
+        } else if (state.guestMode) {
+          if (status) status.textContent = 'Gastmodus · Nur lokal gespeichert (kein Cloud-Sync)';
+          if (sub) sub.textContent = 'Gastmodus · Lokal';
+          if (outBox) outBox.style.display = 'flex';
+          if (inBox) inBox.style.display = 'none';
         } else {
           if (status) status.textContent = 'Nicht angemeldet';
           if (sub) sub.textContent = 'Lokal gespeichert';
@@ -3735,27 +3752,30 @@
       }
 
       function initSupabase() {
-        openOnboarding();
+        if (!state.guestMode) openOnboarding();
         try {
           if (window.supabase && typeof window.supabase.createClient === 'function') {
             supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
             supabaseClient.auth.getSession().then(function (res) {
               if (res && res.data && res.data.session && res.data.session.user) {
                 currentUser = res.data.session.user;
+                state.guestMode = false;
                 updateAuthUI();
                 closeOnboarding();
                 loadFromCloud();
               } else {
                 currentUser = null;
                 updateAuthUI();
-                openOnboarding();
+                if (state.guestMode) closeOnboarding();
+                else openOnboarding();
               }
             }).catch(function () {
-              openOnboarding();
+              if (!state.guestMode) openOnboarding();
             });
 
             supabaseClient.auth.onAuthStateChange(function (event, session) {
               currentUser = session ? session.user : null;
+              if (currentUser) state.guestMode = false;
               updateAuthUI();
               if (event === 'PASSWORD_RECOVERY') {
                 closeOnboarding();
@@ -3766,7 +3786,7 @@
             });
           }
         } catch (e) {
-          openOnboarding();
+          if (!state.guestMode) openOnboarding();
         }
       }
 
@@ -4269,6 +4289,19 @@
                   if (r.error) showOnboardMsg(r.error.message, true);
                   else showOnboardMsg('Reset-Link wurde gesendet! Prüfe dein Postfach.', false);
                 });
+              }
+              else if (act === 'onboard-guest') {
+                openConfirm(
+                  '⚠️ Als Gast fortfahren?',
+                  'Im Gastmodus werden deine Daten nur lokal auf diesem Gerät gespeichert. Es gibt keinen Cloud-Sync, keine Live-Gruppen-Synchronisation und beim Löschen der Browserdaten gehen deine Daten verloren. Du kannst dich später jederzeit im ☰-Menü anmelden.',
+                  function () {
+                    state.guestMode = true;
+                    saveState(true);
+                    updateAuthUI();
+                    closeOnboarding();
+                    showToast('Gastmodus aktiv · Lokal gespeichert');
+                  }
+                );
               }
               else if (act === 'finish-onboarding-avatar') {
                 saveState();
@@ -4842,6 +4875,8 @@
               else if (act === 'auth-logout' && supabaseClient) {
                 supabaseClient.auth.signOut().then(function () {
                   currentUser = null;
+                  state.guestMode = false;
+                  saveState(true);
                   updateAuthUI();
                   el('drawerOverlay').classList.remove('open');
                   openOnboarding();
