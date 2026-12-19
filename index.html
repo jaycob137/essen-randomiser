@@ -938,6 +938,45 @@
     (function () {
       'use strict';
 
+      // ===== AUTO-UPDATE WATCHER (version.json) =====
+      (function setupVersionWatcher() {
+        const STORAGE_VER_KEY = 'happa_seen_version';
+        const RELOAD_GUARD_KEY = 'happa_reloaded_for';
+
+        async function checkRemoteVersion() {
+          if (!navigator.onLine) return;
+          try {
+            const res = await fetch('./version.json?ts=' + Date.now(), { cache: 'no-store' });
+            if (!res.ok) return;
+            const data = await res.json();
+            const remoteVer = String((data && data.version) || '').trim();
+            if (!remoteVer) return;
+
+            const localVer = localStorage.getItem(STORAGE_VER_KEY);
+            if (!localVer) {
+              localStorage.setItem(STORAGE_VER_KEY, remoteVer);
+              return;
+            }
+
+            if (localVer !== remoteVer && sessionStorage.getItem(RELOAD_GUARD_KEY) !== remoteVer) {
+              sessionStorage.setItem(RELOAD_GUARD_KEY, remoteVer);
+              localStorage.setItem(STORAGE_VER_KEY, remoteVer);
+
+              const url = new URL(window.location.href);
+              url.searchParams.set('v', remoteVer);
+              window.location.replace(url.toString());
+            }
+          } catch (_) {
+            // Offline oder kurzzeitiger Netzwerkfehler
+          }
+        }
+
+        window.addEventListener('DOMContentLoaded', checkRemoteVersion);
+        document.addEventListener('visibilitychange', function () {
+          if (document.visibilityState === 'visible') checkRemoteVersion();
+        });
+      })();
+
       // ===== SUPABASE KONFIGURATION =====
       const SUPABASE_URL = 'https://amxbnwlerrmcshuxkkjm.supabase.co';
       const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFteGJud2xlcnJtY3NodXhra2ptIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc1MTE0NzYsImV4cCI6MjExMzA4NzQ3Nn0.lbdXKHSyJTVgH7z42ja_Tt7rbSoVwvCbo76Pk-PDh8E';
