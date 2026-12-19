@@ -647,17 +647,12 @@
         </button>
       </div>
 
-      <div class="card" style="padding:10px;margin-bottom:10px;display:flex;gap:8px;">
+      <div class="card" style="padding:10px;margin-bottom:12px;display:flex;gap:8px;">
         <input type="text" id="manualItemInput" class="ios-input" placeholder="Zutat hinzufügen..." />
         <button type="button" data-action="add-manual-item"
           style="padding:0 16px;border-radius:12px;border:none;background:var(--accent);color:#FFFFFF;font-size:18px;font-weight:900;cursor:pointer;">
           +
         </button>
-      </div>
-
-      <div style="display:flex;gap:6px;margin-bottom:12px;">
-        <button type="button" class="chip active" data-list-sort="aisle">REWE-Gänge</button>
-        <button type="button" class="chip" data-list-sort="alpha">Alphabetisch</button>
       </div>
 
       <div id="shoppingListActive" style="display:flex;flex-direction:column;gap:10px;"></div>
@@ -883,16 +878,16 @@
     </div>
   </div>
 
-  <!-- Slot-Picker Sheet -->
+  <!-- Slot-Picker Sheet (fixes Suchfeld, scrollbare Ergebnisliste) -->
   <div id="slotPickerSheet" class="overlay-sheet">
-    <div class="sheet-panel">
-      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+    <div class="sheet-panel" style="display:flex;flex-direction:column;max-height:75dvh;overflow:hidden;">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;flex-shrink:0;">
         <div id="slotPickerTitle" style="font-size:17px;font-weight:900;">Gericht wählen</div>
         <button type="button" data-action="close-slot-picker"
           style="width:32px;height:32px;border-radius:10px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);font-weight:800;cursor:pointer;">✕</button>
       </div>
-      <input type="text" id="slotPickerSearchInput" class="ios-input" placeholder="Gericht oder Zutat suchen..." style="margin-bottom:10px;" />
-      <div id="slotPickerList" style="display:flex;flex-direction:column;gap:6px;max-height:55dvh;overflow-y:auto;"></div>
+      <input type="text" id="slotPickerSearchInput" class="ios-input" placeholder="Gericht oder Zutat suchen..." style="margin-bottom:10px;flex-shrink:0;" />
+      <div id="slotPickerList" style="display:flex;flex-direction:column;gap:6px;flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:6px;"></div>
     </div>
   </div>
 
@@ -1055,39 +1050,136 @@
       ];
       const MONTHS = ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'];
 
-      const REWE_AISLES = [
-        { key: 'obst', label: 'Obst & Gemüse', icon: '🥦' },
-        { key: 'kuehlregal', label: 'Kühlregal', icon: '🧀' },
-        { key: 'fleisch', label: 'Fleisch & Fisch', icon: '🥩' },
-        { key: 'trocken', label: 'Trockensortiment & Pasta', icon: '🍝' },
-        { key: 'backwaren', label: 'Backwaren', icon: '🥖' },
-        { key: 'konserven', label: 'Konserven & Saucen', icon: '🥫' },
-        { key: 'tiefkuehl', label: 'Tiefkühl', icon: '🧊' },
-        { key: 'sonstiges', label: 'Sonstiges', icon: '🛍️' }
+      const SHOPPING_CATEGORIES = [
+        { key: 'kuehlschrank', label: 'Kühlschrank', icon: '🧊' },
+        { key: 'obst_gemuese', label: 'Obst/ Gemüse', icon: '🥦' },
+        { key: 'frische_backwaren', label: 'Frische Backwaren', icon: '🥐' },
+        { key: 'fleisch', label: 'Fleisch', icon: '🥩' },
+        { key: 'milchprodukte', label: 'Milchprodukte', icon: '🧀' },
+        { key: 'brot', label: 'Brötchen und andere Brot Produkte', icon: '🥖' },
+        { key: 'nudeln_reis', label: 'Nudeln/ Reis', icon: '🍚' },
+        { key: 'nudelkram', label: 'Nudelkram (Pesto und sowas)', icon: '🫙' },
+        { key: 'saucen', label: 'Saucen', icon: '🧴' },
+        { key: 'gewuerze', label: 'Gewürze', icon: '🧂' },
+        { key: 'konserven', label: 'Konserven', icon: '🥫' },
+        { key: 'getraenke', label: 'Getränke', icon: '🥤' },
+        { key: 'snacks', label: 'Snacks', icon: '🍿' },
+        { key: 'haushaltskram', label: 'Haushaltskram', icon: '🧻' },
+        { key: 'koerperpflege', label: 'Körperpflege', icon: '🧼' },
+        { key: 'tiefkuehlware', label: 'Tiefkühlware', icon: '❄️' }
       ];
 
       const AISLE_KEYWORDS = {
-        obst: ['gurke', 'tomate', 'moehre', 'möhre', 'karotte', 'zwiebel', 'knoblauch', 'paprika', 'salat', 'apfel', 'banane', 'kartoffel', 'zucchini', 'aubergine', 'brokkoli', 'avocado', 'zitrone', 'limette', 'pilz', 'champignon', 'gemuese', 'gemüse', 'obst', 'kraeu', 'kräuter', 'petersilie', 'ingwer', 'laucht', 'lauch'],
-        kuehlregal: ['milch', 'kaese', 'käse', 'joghurt', 'quark', 'sahne', 'butter', 'ei', 'eier', 'mozzarella', 'streukaese', 'streukäse', 'schmelzkaese', 'schmelzkäse', 'creme', 'crème', 'schinken', 'speck', 'tofu', 'frischkaese', 'frischkäse', 'skyr', 'feta', 'parmesan', 'pfannkuchen', 'flammkuchenteig', 'pizzakit', 'spaetzle', 'spätzle'],
-        fleisch: ['haehnchen', 'hähnchen', 'huehnchen', 'hühnchen', 'hack', 'hackfleisch', 'rind', 'schwein', 'lachs', 'fisch', 'garnele', 'pute', 'gyros', 'doener', 'döner', 'wurst', 'fleisch', 'steak'],
-        trocken: ['nudel', 'nudeln', 'pasta', 'spaghetti', 'reis', 'mehl', 'zucker', 'salz', 'pfeffer', 'oel', 'öl', 'olivenoel', 'olivenöl', 'hafer', 'haferflocken', 'gewuerz', 'gewürz', 'curry', 'paprikapulver', 'kartoffelpüree', 'kartoffelpueree', 'roestzwiebeln', 'röstzwiebeln', 'linsen', 'couscous'],
-        backwaren: ['brot', 'broetchen', 'brötchen', 'toast', 'wrap', 'wraps', 'baguette', 'fladenbrot', 'burger broetchen', 'burger brötchen', 'hot dog', 'croissant', 'semmel'],
-        konserven: ['passata', 'tomatenmark', 'tomatensauce', 'sauce', 'soße', 'ketchup', 'mayo', 'remoulade', 'senf', 'essig', 'bohnen', 'mais', 'kichererbsen', 'ananas', 'apfelmus', 'bruehe', 'brühe', 'gemuesebruehe', 'gemüsebrühe', 'kokosmilch', 'preiselbeeren', 'rahmsauce', 'dip', 'dose'],
-        tiefkuehl: ['tiefkuehl', 'tiefkühl', 'tk', 'pommes', 'pizza tk', 'brezel', 'kartoffelpuffer', 'koettbullar', 'köttbullar', 'eis', 'erbsen tk', 'spinat tk']
+        koerperpflege: [
+          'shampoo', 'duschgel', 'duschcreme', 'seife', 'fluessigseife', 'flüssigseife',
+          'zahnpasta', 'zahncreme', 'deo', 'deodorant', 'handcreme', 'gesichtscreme',
+          'bodylotion', 'koerperlotion', 'körperlotion', 'lippenbalsam', 'rasierer',
+          'rasierschaum', 'taschentuecher', 'taschentücher', 'wattestaebchen', 'wattestäbchen',
+          'spuelung', 'spülung', 'haarkur', 'nagellackentferner'
+        ],
+        haushaltskram: [
+          'spuelmittel', 'spülmittel', 'geschirrspueler', 'geschirrspüler', 'schwamm',
+          'putzlappen', 'muellbeutel', 'müllbeutel', 'klopapier', 'toilettenpapier',
+          'haushaltstuch', 'kuechenrolle', 'küchenrolle', 'backpapier', 'alufolie',
+          'frischhaltefolie', 'waschmittel', 'weichspueler', 'weichspüler', 'entkalker'
+        ],
+        kuehlschrank: [
+          'fertige pfannkuchen', 'flammkuchenteig', 'pizzakit', 'spaetzle', 'spätzle',
+          'tofu', 'hummus', 'aufstrich', 'salat fertig', 'raeucherlachs', 'räucherlachs',
+          'frische hefe', 'blätterteig', 'blaetterteig', 'muerbeteig', 'mürbeteig'
+        ],
+        obst_gemuese: [
+          'gurke', 'tomate', 'moehre', 'möhre', 'karotte', 'zwiebel', 'knoblauch',
+          'paprika', 'salat', 'apfel', 'banane', 'kartoffel', 'zucchini', 'aubergine',
+          'brokkoli', 'avocado', 'zitrone', 'limette', 'pilz', 'champignon',
+          'gemuese', 'gemüse', 'obst', 'kraeuter', 'kräuter', 'petersilie', 'ingwer', 'lauch'
+        ],
+        frische_backwaren: [
+          'croissant', 'teilchen', 'plunder', 'brioche', 'streusel', 'frisch gebacken'
+        ],
+        fleisch: [
+          'haehnchen', 'hähnchen', 'huehnchen', 'hühnchen', 'hack', 'hackfleisch',
+          'rind', 'schwein', 'lachs', 'fisch', 'garnele', 'pute', 'gyros',
+          'doener', 'döner', 'wurst', 'fleisch', 'steak', 'schinken', 'speck'
+        ],
+        milchprodukte: [
+          'milch', 'kaese', 'käse', 'joghurt', 'quark', 'sahne', 'schlagsahne',
+          'butter', 'ei', 'eier', 'mozzarella', 'streukaese', 'streukäse',
+          'schmelzkaese', 'schmelzkäse', 'creme fraiche', 'crème fraîche', 'schmand',
+          'frischkaese', 'frischkäse', 'skyr', 'feta', 'parmesan'
+        ],
+        brot: [
+          'brot', 'broetchen', 'brötchen', 'toast', 'wrap', 'wraps', 'baguette',
+          'fladenbrot', 'burger broetchen', 'burger brötchen', 'hot dog', 'semmel'
+        ],
+        nudeln_reis: [
+          'nudel', 'nudeln', 'pasta', 'spaghetti', 'linguine', 'penne', 'reis',
+          'couscous', 'bulgur', 'linsen',
+          'mehl', 'weizenmehl', 'dinkelmehl', 'roggenmehl', 'speisestaerke', 'speisestärke',
+          'staerke', 'stärke', 'griess', 'grieß', 'haferflocken', 'paniermehl', 'semmelbroesel', 'semmelbrösel'
+        ],
+        nudelkram: [
+          'pesto', 'gnocchi', 'ravioli', 'tortellini', 'lasagneplatten'
+        ],
+        saucen: [
+          'passata', 'tomatenmark', 'tomatensauce', 'sauce', 'soße', 'ketchup',
+          'mayo', 'remoulade', 'senf', 'essig', 'speiseoel', 'speiseöl',
+          'olivenoel', 'olivenöl', 'rapsoel', 'rapsöl', 'dip', 'rahmsauce', 'knoblauch sauce'
+        ],
+        gewuerze: [
+          'salz', 'pfeffer', 'gewuerz', 'gewürz', 'curry', 'paprikapulver',
+          'oregano', 'basilikum', 'zimt', 'bruehe', 'brühe', 'gemuesebruehe',
+          'gemüsebrühe', 'roestzwiebeln', 'röstzwiebeln',
+          'zucker', 'puderzucker', 'brauner zucker', 'vanillezucker', 'backpulver',
+          'natron', 'hefe', 'trockenhefe', 'kakao', 'backkakao', 'gelatine',
+          'sahnesteif', 'zitronensaeure', 'zitronensäure', 'vanilleextrakt', 'aroma'
+        ],
+        konserven: [
+          'dose', 'bohnen', 'mais', 'kichererbsen', 'ananas', 'apfelmus',
+          'preiselbeeren', 'kokosmilch', 'eingelegt', 'oliven'
+        ],
+        getraenke: [
+          'wasser', 'saft', 'cola', 'limo', 'tee', 'kaffee', 'bier', 'wein', 'sprudel', 'drink'
+        ],
+        snacks: [
+          'chips', 'nuesse', 'nüsse', 'schokolade', 'kekse', 'riegel',
+          'gummibaerchen', 'gummibärchen', 'popcorn', 'cracker', 'cräcker'
+        ],
+        tiefkuehlware: [
+          'tiefkuehl', 'tiefkühl', 'tk', 'pommes', 'pizza tk', 'brezel',
+          'kartoffelpuffer', 'koettbullar', 'köttbullar', 'eis', 'erbsen tk', 'spinat tk'
+        ]
       };
 
       function detectAisleFromName(name) {
         const lower = String(name || '').toLowerCase().trim();
-        if (!lower) return 'sonstiges';
-        const keys = Object.keys(AISLE_KEYWORDS);
-        for (let i = 0; i < keys.length; i++) {
-          const aisleKey = keys[i];
-          const words = AISLE_KEYWORDS[aisleKey];
+        if (!lower) return 'kuehlschrank';
+        const priorityOrder = [
+          'koerperpflege',
+          'haushaltskram',
+          'tiefkuehlware',
+          'kuehlschrank',
+          'milchprodukte',
+          'fleisch',
+          'obst_gemuese',
+          'frische_backwaren',
+          'brot',
+          'nudelkram',
+          'nudeln_reis',
+          'saucen',
+          'gewuerze',
+          'konserven',
+          'getraenke',
+          'snacks'
+        ];
+        for (let i = 0; i < priorityOrder.length; i++) {
+          const aisleKey = priorityOrder[i];
+          const words = AISLE_KEYWORDS[aisleKey] || [];
           for (let j = 0; j < words.length; j++) {
             if (lower.indexOf(words[j]) !== -1) return aisleKey;
           }
         }
-        return 'sonstiges';
+        return 'kuehlschrank';
       }
 
       const AVATAR_SHAPES = [
@@ -1126,180 +1218,180 @@
 
       const DEFAULT_DISHES = [
         { id: 'd01', name: 'Kartoffelpuffer', emoji: '🥔', category: 'Pfanne', lastMade: '2026-11-10', ingredients: [
-          { name: 'Kartoffelpuffer', aisle: 'tiefkuehl' },
+          { name: 'Kartoffelpuffer', aisle: 'tiefkuehlware' },
           { name: 'Apfelmus', aisle: 'konserven' }
         ]},
         { id: 'd02', name: 'Pfannkuchen', emoji: '🥞', category: 'Süß & Schnell', lastMade: '2026-12-08', ingredients: [
           { name: 'Apfelmus', aisle: 'konserven' },
-          { name: 'fertige Pfannkuchen', aisle: 'kuehlregal' }
+          { name: 'fertige Pfannkuchen', aisle: 'kuehlschrank' }
         ]},
         { id: 'd03', name: 'Kartoffelauflauf', emoji: '🥘', category: 'Ofen', lastMade: '2026-11-15', ingredients: [
-          { name: 'Kartoffeln', aisle: 'obst' },
-          { name: 'Sahne', aisle: 'kuehlregal' },
-          { name: 'Gemüsebrühe', aisle: 'konserven' },
+          { name: 'Kartoffeln', aisle: 'obst_gemuese' },
+          { name: 'Sahne', aisle: 'milchprodukte' },
+          { name: 'Gemüsebrühe', aisle: 'gewuerze' },
           { name: 'Hähnchen', aisle: 'fleisch' },
-          { name: 'Streukäse', aisle: 'kuehlregal' }
+          { name: 'Streukäse', aisle: 'milchprodukte' }
         ]},
         { id: 'd04', name: 'Cessadilla', emoji: '🌮', category: 'Pfanne', lastMade: '2026-12-10', ingredients: [
-          { name: 'Wraps', aisle: 'backwaren' },
+          { name: 'Wraps', aisle: 'brot' },
           { name: 'Hack', aisle: 'fleisch' },
-          { name: 'Mayo Mix', aisle: 'konserven' },
-          { name: 'Streukäse', aisle: 'kuehlregal' }
+          { name: 'Mayo Mix', aisle: 'saucen' },
+          { name: 'Streukäse', aisle: 'milchprodukte' }
         ]},
         { id: 'd05', name: 'Lamacun', emoji: '🌯', category: 'Fast Food', lastMade: '2026-11-12', ingredients: [] },
         { id: 'd06', name: 'Flammkuchenbrezel', emoji: '🥨', category: 'Ofen', lastMade: '2026-12-02', ingredients: [
-          { name: 'Tiefkühl Brezel', aisle: 'tiefkuehl' },
-          { name: 'Creme fraiche', aisle: 'kuehlregal' },
-          { name: 'Schinken Würfel', aisle: 'kuehlregal' },
-          { name: 'Käse', aisle: 'kuehlregal' }
+          { name: 'Tiefkühl Brezel', aisle: 'tiefkuehlware' },
+          { name: 'Creme fraiche', aisle: 'milchprodukte' },
+          { name: 'Schinken Würfel', aisle: 'fleisch' },
+          { name: 'Käse', aisle: 'milchprodukte' }
         ]},
         { id: 'd07', name: 'Türkisch Pasta', emoji: '🍝', category: 'Pasta', lastMade: '2026-12-12', ingredients: [
-          { name: 'Joghurt', aisle: 'kuehlregal' },
-          { name: 'Knoblauch', aisle: 'obst' },
+          { name: 'Joghurt', aisle: 'milchprodukte' },
+          { name: 'Knoblauch', aisle: 'obst_gemuese' },
           { name: 'Hack', aisle: 'fleisch' },
-          { name: 'Paprika Gewürz', aisle: 'trocken' },
-          { name: 'Butter', aisle: 'kuehlregal' },
-          { name: 'Nudeln', aisle: 'trocken' }
+          { name: 'Paprika Gewürz', aisle: 'gewuerze' },
+          { name: 'Butter', aisle: 'milchprodukte' },
+          { name: 'Nudeln', aisle: 'nudeln_reis' }
         ]},
         { id: 'd08', name: 'Wraps (Hack)', emoji: '🌯', category: 'Schnell', lastMade: '2026-12-01', ingredients: [
           { name: 'Hack', aisle: 'fleisch' },
-          { name: 'Reis', aisle: 'trocken' },
-          { name: 'Knoblauch Dip', aisle: 'konserven' },
-          { name: 'Remoulade', aisle: 'konserven' },
-          { name: 'Mayo Mix', aisle: 'konserven' },
+          { name: 'Reis', aisle: 'nudeln_reis' },
+          { name: 'Knoblauch Dip', aisle: 'saucen' },
+          { name: 'Remoulade', aisle: 'saucen' },
+          { name: 'Mayo Mix', aisle: 'saucen' },
           { name: 'Ananas', aisle: 'konserven' }
         ]},
         { id: 'd09', name: 'Wraps (Gyros)', emoji: '🌯', category: 'Schnell', lastMade: '2026-11-18', ingredients: [
           { name: 'Gyros', aisle: 'fleisch' },
           { name: 'Ananas', aisle: 'konserven' },
-          { name: 'Mayo Mix', aisle: 'konserven' },
-          { name: 'Remoulade', aisle: 'konserven' },
-          { name: 'Knoblauch Sauce', aisle: 'konserven' },
-          { name: 'Reis', aisle: 'trocken' }
+          { name: 'Mayo Mix', aisle: 'saucen' },
+          { name: 'Remoulade', aisle: 'saucen' },
+          { name: 'Knoblauch Sauce', aisle: 'saucen' },
+          { name: 'Reis', aisle: 'nudeln_reis' }
         ]},
         { id: 'd10', name: 'Bolo', emoji: '🍝', category: 'Pasta', lastMade: '2026-12-14', ingredients: [
-          { name: 'Nudeln', aisle: 'trocken' },
+          { name: 'Nudeln', aisle: 'nudeln_reis' },
           { name: 'Hack', aisle: 'fleisch' },
-          { name: 'Möhre', aisle: 'obst' },
-          { name: 'Sahne', aisle: 'kuehlregal' },
-          { name: 'Tomatenmark', aisle: 'konserven' },
-          { name: 'Passata', aisle: 'konserven' }
+          { name: 'Möhre', aisle: 'obst_gemuese' },
+          { name: 'Sahne', aisle: 'milchprodukte' },
+          { name: 'Tomatenmark', aisle: 'saucen' },
+          { name: 'Passata', aisle: 'saucen' }
         ]},
         { id: 'd11', name: 'Carbo', emoji: '🍝', category: 'Pasta', lastMade: '2026-12-05', ingredients: [
-          { name: 'Speck', aisle: 'kuehlregal' },
-          { name: 'Sahne', aisle: 'kuehlregal' },
-          { name: 'Nudeln', aisle: 'trocken' }
+          { name: 'Speck', aisle: 'fleisch' },
+          { name: 'Sahne', aisle: 'milchprodukte' },
+          { name: 'Nudeln', aisle: 'nudeln_reis' }
         ]},
         { id: 'd12', name: 'Auflauf', emoji: '🥘', category: 'Ofen', lastMade: '2026-11-20', ingredients: [
-          { name: 'Nudeln', aisle: 'trocken' },
-          { name: 'Tomatensauce', aisle: 'konserven' },
-          { name: 'Streukäse', aisle: 'kuehlregal' },
-          { name: 'Sahne', aisle: 'kuehlregal' }
+          { name: 'Nudeln', aisle: 'nudeln_reis' },
+          { name: 'Tomatensauce', aisle: 'saucen' },
+          { name: 'Streukäse', aisle: 'milchprodukte' },
+          { name: 'Sahne', aisle: 'milchprodukte' }
         ]},
         { id: 'd13', name: 'Butter Chicken', emoji: '🍛', category: 'Pfanne', lastMade: '2026-12-07', ingredients: [
           { name: 'Hähnchen', aisle: 'fleisch' },
-          { name: 'Joghurt', aisle: 'kuehlregal' },
-          { name: 'Hähnchen Gewürz', aisle: 'trocken' },
-          { name: 'Reis', aisle: 'trocken' }
+          { name: 'Joghurt', aisle: 'milchprodukte' },
+          { name: 'Hähnchen Gewürz', aisle: 'gewuerze' },
+          { name: 'Reis', aisle: 'nudeln_reis' }
         ]},
         { id: 'd14', name: 'Hähnchen Curry', emoji: '🍛', category: 'Pfanne', lastMade: '2026-11-11', ingredients: [
           { name: 'Hähnchen', aisle: 'fleisch' },
-          { name: 'Curry', aisle: 'trocken' },
+          { name: 'Curry', aisle: 'gewuerze' },
           { name: 'Kokosmilch', aisle: 'konserven' },
-          { name: 'Gemüse', aisle: 'obst' }
+          { name: 'Gemüse', aisle: 'obst_gemuese' }
         ]},
         { id: 'd15', name: 'Chilli con/sin carne', emoji: '🌶️', category: 'Topf', lastMade: '2026-11-05', ingredients: [
-          { name: 'Zucchini', aisle: 'obst' },
-          { name: 'Aubergine', aisle: 'obst' },
+          { name: 'Zucchini', aisle: 'obst_gemuese' },
+          { name: 'Aubergine', aisle: 'obst_gemuese' },
           { name: 'Hack', aisle: 'fleisch' },
-          { name: 'Passata', aisle: 'konserven' },
+          { name: 'Passata', aisle: 'saucen' },
           { name: 'Bohnen', aisle: 'konserven' },
-          { name: 'Reis', aisle: 'trocken' }
+          { name: 'Reis', aisle: 'nudeln_reis' }
         ]},
         { id: 'd16', name: 'Flammkuchen', emoji: '🍕', category: 'Ofen', lastMade: '2026-12-03', ingredients: [
-          { name: 'Flammkuchenteig', aisle: 'kuehlregal' },
-          { name: 'Creme fraiche', aisle: 'kuehlregal' },
-          { name: 'Schinken Würfel', aisle: 'kuehlregal' },
-          { name: 'Käse', aisle: 'kuehlregal' }
+          { name: 'Flammkuchenteig', aisle: 'kuehlschrank' },
+          { name: 'Creme fraiche', aisle: 'milchprodukte' },
+          { name: 'Schinken Würfel', aisle: 'fleisch' },
+          { name: 'Käse', aisle: 'milchprodukte' }
         ]},
         { id: 'd17', name: 'Pizzaschnecken', emoji: '🌀', category: 'Ofen', lastMade: '2026-11-14', ingredients: [
-          { name: 'Pizzakit', aisle: 'kuehlregal' },
-          { name: 'Streukäse', aisle: 'kuehlregal' }
+          { name: 'Pizzakit', aisle: 'kuehlschrank' },
+          { name: 'Streukäse', aisle: 'milchprodukte' }
         ]},
         { id: 'd18', name: 'Pizza', emoji: '🍕', category: 'Ofen', lastMade: '2026-12-11', ingredients: [
-          { name: 'Pizzakit', aisle: 'kuehlregal' },
-          { name: 'Mozzarella', aisle: 'kuehlregal' },
-          { name: 'Streukäse', aisle: 'kuehlregal' }
+          { name: 'Pizzakit', aisle: 'kuehlschrank' },
+          { name: 'Mozzarella', aisle: 'milchprodukte' },
+          { name: 'Streukäse', aisle: 'milchprodukte' }
         ]},
         { id: 'd19', name: 'Spätzle in Sahnesauce', emoji: '🍜', category: 'Pfanne', lastMade: '2026-11-22', ingredients: [
-          { name: 'Sahne', aisle: 'kuehlregal' },
-          { name: 'Gemüsebrühe', aisle: 'konserven' },
+          { name: 'Sahne', aisle: 'milchprodukte' },
+          { name: 'Gemüsebrühe', aisle: 'gewuerze' },
           { name: 'Hähnchen', aisle: 'fleisch' },
-          { name: 'Spätzle', aisle: 'kuehlregal' }
+          { name: 'Spätzle', aisle: 'kuehlschrank' }
         ]},
         { id: 'd20', name: 'Burger / Smashburger', emoji: '🍔', category: 'Fast Food', lastMade: '2026-12-13', ingredients: [
-          { name: 'Burger Brötchen', aisle: 'backwaren' },
-          { name: 'Schmelzkäse', aisle: 'kuehlregal' },
-          { name: 'Mayo Mix', aisle: 'konserven' },
-          { name: 'Knoblauch Sauce', aisle: 'konserven' },
-          { name: 'Remoulade', aisle: 'konserven' },
-          { name: 'Röstzwiebeln', aisle: 'trocken' }
+          { name: 'Burger Brötchen', aisle: 'brot' },
+          { name: 'Schmelzkäse', aisle: 'milchprodukte' },
+          { name: 'Mayo Mix', aisle: 'saucen' },
+          { name: 'Knoblauch Sauce', aisle: 'saucen' },
+          { name: 'Remoulade', aisle: 'saucen' },
+          { name: 'Röstzwiebeln', aisle: 'gewuerze' }
         ]},
         { id: 'd21', name: 'Sandwich', emoji: '🥪', category: 'Schnell', lastMade: '2026-12-15', ingredients: [
-          { name: 'Toast', aisle: 'backwaren' },
-          { name: 'Käse', aisle: 'kuehlregal' }
+          { name: 'Toast', aisle: 'brot' },
+          { name: 'Käse', aisle: 'milchprodukte' }
         ]},
         { id: 'd22', name: 'Würstchen', emoji: '🌭', category: 'Schnell', lastMade: '2026-11-08', ingredients: [] },
         { id: 'd23', name: 'Lachs in Sahne', emoji: '🐟', category: 'Pasta', lastMade: '2026-11-19', ingredients: [
           { name: 'Lachs', aisle: 'fleisch' },
-          { name: 'Sahne', aisle: 'kuehlregal' },
-          { name: 'Nudeln', aisle: 'trocken' }
+          { name: 'Sahne', aisle: 'milchprodukte' },
+          { name: 'Nudeln', aisle: 'nudeln_reis' }
         ]},
         { id: 'd24', name: 'Eingelegtes Hähnchen', emoji: '🍗', category: 'Pfanne', lastMade: '2026-11-16', ingredients: [
           { name: 'eingelegtes Hähnchen', aisle: 'fleisch' },
-          { name: 'Baguette', aisle: 'backwaren' }
+          { name: 'Baguette', aisle: 'brot' }
         ]},
         { id: 'd25', name: 'Burger Taco', emoji: '🌮', category: 'Fast Food', lastMade: '2026-12-06', ingredients: [
-          { name: 'Wraps', aisle: 'backwaren' },
+          { name: 'Wraps', aisle: 'brot' },
           { name: 'Hack', aisle: 'fleisch' },
-          { name: 'Käse', aisle: 'kuehlregal' },
-          { name: 'Mayo Mix', aisle: 'konserven' },
-          { name: 'Knoblauch Sauce', aisle: 'konserven' }
+          { name: 'Käse', aisle: 'milchprodukte' },
+          { name: 'Mayo Mix', aisle: 'saucen' },
+          { name: 'Knoblauch Sauce', aisle: 'saucen' }
         ]},
         { id: 'd26', name: 'Hotdog', emoji: '🌭', category: 'Fast Food', lastMade: '2026-11-13', ingredients: [
-          { name: 'Hot Dog Brötchen', aisle: 'backwaren' },
-          { name: 'Mayo Mix', aisle: 'konserven' },
-          { name: 'Würstchen', aisle: 'kuehlregal' },
-          { name: 'Röstzwiebeln', aisle: 'trocken' }
+          { name: 'Hot Dog Brötchen', aisle: 'brot' },
+          { name: 'Mayo Mix', aisle: 'saucen' },
+          { name: 'Würstchen', aisle: 'fleisch' },
+          { name: 'Röstzwiebeln', aisle: 'gewuerze' }
         ]},
         { id: 'd27', name: 'Gyros mit Reis', emoji: '🍚', category: 'Pfanne', lastMade: '2026-12-04', ingredients: [
           { name: 'Gyros', aisle: 'fleisch' },
-          { name: 'Reis', aisle: 'trocken' },
-          { name: 'Mayo Mix', aisle: 'konserven' }
+          { name: 'Reis', aisle: 'nudeln_reis' },
+          { name: 'Mayo Mix', aisle: 'saucen' }
         ]},
         { id: 'd28', name: 'Sloppy Joe', emoji: '🍔', category: 'Fast Food', lastMade: '2026-11-09', ingredients: [
           { name: 'Hack', aisle: 'fleisch' },
-          { name: 'Ketchup', aisle: 'konserven' },
-          { name: 'Burger Brötchen', aisle: 'backwaren' },
-          { name: 'Schmelzkäse', aisle: 'kuehlregal' }
+          { name: 'Ketchup', aisle: 'saucen' },
+          { name: 'Burger Brötchen', aisle: 'brot' },
+          { name: 'Schmelzkäse', aisle: 'milchprodukte' }
         ]},
         { id: 'd29', name: 'Spiegelei', emoji: '🍳', category: 'Schnell', lastMade: '2026-12-16', ingredients: [
-          { name: 'Eier', aisle: 'kuehlregal' },
-          { name: 'Speck Würfel', aisle: 'kuehlregal' },
-          { name: 'Streukäse', aisle: 'kuehlregal' },
-          { name: 'Brot', aisle: 'backwaren' }
+          { name: 'Eier', aisle: 'milchprodukte' },
+          { name: 'Speck Würfel', aisle: 'fleisch' },
+          { name: 'Streukäse', aisle: 'milchprodukte' },
+          { name: 'Brot', aisle: 'brot' }
         ]},
         { id: 'd30', name: 'Döner', emoji: '🥙', category: 'Fast Food', lastMade: '2026-12-09', ingredients: [
           { name: 'Dönerfleisch/dünne Hähnchenwurst', aisle: 'fleisch' },
-          { name: 'Cocktail Sauce', aisle: 'konserven' },
-          { name: 'Fladenbrot', aisle: 'backwaren' }
+          { name: 'Cocktail Sauce', aisle: 'saucen' },
+          { name: 'Fladenbrot', aisle: 'brot' }
         ]},
         { id: 'd31', name: "McDonald's", emoji: '🍟', category: 'Fast Food', lastMade: '2026-11-04', ingredients: [] },
         { id: 'd32', name: 'Köttbullar', emoji: '🧆', category: 'Topf', lastMade: '2026-11-02', ingredients: [
-          { name: 'Köttbullar', aisle: 'tiefkuehl' },
-          { name: 'Kartoffelpüree', aisle: 'trocken' },
+          { name: 'Köttbullar', aisle: 'tiefkuehlware' },
+          { name: 'Kartoffelpüree', aisle: 'nudeln_reis' },
           { name: 'Preiselbeeren', aisle: 'konserven' },
-          { name: 'Rahmsauce', aisle: 'konserven' }
+          { name: 'Rahmsauce', aisle: 'saucen' }
         ]}
       ];
 
@@ -1339,7 +1431,6 @@
           favorites: ['d07', 'd10', 'd20'],
           plan: createEmptyPlan(),
           list: [],
-          listSort: 'aisle',
           doneOpen: false,
           expenses: [],
           monthlyBudget: 350,
@@ -1862,6 +1953,10 @@
           return true;
         });
 
+        filtered.sort(function (a, b) {
+          return a.name.localeCompare(b.name, 'de', { sensitivity: 'base' });
+        });
+
         if (countEl) countEl.textContent = String(filtered.length);
         wrap.innerHTML = filtered.map(function (d) {
           const isOld = daysSince(d.lastMade) > 21;
@@ -1946,7 +2041,7 @@
           state.list.push({
             id: 'i_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
             name: cleanName,
-            aisle: aisle || 'sonstiges',
+            aisle: aisle || detectAisleFromName(cleanName),
             note: customNote ? String(customNote).trim() : '',
             done: false
           });
@@ -1969,24 +2064,26 @@
         const doneWrap = el('shoppingListDoneWrap');
         if (!activeWrap || !doneWrap) return;
 
-        document.querySelectorAll('[data-list-sort]').forEach(function (b) {
-          b.classList.toggle('active', b.getAttribute('data-list-sort') === state.listSort);
-        });
-
         const openItems = state.list.filter(function (i) { return !i.done; });
         const doneItems = state.list.filter(function (i) { return i.done; });
 
         if (openItems.length === 0) {
           activeWrap.innerHTML = '<div class="card" style="padding:20px;text-align:center;color:var(--muted);font-size:14px;">Alles erledigt 🎉</div>';
-        } else if (state.listSort === 'alpha') {
-          const sorted = openItems.slice().sort(function (a, b) { return a.name.localeCompare(b.name, 'de'); });
-          activeWrap.innerHTML = '<div class="card" style="padding:8px 12px;">' + sorted.map(renderListItemRow).join('') + '</div>';
         } else {
-          activeWrap.innerHTML = REWE_AISLES.map(function (aisle) {
-            const items = openItems.filter(function (i) { return (i.aisle || 'sonstiges') === aisle.key; });
+          activeWrap.innerHTML = SHOPPING_CATEGORIES.map(function (cat) {
+            const items = openItems.filter(function (i) {
+              const aisle = i.aisle || 'kuehlschrank';
+              if (aisle === 'sonstiges') return cat.key === 'kuehlschrank';
+              if (aisle === 'obst') return cat.key === 'obst_gemuese';
+              if (aisle === 'kuehlregal') return cat.key === 'milchprodukte';
+              if (aisle === 'backwaren') return cat.key === 'brot';
+              if (aisle === 'trocken') return cat.key === 'nudeln_reis';
+              if (aisle === 'tiefkuehl') return cat.key === 'tiefkuehlware';
+              return aisle === cat.key;
+            });
             if (items.length === 0) return '';
             return '<div class="card" style="padding:10px 12px;">' +
-              '<div style="font-size:12px;font-weight:800;color:var(--accent);margin-bottom:4px;">' + aisle.icon + ' ' + aisle.label + '</div>' +
+              '<div style="font-size:12px;font-weight:800;color:var(--accent);margin-bottom:4px;">' + cat.icon + ' ' + cat.label + '</div>' +
               items.map(renderListItemRow).join('') +
             '</div>';
           }).join('');
@@ -2042,11 +2139,25 @@
         const yearTotal = monthTotals.reduce(function (a, b) { return a + b; }, 0);
         const avgMonth = yearTotal / nonZeroMonths;
 
+        const rawPct = state.monthlyBudget > 0 ? Math.round((thisMonthTotal / state.monthlyBudget) * 100) : 0;
+        const spentPct = Math.min(100, rawPct);
+        const barColor = remaining < 0 ? 'var(--danger)' : (spentPct >= 85 ? '#FF9500' : 'var(--accent)');
+
         sumCard.innerHTML =
-          '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;text-align:center;">' +
-            '<div><div style="font-size:11px;color:var(--muted);font-weight:700;">Limit</div><div style="font-size:16px;font-weight:900;">' + Number(state.monthlyBudget).toFixed(0) + ' €</div></div>' +
-            '<div><div style="font-size:11px;color:var(--muted);font-weight:700;">Rest / Tag</div><div style="font-size:16px;font-weight:900;color:' + (remaining >= 0 ? 'var(--success)' : 'var(--danger)') + ';">' + perDay.toFixed(2) + ' €</div></div>' +
-            '<div><div style="font-size:11px;color:var(--muted);font-weight:700;">Ø / Monat</div><div style="font-size:16px;font-weight:900;">' + avgMonth.toFixed(0) + ' €</div></div>' +
+          '<div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;text-align:center;">' +
+            '<div><div style="font-size:10px;color:var(--muted);font-weight:700;">Limit</div><div style="font-size:15px;font-weight:900;">' + Number(state.monthlyBudget).toFixed(0) + ' €</div></div>' +
+            '<div><div style="font-size:10px;color:var(--muted);font-weight:700;">Rest Monat</div><div style="font-size:15px;font-weight:900;color:' + (remaining >= 0 ? 'var(--text)' : 'var(--danger)') + ';">' + remaining.toFixed(0) + ' €</div></div>' +
+            '<div><div style="font-size:10px;color:var(--muted);font-weight:700;">Rest / Tag</div><div style="font-size:15px;font-weight:900;color:' + (remaining >= 0 ? 'var(--success)' : 'var(--danger)') + ';">' + perDay.toFixed(2) + ' €</div></div>' +
+            '<div><div style="font-size:10px;color:var(--muted);font-weight:700;">Ø / Monat</div><div style="font-size:15px;font-weight:900;">' + avgMonth.toFixed(0) + ' €</div></div>' +
+          '</div>' +
+          '<div style="margin-top:12px;">' +
+            '<div style="display:flex;justify-content:space-between;font-size:11px;font-weight:700;color:var(--muted);margin-bottom:4px;">' +
+              '<span>Ausgegeben: ' + thisMonthTotal.toFixed(2) + ' €</span>' +
+              '<span style="color:' + (remaining < 0 ? 'var(--danger)' : 'var(--text)') + ';">' + rawPct + '%</span>' +
+            '</div>' +
+            '<div style="width:100%;height:8px;border-radius:999px;background:var(--surface-2);overflow:hidden;">' +
+              '<div style="width:' + spentPct + '%;height:100%;border-radius:999px;background:' + barColor + ';transition:width 0.25s ease;"></div>' +
+            '</div>' +
           '</div>';
 
         if (yearLabel) yearLabel.textContent = String(state.expenseYear);
@@ -2123,6 +2234,10 @@
           const ingNames = (d.ingredients || []).map(function (i) { return i.name; }).join(' ');
           const hay = (d.name + ' ' + (d.category || '') + ' ' + ingNames).toLowerCase();
           return hay.includes(q);
+        });
+
+        matches.sort(function (a, b) {
+          return a.name.localeCompare(b.name, 'de', { sensitivity: 'base' });
         });
 
         if (matches.length === 0) {
@@ -2503,9 +2618,6 @@
                 renderPlan();
                 return;
               }
-
-              const ls = target.closest('[data-list-sort]');
-              if (ls) { state.listSort = ls.getAttribute('data-list-sort'); saveState(); renderList(); return; }
 
               const ti = target.closest('[data-toggle-item]');
               if (ti) {
