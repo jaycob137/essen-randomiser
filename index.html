@@ -1616,6 +1616,7 @@
       let slotPickerTarget = 'personal';
       let activeGroup = null;
       let groupSyncStatus = '';
+      let groupSyncError = '';
       let groupPollTimer = null;
       let planModalDishId = null;
       let planModalDay = 'Mo';
@@ -2470,7 +2471,7 @@
         if (!hint) return;
         if (groupSyncStatus === 'local') {
           hint.style.display = 'block';
-          hint.textContent = '⚠️ Nur lokal aktiv – für Live-Sync mit anderen bitte die Tabelle "happa_groups" in Supabase anlegen.';
+          hint.textContent = '⚠️ Nur lokal aktiv' + (groupSyncError ? ' (' + groupSyncError + ')' : ' – für Live-Sync mit anderen bitte die Tabelle "happa_groups" in Supabase anlegen.');
         } else if (groupSyncStatus === 'offline') {
           hint.style.display = 'block';
           hint.textContent = 'ℹ️ Melde dich im ☰-Menü an, um die Gruppe live mit anderen zu synchronisieren.';
@@ -2857,18 +2858,22 @@
               .upsert(payload, { onConflict: 'code' });
             if (!res.error) {
               groupSyncStatus = 'cloud';
+              groupSyncError = '';
               if (!silent) showToast('Gruppe synchronisiert ✓');
             } else {
               groupSyncStatus = 'local';
-              if (!silent) showToast('Lokal gespeichert (Cloud-Tabelle fehlt noch)');
+              groupSyncError = res.error.message || 'Cloud-Fehler';
+              if (!silent) showToast('Cloud-Sync Fehler: ' + groupSyncError);
             }
           } catch (err) {
             groupSyncStatus = 'local';
+            groupSyncError = (err && err.message) ? err.message : 'Verbindungsfehler';
           }
         } else {
           groupSyncStatus = 'offline';
+          groupSyncError = '';
         }
-        renderGroupSyncHint();
+        renderGroup();
       }
 
       async function refreshActiveGroup(silent) {
@@ -2892,16 +2897,28 @@
               if (!state.localGroups || typeof state.localGroups !== 'object') state.localGroups = {};
               state.localGroups[code] = JSON.parse(JSON.stringify(activeGroup));
               groupSyncStatus = 'cloud';
+              groupSyncError = '';
               renderGroup();
               if (!silent) showToast('Gruppe aktualisiert ✓');
               return;
             }
-            if (res.error) groupSyncStatus = 'local';
+            if (!res.error && !res.data && state.localGroups && state.localGroups[code]) {
+              activeGroup = normalizeGroupData(code, state.localGroups[code]);
+              ensureCurrentMemberInGroup(activeGroup);
+              await saveGroupState(silent);
+              return;
+            }
+            if (res.error) {
+              groupSyncStatus = 'local';
+              groupSyncError = res.error.message || 'Cloud-Fehler';
+            }
           } catch (err) {
             groupSyncStatus = 'local';
+            groupSyncError = (err && err.message) ? err.message : 'Verbindungsfehler';
           }
         } else {
           groupSyncStatus = 'offline';
+          groupSyncError = '';
         }
 
         if (state.localGroups && state.localGroups[code]) {
