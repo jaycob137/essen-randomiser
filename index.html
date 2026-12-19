@@ -67,6 +67,17 @@
       transition: background-color 0.2s ease, color 0.2s ease;
     }
 
+    body.lock-scroll {
+      height: 100dvh;
+      overflow: hidden;
+      overscroll-behavior: none;
+    }
+
+    body.lock-scroll .main-container {
+      overflow: hidden;
+      overscroll-behavior: none;
+    }
+
     #dynamicIslandGutter {
       position: fixed;
       top: 0;
@@ -143,7 +154,7 @@
     .swipe-stage {
       position: relative;
       width: 100%;
-      touch-action: pan-y;
+      touch-action: none;
       user-select: none;
       -webkit-user-select: none;
     }
@@ -156,7 +167,7 @@
       padding: 28px 20px 24px 20px;
       text-align: center;
       box-shadow: 0 10px 28px rgba(0, 0, 0, 0.08);
-      touch-action: pan-y;
+      touch-action: none;
       cursor: grab;
       will-change: transform;
       transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
@@ -1263,6 +1274,8 @@
       }
 
       let state = defaultState();
+      let activeTab = 'entdecken';
+      let discoverOrder = [];
       let discoverIndex = 0;
       let discoverHistory = [];
       let randomPickIds = [];
@@ -1292,6 +1305,33 @@
         box.classList.add('show');
         clearTimeout(toastTimer);
         toastTimer = setTimeout(function () { box.classList.remove('show'); }, 2400);
+      }
+
+      function updateScrollLock() {
+        const shouldLock = activeTab === 'entdecken' || activeTab === 'plan';
+        document.body.classList.toggle('lock-scroll', shouldLock);
+        if (shouldLock) window.scrollTo(0, 0);
+      }
+
+      function shuffleDiscoverDeck(resetHistory) {
+        discoverOrder = state.dishes.map(function (d) { return d.id; });
+        for (let i = discoverOrder.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const tmp = discoverOrder[i];
+          discoverOrder[i] = discoverOrder[j];
+          discoverOrder[j] = tmp;
+        }
+        discoverIndex = 0;
+        if (resetHistory) discoverHistory = [];
+      }
+
+      function getDiscoverDish() {
+        if (!state.dishes || state.dishes.length === 0) return null;
+        if (!Array.isArray(discoverOrder) || discoverOrder.length !== state.dishes.length) {
+          shuffleDiscoverDeck(false);
+        }
+        const id = discoverOrder[discoverIndex % discoverOrder.length];
+        return getDish(id) || state.dishes[discoverIndex % state.dishes.length];
       }
 
       function setOnboardMode(mode) {
@@ -1417,6 +1457,7 @@
           }
         } catch (e) {}
         state.plan = normalizePlan(state.plan);
+        shuffleDiscoverDeck(true);
         pickRandomDishes(3);
       }
 
@@ -1613,11 +1654,8 @@
 
         function onMove(clientX, clientY, ev) {
           if (!isDragging) return;
+          if (ev && ev.cancelable) ev.preventDefault();
           const dx = clientX - startX;
-          const dy = clientY - startY;
-          if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 6 && ev && ev.cancelable) {
-            ev.preventDefault();
-          }
           currentX = dx;
           const rot = dx * 0.05;
           card.style.transform = 'translateX(' + dx + 'px) rotate(' + rot + 'deg)';
@@ -1677,7 +1715,7 @@
       function renderDiscover() {
         const stage = el('discoverStage');
         if (!stage) return;
-        const dish = state.dishes[discoverIndex % state.dishes.length];
+        const dish = getDiscoverDish();
         if (!dish) {
           stage.innerHTML = '<div class="card" style="padding:28px;text-align:center;">Keine Gerichte vorhanden</div>';
           renderRandomSuggestions();
@@ -1704,9 +1742,10 @@
               (isFav ? '❤️ Favorit' : '🤍 Favorit') +
             '</button>' +
           '</div>' +
-          '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;">' +
+          '<div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;">' +
             '<button type="button" data-action="discover-skip" style="padding:15px;border-radius:20px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:18px;font-weight:900;cursor:pointer;">✕</button>' +
             '<button type="button" data-action="discover-undo"' + (undoDisabled ? ' disabled style="padding:15px;border-radius:20px;border:1px solid var(--border);background:var(--surface-2);color:var(--muted);font-size:18px;font-weight:900;opacity:0.45;cursor:not-allowed;"' : ' style="padding:15px;border-radius:20px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:18px;font-weight:900;cursor:pointer;"') + ' title="Rückgängig">↩️</button>' +
+            '<button type="button" data-action="discover-shuffle" style="padding:15px;border-radius:20px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:18px;font-weight:900;cursor:pointer;" title="Stapel neu mischen">🔀</button>' +
             '<button type="button" data-open-portion="' + dish.id + '" style="padding:15px;border-radius:20px;border:none;background:var(--accent);color:#FFFFFF;font-size:18px;font-weight:900;cursor:pointer;">❤️</button>' +
           '</div>';
 
@@ -1989,17 +2028,20 @@
       }
 
       function switchTab(tab) {
+        activeTab = tab || 'entdecken';
         document.querySelectorAll('.view-section').forEach(function (s) {
-          s.classList.toggle('active', s.id === 'view-' + tab);
+          s.classList.toggle('active', s.id === 'view-' + activeTab);
         });
         document.querySelectorAll('.tab-btn').forEach(function (b) {
-          b.classList.toggle('active', b.getAttribute('data-tab') === tab);
+          b.classList.toggle('active', b.getAttribute('data-tab') === activeTab);
         });
+        updateScrollLock();
         renderAll();
       }
 
       function renderAll() {
         applyThemeChrome();
+        updateScrollLock();
         renderAvatars();
         renderDiscover();
         renderDishes();
@@ -2089,6 +2131,8 @@
                   });
                 }
                 state.plan = normalizePlan(state.plan);
+                shuffleDiscoverDeck(true);
+                pickRandomDishes(3);
                 saveState(true);
                 renderAll();
               } else {
@@ -2144,6 +2188,18 @@
           renderAvatarOptions();
           initSupabase();
 
+          document.addEventListener('wheel', function (ev) {
+            if (!document.body.classList.contains('lock-scroll')) return;
+            if (ev.target && ev.target.closest('.overlay-sheet.open, .drawer-overlay.open, .wheel-scroll')) return;
+            ev.preventDefault();
+          }, { passive: false });
+
+          document.addEventListener('touchmove', function (ev) {
+            if (!document.body.classList.contains('lock-scroll')) return;
+            if (ev.target && ev.target.closest('.overlay-sheet.open, .drawer-overlay.open, .wheel-scroll')) return;
+            ev.preventDefault();
+          }, { passive: false });
+
           const searchInp = el('dishSearchInput');
           if (searchInp) searchInp.addEventListener('input', renderDishes);
 
@@ -2169,6 +2225,7 @@
                   const data = JSON.parse(String(reader.result));
                   state = Object.assign(defaultState(), data);
                   state.plan = normalizePlan(state.plan);
+                  shuffleDiscoverDeck(true);
                   saveState();
                   renderAll();
                   showToast('Backup importiert ✓');
@@ -2246,6 +2303,7 @@
                   openConfirm('Gericht löschen?', '"' + d.name + '" wird dauerhaft entfernt.', function () {
                     state.dishes = state.dishes.filter(function (x) { return x.id !== id; });
                     state.favorites = state.favorites.filter(function (fid) { return fid !== id; });
+                    shuffleDiscoverDeck(true);
                     saveState();
                     renderAll();
                     showToast('Gericht gelöscht');
@@ -2429,6 +2487,11 @@
                   }
                 }
               }
+              else if (act === 'discover-shuffle') {
+                shuffleDiscoverDeck(true);
+                renderDiscover();
+                showToast('Kartenstapel neu gemischt 🔀');
+              }
               else if (act === 'shuffle-random-picks') { pickRandomDishes(3); renderRandomSuggestions(); showToast('Neue Zufalls-Ideen 🎲'); }
               else if (act === 'close-portion-sheet') el('portionSheet').classList.remove('open');
               else if (act === 'confirm-portion-add') {
@@ -2553,6 +2616,7 @@
                   showToast('Gericht gespeichert');
                 }
                 el('newDishSheet').classList.remove('open');
+                shuffleDiscoverDeck(true);
                 saveState();
                 renderAll();
               }
@@ -2683,6 +2747,7 @@
                     currentUser = null;
                     localStorage.removeItem(STORAGE_KEY);
                     state = defaultState();
+                    shuffleDiscoverDeck(true);
                     updateAuthUI();
                     renderAll();
                     el('drawerOverlay').classList.remove('open');
