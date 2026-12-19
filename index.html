@@ -1222,6 +1222,7 @@
 
       let state = defaultState();
       let discoverIndex = 0;
+      let discoverHistory = [];
       let randomPickIds = [];
       let dishFilter = 'all';
       let editingDishId = null;
@@ -1598,6 +1599,7 @@
             card.style.transform = 'translateX(-120%) rotate(-18deg)';
             card.style.opacity = '0';
             setTimeout(function () {
+              discoverHistory.push(discoverIndex);
               discoverIndex++;
               renderDiscover();
             }, 180);
@@ -1645,6 +1647,8 @@
           ? dish.ingredients.map(function (i) { return i.name; }).join(' · ')
           : 'Keine Einkaufszutaten nötig';
 
+        const undoDisabled = discoverHistory.length === 0;
+
         stage.innerHTML =
           '<div id="activeSwipeCard" class="swipe-card" style="margin-bottom:12px;">' +
             '<div class="swipe-stamp like">LIKE</div>' +
@@ -1658,8 +1662,9 @@
               (isFav ? '❤️ Favorit' : '🤍 Favorit') +
             '</button>' +
           '</div>' +
-          '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">' +
+          '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;">' +
             '<button type="button" data-action="discover-skip" style="padding:15px;border-radius:20px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:18px;font-weight:900;cursor:pointer;">✕</button>' +
+            '<button type="button" data-action="discover-undo"' + (undoDisabled ? ' disabled style="padding:15px;border-radius:20px;border:1px solid var(--border);background:var(--surface-2);color:var(--muted);font-size:18px;font-weight:900;opacity:0.45;cursor:not-allowed;"' : ' style="padding:15px;border-radius:20px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:18px;font-weight:900;cursor:pointer;"') + ' title="Rückgängig">↩️</button>' +
             '<button type="button" data-open-portion="' + dish.id + '" style="padding:15px;border-radius:20px;border:none;background:var(--accent);color:#FFFFFF;font-size:18px;font-weight:900;cursor:pointer;">❤️</button>' +
           '</div>';
 
@@ -2355,7 +2360,18 @@
               }
               else if (act === 'open-drawer') { el('drawerOverlay').classList.add('open'); renderAvatarOptions(); }
               else if (act === 'close-drawer') el('drawerOverlay').classList.remove('open');
-              else if (act === 'discover-skip') { discoverIndex++; renderDiscover(); }
+              else if (act === 'discover-skip') {
+                discoverHistory.push(discoverIndex);
+                discoverIndex++;
+                renderDiscover();
+              }
+              else if (act === 'discover-undo') {
+                if (discoverHistory.length > 0) {
+                  discoverIndex = discoverHistory.pop();
+                  renderDiscover();
+                  showToast('Letzte Karte zurückgeholt ↩️');
+                }
+              }
               else if (act === 'shuffle-random-picks') { pickRandomDishes(3); renderRandomSuggestions(); showToast('Neue Zufalls-Ideen 🎲'); }
               else if (act === 'close-portion-sheet') el('portionSheet').classList.remove('open');
               else if (act === 'confirm-portion-add') {
@@ -2370,6 +2386,7 @@
                   showToast(dish.name + ' (' + selectedQty + 'x) hinzugefügt');
                 }
                 el('portionSheet').classList.remove('open');
+                discoverHistory.push(discoverIndex);
                 discoverIndex++;
                 renderDiscover();
               }
