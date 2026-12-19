@@ -222,7 +222,7 @@
       max-width: 560px;
       margin: 0 auto;
       display: grid;
-      grid-template-columns: repeat(5, minmax(0, 1fr));
+      grid-template-columns: repeat(6, minmax(0, 1fr));
       gap: 2px;
     }
 
@@ -712,6 +712,112 @@
       </div>
     </section>
 
+    <!-- TAB 6: GRUPPE (Gemeinsamer Wochenplan + Gemeinsame Einkaufsliste) -->
+    <section id="view-gruppe" class="view-section">
+      <!-- Ansicht 1: Code eingeben oder ausgeben -->
+      <div id="groupLobbyWrap" style="display:flex;flex-direction:column;gap:12px;">
+        <div class="card" style="padding:20px 16px;text-align:center;">
+          <div style="font-size:44px;line-height:1.1;margin-bottom:6px;">👥</div>
+          <h2 style="margin:0;font-size:21px;font-weight:900;letter-spacing:-0.02em;">Gemeinsame Gruppe</h2>
+          <p style="margin:6px 0 0;font-size:13px;color:var(--muted);font-weight:500;">
+            Teilt euch einen gemeinsamen Wochenplan und eine gemeinsame Einkaufsliste.
+          </p>
+        </div>
+
+        <div class="card" style="padding:16px;display:flex;flex-direction:column;gap:10px;">
+          <div style="font-size:14px;font-weight:900;">🔑 Code eingeben &amp; beitreten</div>
+          <div style="font-size:12px;color:var(--muted);font-weight:500;">Du hast schon einen Gruppen-Code bekommen? Gib ihn hier ein.</div>
+          <div style="display:flex;gap:8px;">
+            <input type="text" id="groupJoinCodeInput" class="ios-input" placeholder="z.B. A7K9P2" maxlength="16"
+              style="text-transform:uppercase;font-weight:800;letter-spacing:0.08em;" />
+            <button type="button" data-action="group-join"
+              style="padding:0 16px;border-radius:12px;border:none;background:var(--accent);color:#FFFFFF;font-size:13px;font-weight:800;cursor:pointer;white-space:nowrap;">
+              Beitreten
+            </button>
+          </div>
+        </div>
+
+        <div class="card" style="padding:16px;display:flex;flex-direction:column;gap:10px;">
+          <div style="font-size:14px;font-weight:900;">✨ Code ausgeben &amp; Gruppe starten</div>
+          <div style="font-size:12px;color:var(--muted);font-weight:500;">Erstelle eine neue Gruppe mit eigenem Code, den du teilen kannst.</div>
+          <button type="button" data-action="group-create"
+            style="width:100%;padding:12px;border-radius:14px;border:none;background:var(--accent-soft);color:var(--accent);font-size:14px;font-weight:800;cursor:pointer;">
+            Code erstellen &amp; Gruppe öffnen
+          </button>
+        </div>
+      </div>
+
+      <!-- Ansicht 2: Aktive Gruppe (Wochenplan + Einkaufsliste) -->
+      <div id="groupActiveWrap" style="display:none;flex-direction:column;gap:12px;">
+        <!-- Gruppen-Header -->
+        <div class="card" style="padding:14px;display:flex;flex-direction:column;gap:10px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+            <div style="min-width:0;flex:1;">
+              <div id="groupTitleLabel" style="font-size:19px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Unsere Gruppe</div>
+              <div id="groupMetaLabel" style="font-size:11px;color:var(--muted);font-weight:700;">1 Mitglied · Code: —</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+              <button type="button" data-action="group-refresh" title="Aktualisieren"
+                style="width:34px;height:34px;border-radius:10px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);font-size:15px;font-weight:800;cursor:pointer;">↻</button>
+              <button type="button" data-action="open-group-info"
+                style="padding:8px 11px;border-radius:10px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap;">
+                ℹ️ Über diese Gruppe
+              </button>
+            </div>
+          </div>
+
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:12px;background:var(--surface-2);">
+            <div style="font-size:12px;font-weight:700;color:var(--muted);">
+              Code: <span id="groupCodeBadge" style="color:var(--text);font-weight:900;letter-spacing:0.08em;">------</span>
+            </div>
+            <button type="button" data-action="group-copy-code"
+              style="padding:5px 10px;border-radius:8px;border:none;background:var(--accent-soft);color:var(--accent);font-size:11px;font-weight:800;cursor:pointer;">
+              📋 Kopieren
+            </button>
+          </div>
+
+          <div id="groupSyncHint" style="display:none;font-size:11px;font-weight:700;color:var(--muted);padding:6px 10px;border-radius:10px;background:rgba(255,149,0,0.12);"></div>
+        </div>
+
+        <!-- Gemeinsamer Wochenplan -->
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:2px;">
+          <h3 style="margin:0;font-size:17px;font-weight:900;">📅 Gemeinsamer Wochenplan</h3>
+          <button type="button" data-action="group-clear-plan"
+            style="padding:5px 10px;border-radius:10px;border:none;background:rgba(255,59,48,0.12);color:var(--danger);font-size:11px;font-weight:800;cursor:pointer;">
+            Leeren
+          </button>
+        </div>
+
+        <div id="groupPlanGrid" class="week-grid-7"></div>
+        <div id="groupPlanDetailCard" class="card" style="padding:14px;"></div>
+
+        <button type="button" data-action="group-plan-to-list"
+          style="width:100%;padding:12px;border-radius:14px;border:none;background:var(--accent);color:#FFFFFF;font-size:13px;font-weight:800;cursor:pointer;">
+          Fehlende Zutaten der Woche auf Gruppen-Liste
+        </button>
+
+        <!-- Gemeinsame Einkaufsliste darunter -->
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;">
+          <h3 style="margin:0;font-size:17px;font-weight:900;">🛒 Gemeinsame Einkaufsliste</h3>
+          <button type="button" data-action="group-clear-list"
+            style="padding:5px 10px;border-radius:10px;border:none;background:rgba(255,59,48,0.12);color:var(--danger);font-size:11px;font-weight:800;cursor:pointer;">
+            Liste leeren
+          </button>
+        </div>
+
+        <div class="card" style="padding:10px;display:flex;gap:8px;">
+          <input type="text" id="groupManualItemInput" class="ios-input" placeholder="Zutat zur Gruppen-Liste..." />
+          <button type="button" data-action="group-add-manual-item"
+            style="padding:0 16px;border-radius:12px;border:none;background:var(--accent);color:#FFFFFF;font-size:18px;font-weight:900;cursor:pointer;">
+            +
+          </button>
+        </div>
+
+        <div id="groupShoppingListActive" style="display:flex;flex-direction:column;gap:10px;"></div>
+        <div id="groupShoppingListDoneWrap"></div>
+      </div>
+    </section>
+
   </main>
 
   <!-- Fixe Bottom-Navigation -->
@@ -733,6 +839,11 @@
         <span style="font-size:20px;">🛒</span>
         <span>Liste</span>
         <span id="listBadge" class="tab-badge" style="display:none;">0</span>
+      </button>
+      <button type="button" class="tab-btn" data-tab="gruppe">
+        <span style="font-size:20px;">👥</span>
+        <span>Gruppe</span>
+        <span id="groupListBadge" class="tab-badge" style="display:none;">0</span>
       </button>
       <button type="button" class="tab-btn" data-tab="ausgaben">
         <span style="font-size:20px;">💸</span>
@@ -926,6 +1037,53 @@
       <button type="button" data-action="save-budget"
         style="width:100%;padding:12px;border-radius:14px;border:none;background:var(--accent);color:#FFFFFF;font-size:14px;font-weight:800;cursor:pointer;">
         Speichern
+      </button>
+    </div>
+  </div>
+
+  <!-- Über diese Gruppe Sheet -->
+  <div id="groupInfoSheet" class="overlay-sheet">
+    <div class="sheet-panel">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+        <div style="font-size:17px;font-weight:900;">👥 Über diese Gruppe</div>
+        <button type="button" data-action="close-group-info"
+          style="width:32px;height:32px;border-radius:10px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);font-weight:800;cursor:pointer;">✕</button>
+      </div>
+
+      <!-- Gruppe benennen -->
+      <div style="margin-bottom:14px;">
+        <div style="font-size:12px;font-weight:800;color:var(--muted);margin-bottom:6px;">Gruppenname</div>
+        <div style="display:flex;gap:8px;">
+          <input type="text" id="groupNameInput" class="ios-input" placeholder="Name der Gruppe" maxlength="40" />
+          <button type="button" data-action="group-save-name"
+            style="padding:0 14px;border-radius:12px;border:none;background:var(--accent);color:#FFFFFF;font-size:13px;font-weight:800;cursor:pointer;white-space:nowrap;">
+            Speichern
+          </button>
+        </div>
+      </div>
+
+      <!-- Einladungs-Code -->
+      <div style="margin-bottom:14px;padding:10px 12px;border-radius:14px;background:var(--surface-2);display:flex;align-items:center;justify-content:space-between;gap:8px;">
+        <div>
+          <div style="font-size:11px;font-weight:700;color:var(--muted);">Einladungs-Code</div>
+          <div id="groupInfoCodeText" style="font-size:18px;font-weight:900;letter-spacing:0.1em;">------</div>
+        </div>
+        <button type="button" data-action="group-copy-code"
+          style="padding:8px 12px;border-radius:10px;border:none;background:var(--accent-soft);color:var(--accent);font-size:12px;font-weight:800;cursor:pointer;">
+          📋 Kopieren
+        </button>
+      </div>
+
+      <!-- Mitglieder -->
+      <div style="margin-bottom:16px;">
+        <div style="font-size:12px;font-weight:800;color:var(--muted);margin-bottom:8px;">Mitglieder (<span id="groupInfoMemberCount">0</span>)</div>
+        <div id="groupMembersList" style="display:flex;flex-direction:column;gap:8px;"></div>
+      </div>
+
+      <!-- Gruppe verlassen -->
+      <button type="button" data-action="group-leave"
+        style="width:100%;padding:12px;border-radius:14px;border:none;background:rgba(255,59,48,0.12);color:var(--danger);font-size:14px;font-weight:800;cursor:pointer;">
+        🚪 Gruppe verlassen
       </button>
     </div>
   </div>
@@ -1436,7 +1594,9 @@
           monthlyBudget: 350,
           expenseYear: 2026,
           darkMode: false,
-          avatar: { shape: 'round', color: '#FF9F43', hair: 'messy', hairColor: '#2C1B18', face: 'smile' }
+          avatar: { shape: 'round', color: '#FF9F43', hair: 'messy', hairColor: '#2C1B18', face: 'smile' },
+          groupCode: null,
+          localGroups: {}
         };
       }
 
@@ -1451,6 +1611,12 @@
       let editingDishId = null;
       let selectedPlanDay = 'Mo';
       let selectedPlanSlot = 'dinner';
+      let selectedGroupDay = 'Mo';
+      let selectedGroupSlot = 'dinner';
+      let slotPickerTarget = 'personal';
+      let activeGroup = null;
+      let groupSyncStatus = '';
+      let groupPollTimer = null;
       let planModalDishId = null;
       let planModalDay = 'Mo';
       let planModalSlot = 'dinner';
@@ -1463,6 +1629,15 @@
       let currentUser = null;
       let detectedStateColumn = null;
       let toastTimer = null;
+
+      function escapeHtml(str) {
+        return String(str == null ? '' : str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
 
       function el(id) { return document.getElementById(id); }
 
@@ -1661,6 +1836,12 @@
           }
         } catch (e) {}
         state.plan = normalizePlan(state.plan);
+        if (!state.localGroups || typeof state.localGroups !== 'object') state.localGroups = {};
+        if (state.groupCode && state.localGroups[state.groupCode]) {
+          activeGroup = normalizeGroupData(state.groupCode, state.localGroups[state.groupCode]);
+        } else {
+          activeGroup = null;
+        }
         shuffleDiscoverDeck(true);
         pickRandomDishes(3);
       }
@@ -2050,15 +2231,16 @@
           }).join('');
       }
 
-      function addOrMergeItem(name, aisle, customNote) {
+      function addOrMergeItemToList(targetList, name, aisle, customNote) {
+        if (!Array.isArray(targetList)) return;
         const cleanName = String(name || '').trim();
         if (!cleanName) return;
         const key = cleanName.toLowerCase();
-        const existing = state.list.find(function (i) { return !i.done && i.name.toLowerCase() === key; });
+        const existing = targetList.find(function (i) { return !i.done && i.name.toLowerCase() === key; });
         if (existing) {
           if (customNote && !existing.note) existing.note = String(customNote).trim();
         } else {
-          state.list.push({
+          targetList.push({
             id: 'i_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
             name: cleanName,
             aisle: aisle || detectAisleFromName(cleanName),
@@ -2068,14 +2250,19 @@
         }
       }
 
-      function renderListItemRow(i) {
+      function addOrMergeItem(name, aisle, customNote) {
+        addOrMergeItemToList(state.list, name, aisle, customNote);
+      }
+
+      function renderListItemRow(i, toggleAttr) {
+        const attr = toggleAttr || 'data-toggle-item';
         const noteText = i.note ? String(i.note).trim() : '';
         return '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--border);">' +
-          '<button type="button" data-toggle-item="' + i.id + '" style="display:flex;align-items:center;gap:10px;border:none;background:transparent;color:var(--text);font-size:14px;font-weight:600;text-align:left;cursor:pointer;min-width:0;flex:1;">' +
+          '<button type="button" ' + attr + '="' + i.id + '" style="display:flex;align-items:center;gap:10px;border:none;background:transparent;color:var(--text);font-size:14px;font-weight:600;text-align:left;cursor:pointer;min-width:0;flex:1;">' +
             '<span style="width:22px;height:22px;border-radius:999px;border:2px solid ' + (i.done ? 'var(--success)' : 'var(--muted)') + ';background:' + (i.done ? 'var(--success)' : 'transparent') + ';color:#FFFFFF;font-size:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">' + (i.done ? '✓' : '') + '</span>' +
-            '<span style="' + (i.done ? 'text-decoration:line-through;color:var(--muted);' : '') + 'white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + i.name + '</span>' +
+            '<span style="' + (i.done ? 'text-decoration:line-through;color:var(--muted);' : '') + 'white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + escapeHtml(i.name) + '</span>' +
           '</button>' +
-          (noteText ? '<span style="font-size:12px;font-weight:700;color:var(--muted);white-space:nowrap;">' + noteText + '</span>' : '') +
+          (noteText ? '<span style="font-size:12px;font-weight:700;color:var(--muted);white-space:nowrap;">' + escapeHtml(noteText) + '</span>' : '') +
         '</div>';
       }
 
@@ -2278,6 +2465,179 @@
         el('confirmSheet').classList.add('open');
       }
 
+      function renderGroupSyncHint() {
+        const hint = el('groupSyncHint');
+        if (!hint) return;
+        if (groupSyncStatus === 'local') {
+          hint.style.display = 'block';
+          hint.textContent = '⚠️ Nur lokal aktiv – für Live-Sync mit anderen bitte die Tabelle "happa_groups" in Supabase anlegen.';
+        } else if (groupSyncStatus === 'offline') {
+          hint.style.display = 'block';
+          hint.textContent = 'ℹ️ Melde dich im ☰-Menü an, um die Gruppe live mit anderen zu synchronisieren.';
+        } else {
+          hint.style.display = 'none';
+          hint.textContent = '';
+        }
+      }
+
+      function renderGroupInfoSheet() {
+        if (!activeGroup) return;
+        const nameInp = el('groupNameInput');
+        const codeText = el('groupInfoCodeText');
+        const countEl = el('groupInfoMemberCount');
+        const membersList = el('groupMembersList');
+        if (nameInp) nameInp.value = activeGroup.name || 'Unsere Gruppe';
+        if (codeText) codeText.textContent = activeGroup.code || '------';
+        const members = Array.isArray(activeGroup.members) ? activeGroup.members : [];
+        if (countEl) countEl.textContent = String(members.length);
+        if (membersList) {
+          const me = getCurrentMemberInfo();
+          if (members.length === 0) {
+            membersList.innerHTML = '<div style="font-size:13px;color:var(--muted);text-align:center;padding:8px;">Keine Mitglieder gefunden</div>';
+          } else {
+            membersList.innerHTML = members.map(function (m) {
+              const isMe = (m.id && m.id === me.id) || (me.email && m.email && m.email.toLowerCase() === me.email.toLowerCase());
+              const displayName = m.name || (m.email ? m.email.split('@')[0] : 'Mitglied');
+              return '<div style="display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:14px;border:1px solid var(--border);background:var(--surface-2);">' +
+                '<div style="width:36px;height:36px;border-radius:999px;overflow:hidden;flex-shrink:0;">' + buildAvatarSvg(m.avatar) + '</div>' +
+                '<div style="min-width:0;flex:1;">' +
+                  '<div style="font-size:14px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' +
+                    escapeHtml(displayName) +
+                    (isMe ? ' <span style="font-size:10px;font-weight:800;padding:2px 6px;border-radius:999px;background:var(--accent-soft);color:var(--accent);margin-left:4px;">Du</span>' : '') +
+                  '</div>' +
+                  (m.email ? '<div style="font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + escapeHtml(m.email) + '</div>' : '') +
+                '</div>' +
+              '</div>';
+            }).join('');
+          }
+        }
+      }
+
+      function renderGroup() {
+        const lobby = el('groupLobbyWrap');
+        const activeWrap = el('groupActiveWrap');
+        if (!lobby || !activeWrap) return;
+
+        if (!state.groupCode || !activeGroup) {
+          lobby.style.display = 'flex';
+          activeWrap.style.display = 'none';
+          updateGroupListBadge();
+          return;
+        }
+
+        lobby.style.display = 'none';
+        activeWrap.style.display = 'flex';
+
+        const memberCount = Array.isArray(activeGroup.members) ? activeGroup.members.length : 1;
+        const titleEl = el('groupTitleLabel');
+        const metaEl = el('groupMetaLabel');
+        const codeBadge = el('groupCodeBadge');
+        if (titleEl) titleEl.textContent = activeGroup.name || 'Unsere Gruppe';
+        if (metaEl) metaEl.textContent = memberCount + (memberCount === 1 ? ' Mitglied' : ' Mitglieder') + (groupSyncStatus === 'cloud' ? ' · Cloud aktiv' : '');
+        if (codeBadge) codeBadge.textContent = activeGroup.code || '------';
+        renderGroupSyncHint();
+
+        // Gemeinsamer Wochenplan
+        const grid = el('groupPlanGrid');
+        const detail = el('groupPlanDetailCard');
+        activeGroup.plan = normalizePlan(activeGroup.plan);
+
+        if (grid) {
+          grid.innerHTML = DAYS.map(function (day) {
+            const dayObj = activeGroup.plan[day] || createEmptyDay();
+            const sel = selectedGroupDay === day;
+            const dots = MEAL_SLOTS.map(function (slot) {
+              const dish = resolveGroupSlotDish(dayObj[slot.key]);
+              return '<span class="week-slot-dot" style="font-size:' + (dish ? '17px' : '14px') + ';color:' + (dish ? 'inherit' : 'var(--muted)') + ';">' + (dish ? dish.emoji : '•') + '</span>';
+            }).join('');
+            return '<button type="button" class="week-cell' + (sel ? ' selected' : '') + '" data-group-plan-day="' + day + '">' +
+              '<span style="font-size:10px;font-weight:800;color:' + (sel ? 'var(--accent)' : 'var(--muted)') + ';">' + day + '</span>' +
+              dots +
+            '</button>';
+          }).join('');
+        }
+
+        if (detail) {
+          const curDay = activeGroup.plan[selectedGroupDay] || createEmptyDay();
+          detail.innerHTML = '<div style="font-size:13px;font-weight:900;margin-bottom:4px;">' + selectedGroupDay + ' · 3 Mahlzeiten</div>' +
+            MEAL_SLOTS.map(function (slot) {
+              const dish = resolveGroupSlotDish(curDay[slot.key]);
+              if (dish) {
+                return '<div style="padding:10px 0;border-bottom:1px solid var(--border);display:flex;flex-direction:column;gap:8px;">' +
+                  '<div style="display:flex;align-items:center;gap:10px;min-width:0;">' +
+                    '<span style="font-size:28px;line-height:1;">' + dish.emoji + '</span>' +
+                    '<div style="min-width:0;flex:1;">' +
+                      '<div style="font-size:10px;font-weight:800;color:var(--accent);text-transform:uppercase;">' + slot.icon + ' ' + slot.label + '</div>' +
+                      '<div style="font-size:15px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + escapeHtml(dish.name) + '</div>' +
+                    '</div>' +
+                  '</div>' +
+                  '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;">' +
+                    '<button type="button" data-group-plan-edit="' + selectedGroupDay + '" data-group-plan-slot="' + slot.key + '" style="padding:8px 4px;border-radius:10px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);font-size:12px;font-weight:800;cursor:pointer;">Ändern</button>' +
+                    '<button type="button" data-group-dish-to-list="' + selectedGroupDay + '" data-group-dish-slot="' + slot.key + '" style="padding:8px 4px;border-radius:10px;border:none;background:var(--accent);color:#FFFFFF;font-size:12px;font-weight:800;cursor:pointer;">Auf Liste</button>' +
+                    '<button type="button" data-group-plan-remove="' + selectedGroupDay + '" data-group-plan-slot="' + slot.key + '" style="padding:8px 4px;border-radius:10px;border:none;background:rgba(255,59,48,0.12);color:var(--danger);font-size:12px;font-weight:800;cursor:pointer;">Entfernen</button>' +
+                  '</div>' +
+                '</div>';
+              }
+              return '<div style="padding:10px 0;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:10px;">' +
+                '<div><div style="font-size:10px;font-weight:800;color:var(--accent);text-transform:uppercase;">' + slot.icon + ' ' + slot.label + '</div><div style="font-size:13px;font-weight:700;color:var(--muted);">Leer</div></div>' +
+                '<button type="button" data-group-plan-edit="' + selectedGroupDay + '" data-group-plan-slot="' + slot.key + '" style="padding:8px 12px;border-radius:10px;border:none;background:var(--accent);color:#FFFFFF;font-size:12px;font-weight:800;cursor:pointer;">+ Planen</button>' +
+              '</div>';
+            }).join('');
+        }
+
+        // Gemeinsame Einkaufsliste darunter
+        const activeListWrap = el('groupShoppingListActive');
+        const doneListWrap = el('groupShoppingListDoneWrap');
+        if (activeListWrap && doneListWrap) {
+          const gList = Array.isArray(activeGroup.list) ? activeGroup.list : [];
+          const openItems = gList.filter(function (i) { return !i.done; });
+          const doneItems = gList.filter(function (i) { return i.done; });
+
+          if (openItems.length === 0) {
+            activeListWrap.innerHTML = '<div class="card" style="padding:18px;text-align:center;color:var(--muted);font-size:14px;">Alles erledigt 🎉</div>';
+          } else {
+            activeListWrap.innerHTML = SHOPPING_CATEGORIES.map(function (cat) {
+              const items = openItems.filter(function (i) {
+                const aisle = i.aisle || 'kuehlschrank';
+                if (aisle === 'sonstiges') return cat.key === 'kuehlschrank';
+                if (aisle === 'obst') return cat.key === 'obst_gemuese';
+                if (aisle === 'kuehlregal') return cat.key === 'milchprodukte';
+                if (aisle === 'backwaren') return cat.key === 'brot';
+                if (aisle === 'trocken') return cat.key === 'nudeln_reis';
+                if (aisle === 'tiefkuehl') return cat.key === 'tiefkuehlware';
+                return aisle === cat.key;
+              });
+              if (items.length === 0) return '';
+              return '<div class="card" style="padding:10px 12px;">' +
+                '<div style="font-size:12px;font-weight:800;color:var(--accent);margin-bottom:4px;">' + cat.icon + ' ' + cat.label + '</div>' +
+                items.map(function (it) { return renderListItemRow(it, 'data-group-toggle-item'); }).join('') +
+              '</div>';
+            }).join('');
+          }
+
+          if (doneItems.length > 0) {
+            doneListWrap.innerHTML =
+              '<button type="button" data-action="group-toggle-done-section" style="width:100%;display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-radius:14px;border:1px solid var(--border);background:var(--surface);color:var(--muted);font-size:13px;font-weight:800;cursor:pointer;">' +
+                '<span>✓ Erledigt (' + doneItems.length + ')</span>' +
+                '<span>' + (activeGroup.doneOpen ? '▲' : '▼') + '</span>' +
+              '</button>' +
+              (activeGroup.doneOpen
+                ? '<div class="card" style="padding:8px 12px;margin-top:8px;opacity:0.8;">' +
+                    doneItems.map(function (it) { return renderListItemRow(it, 'data-group-toggle-item'); }).join('') +
+                    '<button type="button" data-action="group-clear-done-items" style="width:100%;margin-top:8px;padding:8px;border-radius:10px;border:none;background:rgba(255,59,48,0.12);color:var(--danger);font-size:12px;font-weight:800;cursor:pointer;">Erledigte entfernen</button>' +
+                  '</div>'
+                : '');
+          } else {
+            doneListWrap.innerHTML = '';
+          }
+        }
+
+        if (el('groupInfoSheet') && el('groupInfoSheet').classList.contains('open')) {
+          renderGroupInfoSheet();
+        }
+        updateGroupListBadge();
+      }
+
       function switchTab(tab) {
         activeTab = tab || 'entdecken';
         document.querySelectorAll('.view-section').forEach(function (s) {
@@ -2288,6 +2648,17 @@
         });
         updateScrollLock();
         renderAll();
+
+        clearInterval(groupPollTimer);
+        groupPollTimer = null;
+        if (activeTab === 'gruppe' && state.groupCode) {
+          refreshActiveGroup(true);
+          groupPollTimer = setInterval(function () {
+            if (activeTab === 'gruppe' && state.groupCode && document.visibilityState === 'visible') {
+              refreshActiveGroup(true);
+            }
+          }, 15000);
+        }
       }
 
       function renderAll() {
@@ -2298,6 +2669,7 @@
         renderDishes();
         renderPlan();
         renderList();
+        renderGroup();
         renderExpenses();
         renderVersionFooter();
         updateListBadge();
@@ -2383,10 +2755,12 @@
                   });
                 }
                 state.plan = normalizePlan(state.plan);
+                if (!state.localGroups || typeof state.localGroups !== 'object') state.localGroups = {};
                 shuffleDiscoverDeck(true);
                 pickRandomDishes(3);
                 saveState(true);
                 renderAll();
+                if (state.groupCode) refreshActiveGroup(true);
               } else {
                 await syncToCloud(true);
               }
@@ -2395,6 +2769,240 @@
             if (!isMissingColumnError(res.error, col)) return;
           }
         } catch (err) {}
+      }
+
+      function getCurrentMemberInfo() {
+        const email = currentUser && currentUser.email ? currentUser.email : '';
+        const fallbackName = email ? email.split('@')[0] : 'Ich (Lokal)';
+        return {
+          id: currentUser ? currentUser.id : 'local_user',
+          email: email,
+          name: fallbackName,
+          avatar: JSON.parse(JSON.stringify(state.avatar || { shape: 'round', color: '#FF9F43', hair: 'messy', hairColor: '#2C1B18', face: 'smile' })),
+          joinedAt: new Date().toISOString()
+        };
+      }
+
+      function generateGroupCode() {
+        const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+        let out = '';
+        for (let i = 0; i < 6; i++) {
+          out += chars.charAt(Math.floor(Math.random() * chars.length));
+        }
+        return out;
+      }
+
+      function resolveGroupSlotDish(slotVal) {
+        if (!slotVal) return null;
+        if (typeof slotVal === 'string') return getDish(slotVal);
+        if (typeof slotVal === 'object' && slotVal.name) return slotVal;
+        return null;
+      }
+
+      function normalizeGroupData(code, raw) {
+        const base = (raw && typeof raw === 'object') ? raw : {};
+        return {
+          code: String(code || base.code || '').toUpperCase(),
+          name: String(base.name || 'Unsere Gruppe').trim() || 'Unsere Gruppe',
+          members: Array.isArray(base.members) ? base.members : [],
+          plan: normalizePlan(base.plan),
+          list: Array.isArray(base.list) ? base.list : [],
+          doneOpen: Boolean(base.doneOpen)
+        };
+      }
+
+      function ensureCurrentMemberInGroup(group) {
+        if (!group) return;
+        const me = getCurrentMemberInfo();
+        const idx = group.members.findIndex(function (m) {
+          return (m.id && m.id === me.id) || (me.email && m.email && m.email.toLowerCase() === me.email.toLowerCase());
+        });
+        if (idx >= 0) {
+          group.members[idx].id = me.id;
+          group.members[idx].email = me.email || group.members[idx].email;
+          group.members[idx].name = me.name || group.members[idx].name;
+          group.members[idx].avatar = me.avatar;
+        } else {
+          group.members.push(me);
+        }
+      }
+
+      function updateGroupListBadge() {
+        const badge = el('groupListBadge');
+        if (!badge) return;
+        const openCount = (activeGroup && Array.isArray(activeGroup.list))
+          ? activeGroup.list.filter(function (i) { return !i.done; }).length
+          : 0;
+        badge.textContent = String(openCount);
+        badge.style.display = openCount > 0 ? 'flex' : 'none';
+      }
+
+      async function saveGroupState(silent) {
+        if (!activeGroup || !activeGroup.code) return;
+        if (!state.localGroups || typeof state.localGroups !== 'object') state.localGroups = {};
+        state.localGroups[activeGroup.code] = JSON.parse(JSON.stringify(activeGroup));
+        saveState(true);
+        updateGroupListBadge();
+
+        if (supabaseClient && currentUser) {
+          try {
+            const payload = {
+              code: activeGroup.code,
+              name: activeGroup.name,
+              data: activeGroup,
+              updated_at: new Date().toISOString()
+            };
+            const res = await supabaseClient
+              .from('happa_groups')
+              .upsert(payload, { onConflict: 'code' });
+            if (!res.error) {
+              groupSyncStatus = 'cloud';
+              if (!silent) showToast('Gruppe synchronisiert ✓');
+            } else {
+              groupSyncStatus = 'local';
+              if (!silent) showToast('Lokal gespeichert (Cloud-Tabelle fehlt noch)');
+            }
+          } catch (err) {
+            groupSyncStatus = 'local';
+          }
+        } else {
+          groupSyncStatus = 'offline';
+        }
+        renderGroupSyncHint();
+      }
+
+      async function refreshActiveGroup(silent) {
+        if (!state.groupCode) {
+          activeGroup = null;
+          renderGroup();
+          return;
+        }
+        const code = String(state.groupCode).toUpperCase();
+        if (supabaseClient && currentUser) {
+          try {
+            const res = await supabaseClient
+              .from('happa_groups')
+              .select('code, name, data')
+              .eq('code', code)
+              .maybeSingle();
+            if (!res.error && res.data) {
+              const raw = Object.assign({}, res.data.data || {}, { name: res.data.name || (res.data.data && res.data.data.name) });
+              activeGroup = normalizeGroupData(code, raw);
+              ensureCurrentMemberInGroup(activeGroup);
+              if (!state.localGroups || typeof state.localGroups !== 'object') state.localGroups = {};
+              state.localGroups[code] = JSON.parse(JSON.stringify(activeGroup));
+              groupSyncStatus = 'cloud';
+              renderGroup();
+              if (!silent) showToast('Gruppe aktualisiert ✓');
+              return;
+            }
+            if (res.error) groupSyncStatus = 'local';
+          } catch (err) {
+            groupSyncStatus = 'local';
+          }
+        } else {
+          groupSyncStatus = 'offline';
+        }
+
+        if (state.localGroups && state.localGroups[code]) {
+          activeGroup = normalizeGroupData(code, state.localGroups[code]);
+          ensureCurrentMemberInGroup(activeGroup);
+        } else {
+          activeGroup = null;
+        }
+        renderGroup();
+      }
+
+      async function createNewGroup() {
+        let code = generateGroupCode();
+        const group = normalizeGroupData(code, {
+          name: 'Unsere Gruppe',
+          members: [getCurrentMemberInfo()],
+          plan: createEmptyPlan(),
+          list: [],
+          doneOpen: false
+        });
+        state.groupCode = code;
+        activeGroup = group;
+        if (!state.localGroups || typeof state.localGroups !== 'object') state.localGroups = {};
+        state.localGroups[code] = JSON.parse(JSON.stringify(group));
+        saveState();
+        await saveGroupState(true);
+        renderGroup();
+        showToast('Gruppe erstellt! Code: ' + code);
+      }
+
+      async function joinGroupByCode(rawCode) {
+        const code = String(rawCode || '').trim().toUpperCase().replace(/[^A-Z0-9-]/g, '');
+        if (!code || code.length < 4) {
+          showToast('Bitte einen gültigen Code eingeben');
+          return;
+        }
+
+        let foundGroup = null;
+        if (supabaseClient && currentUser) {
+          try {
+            const res = await supabaseClient
+              .from('happa_groups')
+              .select('code, name, data')
+              .eq('code', code)
+              .maybeSingle();
+            if (!res.error && res.data) {
+              const raw = Object.assign({}, res.data.data || {}, { name: res.data.name || (res.data.data && res.data.data.name) });
+              foundGroup = normalizeGroupData(code, raw);
+              groupSyncStatus = 'cloud';
+            }
+          } catch (err) {}
+        }
+
+        if (!foundGroup && state.localGroups && state.localGroups[code]) {
+          foundGroup = normalizeGroupData(code, state.localGroups[code]);
+          groupSyncStatus = 'local';
+        }
+
+        if (!foundGroup) {
+          showToast('Keine Gruppe mit Code „' + code + '“ gefunden');
+          return;
+        }
+
+        ensureCurrentMemberInGroup(foundGroup);
+        state.groupCode = code;
+        activeGroup = foundGroup;
+        saveState();
+        await saveGroupState(true);
+        const inp = el('groupJoinCodeInput');
+        if (inp) inp.value = '';
+        renderGroup();
+        showToast('Gruppe „' + foundGroup.name + '“ beigetreten! 🎉');
+      }
+
+      async function leaveCurrentGroup() {
+        if (!activeGroup) return;
+        const code = activeGroup.code;
+        const me = getCurrentMemberInfo();
+        activeGroup.members = (activeGroup.members || []).filter(function (m) {
+          return m.id !== me.id && (!me.email || !m.email || m.email.toLowerCase() !== me.email.toLowerCase());
+        });
+
+        if (supabaseClient && currentUser) {
+          try {
+            await supabaseClient
+              .from('happa_groups')
+              .upsert({
+                code: code,
+                name: activeGroup.name,
+                data: activeGroup,
+                updated_at: new Date().toISOString()
+              }, { onConflict: 'code' });
+          } catch (err) {}
+        }
+
+        state.groupCode = null;
+        activeGroup = null;
+        el('groupInfoSheet').classList.remove('open');
+        saveState();
+        renderGroup();
+        showToast('Gruppe verlassen');
       }
 
       function initSupabase() {
@@ -2471,6 +3079,51 @@
               }
             });
           }
+
+          const groupManualInp = el('groupManualItemInput');
+          if (groupManualInp) {
+            groupManualInp.addEventListener('keydown', function (ev) {
+              if (ev.key === 'Enter' && groupManualInp.value.trim() && activeGroup) {
+                ev.preventDefault();
+                const val = groupManualInp.value.trim();
+                addOrMergeItemToList(activeGroup.list, val, detectAisleFromName(val));
+                groupManualInp.value = '';
+                saveGroupState(true);
+                renderGroup();
+              }
+            });
+          }
+
+          const groupJoinInp = el('groupJoinCodeInput');
+          if (groupJoinInp) {
+            groupJoinInp.addEventListener('keydown', function (ev) {
+              if (ev.key === 'Enter' && groupJoinInp.value.trim()) {
+                ev.preventDefault();
+                joinGroupByCode(groupJoinInp.value);
+              }
+            });
+          }
+
+          const groupNameInp = el('groupNameInput');
+          if (groupNameInp) {
+            groupNameInp.addEventListener('keydown', function (ev) {
+              if (ev.key === 'Enter' && activeGroup) {
+                ev.preventDefault();
+                const nextName = groupNameInp.value.trim();
+                if (!nextName) return showToast('Bitte einen Gruppennamen eingeben');
+                activeGroup.name = nextName;
+                saveGroupState(true);
+                renderGroup();
+                showToast('Gruppenname gespeichert ✓');
+              }
+            });
+          }
+
+          document.addEventListener('visibilitychange', function () {
+            if (document.visibilityState === 'visible' && activeTab === 'gruppe' && state.groupCode) {
+              refreshActiveGroup(true);
+            }
+          });
 
           const wheel = el('portionWheelScroll');
           if (wheel) {
@@ -2606,6 +3259,7 @@
                 const day = pe.getAttribute('data-plan-edit');
                 const slotKey = pe.getAttribute('data-plan-slot') || 'dinner';
                 const slotObj = MEAL_SLOTS.find(function (s) { return s.key === slotKey; }) || MEAL_SLOTS[2];
+                slotPickerTarget = 'personal';
                 selectedPlanDay = day;
                 selectedPlanSlot = slotKey;
                 el('slotPickerTitle').textContent = day + ' · ' + slotObj.icon + ' ' + slotObj.label;
@@ -2617,14 +3271,75 @@
                 return;
               }
 
+              const gpd = target.closest('[data-group-plan-day]');
+              if (gpd) { selectedGroupDay = gpd.getAttribute('data-group-plan-day'); renderGroup(); return; }
+
+              const gpe = target.closest('[data-group-plan-edit]');
+              if (gpe && activeGroup) {
+                const day = gpe.getAttribute('data-group-plan-edit');
+                const slotKey = gpe.getAttribute('data-group-plan-slot') || 'dinner';
+                const slotObj = MEAL_SLOTS.find(function (s) { return s.key === slotKey; }) || MEAL_SLOTS[2];
+                slotPickerTarget = 'group';
+                selectedGroupDay = day;
+                selectedGroupSlot = slotKey;
+                el('slotPickerTitle').textContent = 'Gruppe · ' + day + ' · ' + slotObj.icon + ' ' + slotObj.label;
+                const slotSearch = el('slotPickerSearchInput');
+                if (slotSearch) slotSearch.value = '';
+                renderSlotPickerList();
+                el('slotPickerSheet').classList.add('open');
+                if (slotSearch) setTimeout(function () { slotSearch.focus(); }, 60);
+                return;
+              }
+
+              const gpr = target.closest('[data-group-plan-remove]');
+              if (gpr && activeGroup) {
+                const day = gpr.getAttribute('data-group-plan-remove');
+                const slotKey = gpr.getAttribute('data-group-plan-slot') || 'dinner';
+                activeGroup.plan = normalizePlan(activeGroup.plan);
+                activeGroup.plan[day][slotKey] = null;
+                saveGroupState(true);
+                renderGroup();
+                return;
+              }
+
+              const gdtl = target.closest('[data-group-dish-to-list]');
+              if (gdtl && activeGroup) {
+                const day = gdtl.getAttribute('data-group-dish-to-list');
+                const slotKey = gdtl.getAttribute('data-group-dish-slot') || 'dinner';
+                const dayObj = activeGroup.plan && activeGroup.plan[day];
+                const dish = dayObj ? resolveGroupSlotDish(dayObj[slotKey]) : null;
+                if (dish) {
+                  (dish.ingredients || []).forEach(function (ing) {
+                    addOrMergeItemToList(activeGroup.list, ing.name, ing.aisle);
+                  });
+                  saveGroupState(true);
+                  renderGroup();
+                  showToast('Zutaten von „' + dish.name + '“ auf Gruppen-Liste');
+                }
+                return;
+              }
+
               const pickDish = target.closest('[data-pick-dish]');
               if (pickDish) {
-                state.plan = normalizePlan(state.plan);
-                state.plan[selectedPlanDay][selectedPlanSlot] = pickDish.getAttribute('data-pick-dish');
-                el('slotPickerSheet').classList.remove('open');
-                saveState();
-                renderPlan();
-                showToast('Wochenplan aktualisiert');
+                const dishId = pickDish.getAttribute('data-pick-dish');
+                if (slotPickerTarget === 'group' && activeGroup) {
+                  const dObj = getDish(dishId);
+                  activeGroup.plan = normalizePlan(activeGroup.plan);
+                  activeGroup.plan[selectedGroupDay][selectedGroupSlot] = dObj
+                    ? { id: dObj.id, name: dObj.name, emoji: dObj.emoji, ingredients: dObj.ingredients || [] }
+                    : dishId;
+                  el('slotPickerSheet').classList.remove('open');
+                  saveGroupState(true);
+                  renderGroup();
+                  showToast('Gruppen-Wochenplan aktualisiert');
+                } else {
+                  state.plan = normalizePlan(state.plan);
+                  state.plan[selectedPlanDay][selectedPlanSlot] = dishId;
+                  el('slotPickerSheet').classList.remove('open');
+                  saveState();
+                  renderPlan();
+                  showToast('Wochenplan aktualisiert');
+                }
                 return;
               }
 
@@ -2643,6 +3358,13 @@
               if (ti) {
                 const item = state.list.find(function (i) { return i.id === ti.getAttribute('data-toggle-item'); });
                 if (item) { item.done = !item.done; saveState(); renderList(); }
+                return;
+              }
+
+              const gti = target.closest('[data-group-toggle-item]');
+              if (gti && activeGroup) {
+                const item = (activeGroup.list || []).find(function (i) { return i.id === gti.getAttribute('data-group-toggle-item'); });
+                if (item) { item.done = !item.done; saveGroupState(true); renderGroup(); }
                 return;
               }
 
@@ -2873,6 +3595,113 @@
                   saveState();
                   renderList();
                   showToast('Liste geleert');
+                });
+              }
+              else if (act === 'group-create') {
+                createNewGroup();
+              }
+              else if (act === 'group-join') {
+                const inp = el('groupJoinCodeInput');
+                joinGroupByCode(inp ? inp.value : '');
+              }
+              else if (act === 'group-refresh') {
+                refreshActiveGroup(false);
+              }
+              else if (act === 'open-group-info') {
+                if (!activeGroup) return;
+                renderGroupInfoSheet();
+                el('groupInfoSheet').classList.add('open');
+              }
+              else if (act === 'close-group-info') {
+                el('groupInfoSheet').classList.remove('open');
+              }
+              else if (act === 'group-copy-code') {
+                if (!activeGroup || !activeGroup.code) return;
+                const code = activeGroup.code;
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                  navigator.clipboard.writeText(code).then(function () {
+                    showToast('Code „' + code + '“ kopiert 📋');
+                  }).catch(function () {
+                    showToast('Code: ' + code);
+                  });
+                } else {
+                  showToast('Code: ' + code);
+                }
+              }
+              else if (act === 'group-save-name') {
+                if (!activeGroup) return;
+                const inp = el('groupNameInput');
+                const nextName = inp ? inp.value.trim() : '';
+                if (!nextName) return showToast('Bitte einen Gruppennamen eingeben');
+                activeGroup.name = nextName;
+                saveGroupState(true);
+                renderGroup();
+                showToast('Gruppenname gespeichert ✓');
+              }
+              else if (act === 'group-leave') {
+                if (!activeGroup) return;
+                openConfirm('Gruppe verlassen?', 'Du verlässt „' + activeGroup.name + '“. Über den Code kannst du später wieder beitreten.', function () {
+                  leaveCurrentGroup();
+                });
+              }
+              else if (act === 'group-clear-plan') {
+                if (!activeGroup) return;
+                openConfirm('Gruppen-Wochenplan leeren?', 'Alle 21 Mahlzeiten der Gruppe werden zurückgesetzt.', function () {
+                  activeGroup.plan = createEmptyPlan();
+                  saveGroupState(true);
+                  renderGroup();
+                  showToast('Gruppen-Wochenplan geleert');
+                });
+              }
+              else if (act === 'group-plan-to-list') {
+                if (!activeGroup) return;
+                let count = 0;
+                activeGroup.plan = normalizePlan(activeGroup.plan);
+                DAYS.forEach(function (d) {
+                  const dayObj = activeGroup.plan[d];
+                  MEAL_SLOTS.forEach(function (slot) {
+                    const dish = resolveGroupSlotDish(dayObj[slot.key]);
+                    if (dish) {
+                      (dish.ingredients || []).forEach(function (ing) {
+                        addOrMergeItemToList(activeGroup.list, ing.name, ing.aisle);
+                      });
+                      count++;
+                    }
+                  });
+                });
+                saveGroupState(true);
+                renderGroup();
+                showToast(count > 0 ? 'Zutaten von ' + count + ' Mahlzeit(en) auf Gruppen-Liste' : 'Noch nichts im Gruppen-Wochenplan');
+              }
+              else if (act === 'group-add-manual-item') {
+                const inp = el('groupManualItemInput');
+                if (inp && inp.value.trim() && activeGroup) {
+                  const val = inp.value.trim();
+                  addOrMergeItemToList(activeGroup.list, val, detectAisleFromName(val));
+                  inp.value = '';
+                  saveGroupState(true);
+                  renderGroup();
+                }
+              }
+              else if (act === 'group-toggle-done-section') {
+                if (!activeGroup) return;
+                activeGroup.doneOpen = !activeGroup.doneOpen;
+                renderGroup();
+              }
+              else if (act === 'group-clear-done-items') {
+                if (!activeGroup) return;
+                activeGroup.list = (activeGroup.list || []).filter(function (i) { return !i.done; });
+                saveGroupState(true);
+                renderGroup();
+                showToast('Erledigte entfernt');
+              }
+              else if (act === 'group-clear-list') {
+                if (!activeGroup) return;
+                openConfirm('Gruppen-Liste leeren?', 'Alle Einträge auf der gemeinsamen Einkaufsliste werden entfernt.', function () {
+                  activeGroup.list = [];
+                  saveGroupState(true);
+                  renderGroup();
+                  showToast('Gruppen-Liste geleert');
                 });
               }
               else if (act === 'open-new-dish') {
