@@ -1602,7 +1602,7 @@
             card.style.transform = 'translateX(-120%) rotate(-18deg)';
             card.style.opacity = '0';
             setTimeout(function () {
-              discoverHistory.push(discoverIndex);
+              discoverHistory.push({ index: discoverIndex, type: 'skip' });
               discoverIndex++;
               renderDiscover();
             }, 180);
@@ -2364,15 +2364,30 @@
               else if (act === 'open-drawer') { el('drawerOverlay').classList.add('open'); renderAvatarOptions(); }
               else if (act === 'close-drawer') el('drawerOverlay').classList.remove('open');
               else if (act === 'discover-skip') {
-                discoverHistory.push(discoverIndex);
+                discoverHistory.push({ index: discoverIndex, type: 'skip' });
                 discoverIndex++;
                 renderDiscover();
               }
               else if (act === 'discover-undo') {
                 if (discoverHistory.length > 0) {
-                  discoverIndex = discoverHistory.pop();
-                  renderDiscover();
-                  showToast('Letzte Karte zurückgeholt ↩️');
+                  const last = discoverHistory.pop();
+                  discoverIndex = typeof last === 'number' ? last : last.index;
+
+                  if (last && last.type === 'like') {
+                    if (Array.isArray(last.prevList)) {
+                      state.list = last.prevList;
+                    }
+                    const d = getDish(last.dishId);
+                    if (d && last.prevLastMade !== undefined) {
+                      d.lastMade = last.prevLastMade;
+                    }
+                    saveState();
+                    renderAll();
+                    showToast('Karte & Zutaten rückgängig gemacht ↩️');
+                  } else {
+                    renderDiscover();
+                    showToast('Letzte Karte zurückgeholt ↩️');
+                  }
                 }
               }
               else if (act === 'shuffle-random-picks') { pickRandomDishes(3); renderRandomSuggestions(); showToast('Neue Zufalls-Ideen 🎲'); }
@@ -2380,6 +2395,13 @@
               else if (act === 'confirm-portion-add') {
                 const dish = getDish(portionDishId);
                 if (dish) {
+                  discoverHistory.push({
+                    index: discoverIndex,
+                    type: 'like',
+                    dishId: dish.id,
+                    prevLastMade: dish.lastMade,
+                    prevList: JSON.parse(JSON.stringify(state.list))
+                  });
                   (dish.ingredients || []).forEach(function (ing) {
                     addOrMergeItem(ing.name, ing.aisle);
                   });
@@ -2389,7 +2411,6 @@
                   showToast(dish.name + ' (' + selectedQty + 'x) hinzugefügt');
                 }
                 el('portionSheet').classList.remove('open');
-                discoverHistory.push(discoverIndex);
                 discoverIndex++;
                 renderDiscover();
               }
