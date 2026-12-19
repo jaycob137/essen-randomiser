@@ -836,6 +836,12 @@
         </div>
         <input type="file" id="importJsonInput" accept="application/json" style="display:none;" />
       </div>
+
+      <!-- Versionsanzeiger ganz unten -->
+      <div id="drawerVersionFooter"
+        style="margin-top:14px;padding:8px 10px;text-align:center;font-size:11px;font-weight:600;color:var(--muted);line-height:1.45;">
+        Version: lokal
+      </div>
     </div>
   </div>
 
@@ -949,9 +955,47 @@
     (function () {
       'use strict';
 
+      const STORAGE_VER_KEY = 'happa_seen_version';
+
+      function formatVersionTimestamp(verStr) {
+        if (!verStr) return '';
+        const match = String(verStr).match(/(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})/);
+        if (!match) return '';
+        const date = new Date(Date.UTC(
+          Number(match[1]),
+          Number(match[2]) - 1,
+          Number(match[3]),
+          Number(match[4]),
+          Number(match[5]),
+          Number(match[6])
+        ));
+        if (isNaN(date.getTime())) return '';
+        return date.toLocaleString('de-DE', {
+          day: '2-digit',
+          month: '2-digit',
+          year: 'numeric',
+          hour: '2-digit',
+          minute: '2-digit'
+        }) + ' Uhr';
+      }
+
+      function renderVersionFooter() {
+        const footer = document.getElementById('drawerVersionFooter');
+        if (!footer) return;
+        let ver = '';
+        try { ver = localStorage.getItem(STORAGE_VER_KEY) || ''; } catch (_) {}
+        if (!ver) {
+          footer.textContent = 'Version: lokal · Keine Versionsdaten';
+          return;
+        }
+        const formatted = formatVersionTimestamp(ver);
+        footer.textContent = formatted
+          ? 'Stand: ' + formatted + ' · ' + ver
+          : 'Version: ' + ver;
+      }
+
       // ===== AUTO-UPDATE WATCHER (version.json) =====
       (function setupVersionWatcher() {
-        const STORAGE_VER_KEY = 'happa_seen_version';
         const RELOAD_GUARD_KEY = 'happa_reloaded_for';
 
         async function checkRemoteVersion() {
@@ -966,23 +1010,30 @@
             const localVer = localStorage.getItem(STORAGE_VER_KEY);
             if (!localVer) {
               localStorage.setItem(STORAGE_VER_KEY, remoteVer);
+              renderVersionFooter();
               return;
             }
 
             if (localVer !== remoteVer && sessionStorage.getItem(RELOAD_GUARD_KEY) !== remoteVer) {
               sessionStorage.setItem(RELOAD_GUARD_KEY, remoteVer);
               localStorage.setItem(STORAGE_VER_KEY, remoteVer);
+              renderVersionFooter();
 
               const url = new URL(window.location.href);
               url.searchParams.set('v', remoteVer);
               window.location.replace(url.toString());
+            } else {
+              renderVersionFooter();
             }
           } catch (_) {
-            // Offline oder kurzzeitiger Netzwerkfehler
+            renderVersionFooter();
           }
         }
 
-        window.addEventListener('DOMContentLoaded', checkRemoteVersion);
+        window.addEventListener('DOMContentLoaded', function () {
+          renderVersionFooter();
+          checkRemoteVersion();
+        });
         document.addEventListener('visibilitychange', function () {
           if (document.visibilityState === 'visible') checkRemoteVersion();
         });
@@ -1013,6 +1064,30 @@
         { key: 'tiefkuehl', label: 'Tiefkühl', icon: '🧊' },
         { key: 'sonstiges', label: 'Sonstiges', icon: '🛍️' }
       ];
+
+      const AISLE_KEYWORDS = {
+        obst: ['gurke', 'tomate', 'moehre', 'möhre', 'karotte', 'zwiebel', 'knoblauch', 'paprika', 'salat', 'apfel', 'banane', 'kartoffel', 'zucchini', 'aubergine', 'brokkoli', 'avocado', 'zitrone', 'limette', 'pilz', 'champignon', 'gemuese', 'gemüse', 'obst', 'kraeu', 'kräuter', 'petersilie', 'ingwer', 'laucht', 'lauch'],
+        kuehlregal: ['milch', 'kaese', 'käse', 'joghurt', 'quark', 'sahne', 'butter', 'ei', 'eier', 'mozzarella', 'streukaese', 'streukäse', 'schmelzkaese', 'schmelzkäse', 'creme', 'crème', 'schinken', 'speck', 'tofu', 'frischkaese', 'frischkäse', 'skyr', 'feta', 'parmesan', 'pfannkuchen', 'flammkuchenteig', 'pizzakit', 'spaetzle', 'spätzle'],
+        fleisch: ['haehnchen', 'hähnchen', 'huehnchen', 'hühnchen', 'hack', 'hackfleisch', 'rind', 'schwein', 'lachs', 'fisch', 'garnele', 'pute', 'gyros', 'doener', 'döner', 'wurst', 'fleisch', 'steak'],
+        trocken: ['nudel', 'nudeln', 'pasta', 'spaghetti', 'reis', 'mehl', 'zucker', 'salz', 'pfeffer', 'oel', 'öl', 'olivenoel', 'olivenöl', 'hafer', 'haferflocken', 'gewuerz', 'gewürz', 'curry', 'paprikapulver', 'kartoffelpüree', 'kartoffelpueree', 'roestzwiebeln', 'röstzwiebeln', 'linsen', 'couscous'],
+        backwaren: ['brot', 'broetchen', 'brötchen', 'toast', 'wrap', 'wraps', 'baguette', 'fladenbrot', 'burger broetchen', 'burger brötchen', 'hot dog', 'croissant', 'semmel'],
+        konserven: ['passata', 'tomatenmark', 'tomatensauce', 'sauce', 'soße', 'ketchup', 'mayo', 'remoulade', 'senf', 'essig', 'bohnen', 'mais', 'kichererbsen', 'ananas', 'apfelmus', 'bruehe', 'brühe', 'gemuesebruehe', 'gemüsebrühe', 'kokosmilch', 'preiselbeeren', 'rahmsauce', 'dip', 'dose'],
+        tiefkuehl: ['tiefkuehl', 'tiefkühl', 'tk', 'pommes', 'pizza tk', 'brezel', 'kartoffelpuffer', 'koettbullar', 'köttbullar', 'eis', 'erbsen tk', 'spinat tk']
+      };
+
+      function detectAisleFromName(name) {
+        const lower = String(name || '').toLowerCase().trim();
+        if (!lower) return 'sonstiges';
+        const keys = Object.keys(AISLE_KEYWORDS);
+        for (let i = 0; i < keys.length; i++) {
+          const aisleKey = keys[i];
+          const words = AISLE_KEYWORDS[aisleKey];
+          for (let j = 0; j < words.length; j++) {
+            if (lower.indexOf(words[j]) !== -1) return aisleKey;
+          }
+        }
+        return 'sonstiges';
+      }
 
       const AVATAR_SHAPES = [
         { id: 'round', label: 'Rund' },
@@ -1279,6 +1354,7 @@
       let discoverIndex = 0;
       let discoverHistory = [];
       let randomPickIds = [];
+      let pendingRandomSlotIndex = null;
       let dishFilter = 'all';
       let editingDishId = null;
       let selectedPlanDay = 'Mo';
@@ -1437,6 +1513,20 @@
           pool[j] = tmp;
         }
         randomPickIds = pool.slice(0, count || 3).map(function (d) { return d.id; });
+      }
+
+      function replaceRandomSlot(slotIdx) {
+        if (!Array.isArray(randomPickIds) || randomPickIds.length === 0) {
+          pickRandomDishes(3);
+          return;
+        }
+        const candidates = state.dishes.filter(function (d) {
+          return !randomPickIds.includes(d.id);
+        });
+        const pool = candidates.length > 0 ? candidates : state.dishes;
+        if (pool.length === 0) return;
+        const nextDish = pool[Math.floor(Math.random() * pool.length)];
+        randomPickIds[slotIdx] = nextDish.id;
       }
 
       function loadState() {
@@ -1628,10 +1718,10 @@
         const grid = el('randomSuggestionsGrid');
         if (!grid) return;
         if (!randomPickIds || randomPickIds.length === 0) pickRandomDishes(3);
-        grid.innerHTML = randomPickIds.map(function (id) {
+        grid.innerHTML = randomPickIds.map(function (id, slotIdx) {
           const d = getDish(id);
           if (!d) return '';
-          return '<button type="button" data-open-portion="' + d.id + '" style="padding:10px 6px;border-radius:16px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;min-width:0;">' +
+          return '<button type="button" data-open-portion="' + d.id + '" data-random-slot="' + slotIdx + '" style="padding:10px 6px;border-radius:16px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;min-width:0;">' +
             '<span style="font-size:26px;line-height:1;">' + d.emoji + '</span>' +
             '<span style="font-size:11px;font-weight:800;width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center;">' + d.name + '</span>' +
             '<span style="font-size:10px;font-weight:800;color:var(--accent);">+ Liste</span>' +
@@ -1672,7 +1762,7 @@
             card.style.transform = 'translateX(120%) rotate(18deg)';
             card.style.opacity = '0';
             setTimeout(function () {
-              openPortionSheet(dishId);
+              openPortionSheet(dishId, null);
               renderDiscover();
             }, 180);
           } else if (currentX < -85) {
@@ -1986,10 +2076,11 @@
         }
       }
 
-      function openPortionSheet(dishId) {
+      function openPortionSheet(dishId, randomSlotIdx) {
         const dish = getDish(dishId);
         if (!dish) return;
         portionDishId = dishId;
+        pendingRandomSlotIndex = typeof randomSlotIdx === 'number' ? randomSlotIdx : null;
         selectedQty = 1;
         el('portionSheetTitle').textContent = dish.emoji + ' ' + dish.name;
         const wheel = el('portionWheelScroll');
@@ -2048,6 +2139,7 @@
         renderPlan();
         renderList();
         renderExpenses();
+        renderVersionFooter();
         updateListBadge();
       }
 
@@ -2203,6 +2295,20 @@
           const searchInp = el('dishSearchInput');
           if (searchInp) searchInp.addEventListener('input', renderDishes);
 
+          const manualInp = el('manualItemInput');
+          if (manualInp) {
+            manualInp.addEventListener('keydown', function (ev) {
+              if (ev.key === 'Enter' && manualInp.value.trim()) {
+                ev.preventDefault();
+                const val = manualInp.value.trim();
+                addOrMergeItem(val, detectAisleFromName(val));
+                manualInp.value = '';
+                saveState();
+                renderList();
+              }
+            });
+          }
+
           const wheel = el('portionWheelScroll');
           if (wheel) {
             wheel.addEventListener('scroll', function () {
@@ -2313,7 +2419,12 @@
               }
 
               const porBtn = target.closest('[data-open-portion]');
-              if (porBtn) { openPortionSheet(porBtn.getAttribute('data-open-portion')); return; }
+              if (porBtn) {
+                const slotAttr = porBtn.getAttribute('data-random-slot');
+                const slotIdx = slotAttr !== null ? Number(slotAttr) : null;
+                openPortionSheet(porBtn.getAttribute('data-open-portion'), slotIdx);
+                return;
+              }
 
               const pmOpen = target.closest('[data-open-plan-modal]');
               if (pmOpen) { openPlanDishModal(pmOpen.getAttribute('data-open-plan-modal')); return; }
@@ -2458,7 +2569,7 @@
                 closeOnboardingAvatar();
                 showToast('Dein Avatar ist bereit! 🎉');
               }
-              else if (act === 'open-drawer') { el('drawerOverlay').classList.add('open'); renderAvatarOptions(); }
+              else if (act === 'open-drawer') { el('drawerOverlay').classList.add('open'); renderAvatarOptions(); renderVersionFooter(); }
               else if (act === 'close-drawer') el('drawerOverlay').classList.remove('open');
               else if (act === 'discover-skip') {
                 discoverHistory.push({ index: discoverIndex, type: 'skip' });
@@ -2493,28 +2604,40 @@
                 showToast('Kartenstapel neu gemischt 🔀');
               }
               else if (act === 'shuffle-random-picks') { pickRandomDishes(3); renderRandomSuggestions(); showToast('Neue Zufalls-Ideen 🎲'); }
-              else if (act === 'close-portion-sheet') el('portionSheet').classList.remove('open');
+              else if (act === 'close-portion-sheet') {
+                pendingRandomSlotIndex = null;
+                el('portionSheet').classList.remove('open');
+              }
               else if (act === 'confirm-portion-add') {
                 const dish = getDish(portionDishId);
+                const wasRandomSlot = pendingRandomSlotIndex;
                 if (dish) {
-                  discoverHistory.push({
-                    index: discoverIndex,
-                    type: 'like',
-                    dishId: dish.id,
-                    prevLastMade: dish.lastMade,
-                    prevList: JSON.parse(JSON.stringify(state.list))
-                  });
+                  if (wasRandomSlot === null) {
+                    discoverHistory.push({
+                      index: discoverIndex,
+                      type: 'like',
+                      dishId: dish.id,
+                      prevLastMade: dish.lastMade,
+                      prevList: JSON.parse(JSON.stringify(state.list))
+                    });
+                  }
                   (dish.ingredients || []).forEach(function (ing) {
                     addOrMergeItem(ing.name, ing.aisle);
                   });
                   dish.lastMade = new Date().toISOString().slice(0, 10);
+                  if (wasRandomSlot !== null) {
+                    replaceRandomSlot(wasRandomSlot);
+                  }
                   saveState();
                   renderAll();
                   showToast(dish.name + ' (' + selectedQty + 'x) hinzugefügt');
                 }
+                pendingRandomSlotIndex = null;
                 el('portionSheet').classList.remove('open');
-                discoverIndex++;
-                renderDiscover();
+                if (wasRandomSlot === null) {
+                  discoverIndex++;
+                  renderDiscover();
+                }
               }
               else if (act === 'close-plan-dish-modal') el('planDishModal').classList.remove('open');
               else if (act === 'confirm-plan-dish') {
@@ -2561,7 +2684,8 @@
               else if (act === 'add-manual-item') {
                 const inp = el('manualItemInput');
                 if (inp && inp.value.trim()) {
-                  addOrMergeItem(inp.value.trim(), 'sonstiges');
+                  const val = inp.value.trim();
+                  addOrMergeItem(val, detectAisleFromName(val));
                   inp.value = '';
                   saveState();
                   renderList();
@@ -2599,7 +2723,8 @@
                 const rawIng = el('newDishIngredients').value.trim();
                 if (!name) return showToast('Bitte einen Namen eingeben');
                 const ings = rawIng ? rawIng.split(',').map(function (s) {
-                  return { name: s.trim(), aisle: 'sonstiges' };
+                  const ingName = s.trim();
+                  return { name: ingName, aisle: detectAisleFromName(ingName) };
                 }).filter(function (i) { return i.name; }) : [];
                 if (editingDishId) {
                   const existing = getDish(editingDishId);
