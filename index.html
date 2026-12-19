@@ -308,6 +308,24 @@
       display: flex;
     }
 
+    /* Fullscreen Onboarding Overlays */
+    .onboarding-screen {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: var(--bg);
+      color: var(--text);
+      overflow-y: auto;
+      padding: calc(var(--safe-top) + 20px) 18px calc(32px + env(safe-area-inset-bottom)) 18px;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .onboarding-screen.open {
+      display: flex;
+    }
+
     .sheet-panel {
       width: 100%;
       max-width: 560px;
@@ -443,7 +461,7 @@
       left: 50%;
       transform: translateX(-50%);
       bottom: calc(86px + env(safe-area-inset-bottom));
-      z-index: 90;
+      z-index: 95;
       background: rgba(28, 28, 30, 0.94);
       color: #FFFFFF;
       padding: 10px 16px;
@@ -465,6 +483,73 @@
 
   <!-- Dynamic Island Safe-Area Gutter -->
   <div id="dynamicIslandGutter" aria-hidden="true"></div>
+
+  <!-- ===== ONBOARDING 1: ANMELDEN / REGISTRIEREN ===== -->
+  <div id="onboardingOverlay" class="onboarding-screen" aria-modal="true" role="dialog">
+    <div class="card" style="width:100%;max-width:400px;padding:24px 20px;margin:auto;">
+      <div style="text-align:center;margin-bottom:20px;">
+        <div style="font-size:48px;line-height:1.1;margin-bottom:8px;">🍽️</div>
+        <h1 style="margin:0;font-size:26px;font-weight:900;letter-spacing:-0.02em;">Willkommen bei Happa</h1>
+        <p style="margin:6px 0 0;font-size:13px;color:var(--muted);font-weight:500;">Melde dich an oder erstelle einen Account, um zu starten.</p>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:4px;border-radius:14px;background:var(--surface-2);margin-bottom:16px;">
+        <button type="button" id="onboardTabLogin" data-onboard-tab="login"
+          style="padding:9px;border-radius:10px;border:none;background:var(--surface);color:var(--text);font-size:13px;font-weight:800;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,0.06);">
+          Anmelden
+        </button>
+        <button type="button" id="onboardTabSignup" data-onboard-tab="signup"
+          style="padding:9px;border-radius:10px;border:none;background:transparent;color:var(--muted);font-size:13px;font-weight:800;cursor:pointer;">
+          Registrieren
+        </button>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <input type="email" id="onboardEmailInput" class="ios-input" placeholder="E-Mail-Adresse" autocomplete="email" />
+        <input type="password" id="onboardPasswordInput" class="ios-input" placeholder="Passwort (mind. 6 Zeichen)" autocomplete="current-password" />
+        <div id="onboardMsg" style="display:none;font-size:12px;font-weight:700;padding:8px 10px;border-radius:10px;"></div>
+        <button type="button" id="onboardSubmitBtn" data-action="onboard-submit"
+          style="width:100%;padding:13px;border-radius:14px;border:none;background:var(--accent);color:#FFFFFF;font-size:15px;font-weight:800;cursor:pointer;margin-top:4px;">
+          Anmelden
+        </button>
+        <button type="button" id="onboardForgotBtn" data-action="onboard-forgot"
+          style="background:transparent;border:none;color:var(--accent);font-size:12px;font-weight:700;padding:4px 0;text-align:center;cursor:pointer;">
+          Passwort vergessen?
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== ONBOARDING 2: AVATAR GESTALTEN (nach Registrierung) ===== -->
+  <div id="onboardingAvatarOverlay" class="onboarding-screen" aria-modal="true" role="dialog">
+    <div class="card" style="width:100%;max-width:400px;padding:22px 18px;margin:auto;">
+      <div style="text-align:center;margin-bottom:14px;">
+        <h2 style="margin:0;font-size:22px;font-weight:900;letter-spacing:-0.02em;">Gestalte deinen Avatar</h2>
+        <p style="margin:4px 0 0;font-size:12px;color:var(--muted);font-weight:600;">Du kannst ihn später jederzeit im ☰-Menü ändern.</p>
+      </div>
+
+      <div style="display:flex;justify-content:flex-end;margin-bottom:6px;">
+        <button type="button" data-action="avatar-random"
+          style="padding:5px 10px;border-radius:999px;border:none;background:var(--accent-soft);color:var(--accent);font-size:12px;font-weight:800;cursor:pointer;">🎲 Zufall</button>
+      </div>
+
+      <div id="onboardAvatarPreviewBox" class="avatar-preview" style="margin-bottom:14px;"></div>
+
+      <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-bottom:10px;">
+        <button type="button" class="chip active" style="padding:6px 4px;text-align:center;" data-avatar-tab="shape">Form</button>
+        <button type="button" class="chip" style="padding:6px 4px;text-align:center;" data-avatar-tab="color">Farbe</button>
+        <button type="button" class="chip" style="padding:6px 4px;text-align:center;" data-avatar-tab="hair">Frisur</button>
+        <button type="button" class="chip" style="padding:6px 4px;text-align:center;" data-avatar-tab="face">Gesicht</button>
+      </div>
+
+      <div id="onboardAvatarOptionsWrap" style="margin-bottom:16px;"></div>
+
+      <button type="button" data-action="finish-onboarding-avatar"
+        style="width:100%;padding:13px;border-radius:16px;border:none;background:var(--accent);color:#FFFFFF;font-size:15px;font-weight:800;cursor:pointer;">
+        Speichern &amp; los geht's
+      </button>
+    </div>
+  </div>
 
   <!-- Crisp Solid Header -->
   <header class="ios-header">
@@ -1145,6 +1230,7 @@
       let planModalDay = 'Mo';
       let planModalSlot = 'dinner';
       let activeAvatarTab = 'shape';
+      let onboardMode = 'login';
       let portionDishId = null;
       let selectedQty = 1;
       let confirmCallback = null;
@@ -1162,6 +1248,77 @@
         box.classList.add('show');
         clearTimeout(toastTimer);
         toastTimer = setTimeout(function () { box.classList.remove('show'); }, 2400);
+      }
+
+      function setOnboardMode(mode) {
+        onboardMode = mode === 'signup' ? 'signup' : 'login';
+        const loginTab = el('onboardTabLogin');
+        const signupTab = el('onboardTabSignup');
+        const submitBtn = el('onboardSubmitBtn');
+        const forgotBtn = el('onboardForgotBtn');
+        const msgBox = el('onboardMsg');
+        if (msgBox) { msgBox.style.display = 'none'; msgBox.textContent = ''; }
+
+        if (onboardMode === 'login') {
+          if (loginTab) {
+            loginTab.style.background = 'var(--surface)';
+            loginTab.style.color = 'var(--text)';
+            loginTab.style.boxShadow = '0 1px 4px rgba(0,0,0,0.06)';
+          }
+          if (signupTab) {
+            signupTab.style.background = 'transparent';
+            signupTab.style.color = 'var(--muted)';
+            signupTab.style.boxShadow = 'none';
+          }
+          if (submitBtn) submitBtn.textContent = 'Anmelden';
+          if (forgotBtn) forgotBtn.style.display = 'block';
+        } else {
+          if (signupTab) {
+            signupTab.style.background = 'var(--surface)';
+            signupTab.style.color = 'var(--text)';
+            signupTab.style.boxShadow = '0 1px 4px rgba(0,0,0,0.06)';
+          }
+          if (loginTab) {
+            loginTab.style.background = 'transparent';
+            loginTab.style.color = 'var(--muted)';
+            loginTab.style.boxShadow = 'none';
+          }
+          if (submitBtn) submitBtn.textContent = 'Registrieren';
+          if (forgotBtn) forgotBtn.style.display = 'none';
+        }
+      }
+
+      function showOnboardMsg(text, isError) {
+        const msgBox = el('onboardMsg');
+        if (!msgBox) return;
+        msgBox.textContent = text;
+        msgBox.style.display = 'block';
+        msgBox.style.color = isError ? 'var(--danger)' : 'var(--success)';
+        msgBox.style.background = isError ? 'rgba(255,59,48,0.12)' : 'rgba(52,199,89,0.12)';
+      }
+
+      function openOnboarding() {
+        const ov = el('onboardingOverlay');
+        if (ov) ov.classList.add('open');
+        setOnboardMode('login');
+      }
+
+      function closeOnboarding() {
+        const ov = el('onboardingOverlay');
+        if (ov) ov.classList.remove('open');
+      }
+
+      function openOnboardingAvatar() {
+        closeOnboarding();
+        const avOv = el('onboardingAvatarOverlay');
+        if (avOv) avOv.classList.add('open');
+        renderAvatars();
+        renderAvatarOptions();
+      }
+
+      function closeOnboardingAvatar() {
+        const avOv = el('onboardingAvatarOverlay');
+        if (avOv) avOv.classList.remove('open');
       }
 
       function applyThemeChrome() {
@@ -1244,7 +1401,6 @@
         const ink = '#241E1C';
         const fid = 'kidsSketch_' + (++avatarSvgCounter);
 
-        // Exakte Anker-Maße pro Kopfform (jede Frisur passt sich dynamisch an)
         const metrics = {
           round: { rx: 28, left: 22, right: 78, topY: 26, templeY: 46, crownY: 16, chinY: 82 },
           oval:  { rx: 24, left: 26, right: 74, topY: 24, templeY: 44, crownY: 14, chinY: 84 },
@@ -1297,7 +1453,6 @@
           frontHair = '<path d="M' + (L - 2) + ' ' + (TY + 1) + ' C' + (L - 3) + ' ' + CY + ' ' + (R + 3) + ' ' + CY + ' ' + (R + 2) + ' ' + TY + ' L' + (R - 2) + ' ' + (T + 12) + ' Q56 ' + (T + 15) + ' 44 ' + (T + 10) + ' L' + (L + 4) + ' ' + (T + 18) + ' Z" fill="' + hc + '" ' + hs + '/>';
         }
 
-        // Handgemalte Wangen-Kringel
         const cheeks = '<path d="M29 59 Q33 56 36 60 Q32 63 29 59 Z" fill="#FF8FA3" opacity="0.65"/>' +
                        '<path d="M64 59 Q68 56 71 60 Q67 63 64 59 Z" fill="#FF8FA3" opacity="0.65"/>';
 
@@ -1335,32 +1490,30 @@
       }
 
       function renderAvatars() {
+        const svg = buildAvatarSvg(state.avatar);
         const hdr = el('headerAvatarBtn');
         const prev = el('avatarPreviewBox');
-        if (hdr) hdr.innerHTML = buildAvatarSvg(state.avatar);
-        if (prev) prev.innerHTML = buildAvatarSvg(state.avatar);
+        const onbPrev = el('onboardAvatarPreviewBox');
+        if (hdr) hdr.innerHTML = svg;
+        if (prev) prev.innerHTML = svg;
+        if (onbPrev) onbPrev.innerHTML = svg;
       }
 
       function renderAvatarOptions() {
-        const wrap = el('avatarOptionsWrap');
-        if (!wrap) return;
-        document.querySelectorAll('[data-avatar-tab]').forEach(function (b) {
-          b.classList.toggle('active', b.getAttribute('data-avatar-tab') === activeAvatarTab);
-        });
-
+        let html = '';
         if (activeAvatarTab === 'shape') {
-          wrap.innerHTML = '<div style="display:flex;flex-wrap:wrap;gap:6px;">' +
+          html = '<div style="display:flex;flex-wrap:wrap;gap:6px;">' +
             AVATAR_SHAPES.map(function (s) {
               return '<button type="button" class="chip' + (state.avatar.shape === s.id ? ' active' : '') + '" data-av-shape="' + s.id + '">' + s.label + '</button>';
             }).join('') + '</div>';
         } else if (activeAvatarTab === 'color') {
-          wrap.innerHTML = '<div style="display:grid;grid-template-columns:repeat(5,1fr);gap:8px;">' +
+          html = '<div style="display:grid;grid-template-columns:repeat(5,1fr);gap:8px;">' +
             AVATAR_COLORS.map(function (c) {
               const active = state.avatar.color === c;
               return '<button type="button" data-av-color="' + c + '" style="height:36px;border-radius:12px;background:' + c + ';border:' + (active ? '3px solid var(--text)' : '2px solid transparent') + ';cursor:pointer;"></button>';
             }).join('') + '</div>';
         } else if (activeAvatarTab === 'hair') {
-          wrap.innerHTML = '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;">' +
+          html = '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;">' +
             AVATAR_HAIRS.map(function (h) {
               return '<button type="button" class="chip' + (state.avatar.hair === h.id ? ' active' : '') + '" data-av-hair="' + h.id + '">' + h.label + '</button>';
             }).join('') + '</div>' +
@@ -1371,12 +1524,20 @@
               return '<button type="button" data-av-haircolor="' + hc + '" style="height:28px;border-radius:9px;background:' + hc + ';border:' + (active ? '3px solid var(--text)' : '1px solid var(--border)') + ';cursor:pointer;"></button>';
             }).join('') + '</div>';
         } else {
-          wrap.innerHTML = '<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;">' +
+          html = '<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;">' +
             AVATAR_FACES.map(function (f) {
               const active = state.avatar.face === f.id;
               return '<button type="button" data-av-face="' + f.id + '" style="height:40px;font-size:20px;border-radius:12px;background:var(--surface-2);border:' + (active ? '2px solid var(--accent)' : '1px solid var(--border)') + ';cursor:pointer;">' + f.label + '</button>';
             }).join('') + '</div>';
         }
+
+        document.querySelectorAll('[data-avatar-tab]').forEach(function (b) {
+          b.classList.toggle('active', b.getAttribute('data-avatar-tab') === activeAvatarTab);
+        });
+        const wrap = el('avatarOptionsWrap');
+        const onbWrap = el('onboardAvatarOptionsWrap');
+        if (wrap) wrap.innerHTML = html;
+        if (onbWrap) onbWrap.innerHTML = html;
       }
 
       // ===== TAB 1: ENTDECKEN + TOUCH/POINTER-SWIPEN =====
@@ -1905,24 +2066,36 @@
           if (window.supabase && typeof window.supabase.createClient === 'function') {
             supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
             supabaseClient.auth.getSession().then(function (res) {
-              if (res && res.data && res.data.session) {
+              if (res && res.data && res.data.session && res.data.session.user) {
                 currentUser = res.data.session.user;
                 updateAuthUI();
+                closeOnboarding();
                 loadFromCloud();
+              } else {
+                currentUser = null;
+                updateAuthUI();
+                openOnboarding();
               }
-            }).catch(function () {});
+            }).catch(function () {
+              openOnboarding();
+            });
 
             supabaseClient.auth.onAuthStateChange(function (event, session) {
               currentUser = session ? session.user : null;
               updateAuthUI();
               if (event === 'PASSWORD_RECOVERY') {
+                closeOnboarding();
                 el('drawerOverlay').classList.add('open');
                 el('authRecoveryBox').style.display = 'flex';
                 showToast('Neues Passwort eingeben');
               }
             });
+          } else {
+            openOnboarding();
           }
-        } catch (e) {}
+        } catch (e) {
+          openOnboarding();
+        }
       }
 
       // ===== DOM CONTENT LOADED & GLOBALE EVENT-DELEGATION =====
@@ -1980,6 +2153,13 @@
               }
               if (target.id === 'drawerOverlay') {
                 target.classList.remove('open');
+                return;
+              }
+
+              // Onboarding Tab-Wechsel (Anmelden / Registrieren)
+              const obTab = target.closest('[data-onboard-tab]');
+              if (obTab) {
+                setOnboardMode(obTab.getAttribute('data-onboard-tab'));
                 return;
               }
 
@@ -2136,7 +2316,54 @@
               if (!actBtn) return;
               const act = actBtn.getAttribute('data-action');
 
-              if (act === 'open-drawer') { el('drawerOverlay').classList.add('open'); renderAvatarOptions(); }
+              if (act === 'onboard-submit') {
+                if (!supabaseClient) return showOnboardMsg('Supabase nicht initialisiert.', true);
+                const email = el('onboardEmailInput').value.trim();
+                const password = el('onboardPasswordInput').value;
+                if (!email || !password) return showOnboardMsg('Bitte E-Mail und Passwort eingeben.', true);
+
+                if (onboardMode === 'login') {
+                  supabaseClient.auth.signInWithPassword({ email: email, password: password }).then(function (r) {
+                    if (r.error) showOnboardMsg(r.error.message, true);
+                    else {
+                      currentUser = r.data.user;
+                      updateAuthUI();
+                      closeOnboarding();
+                      loadFromCloud();
+                      showToast('Willkommen zurück! ✓');
+                    }
+                  });
+                } else {
+                  if (password.length < 6) return showOnboardMsg('Das Passwort muss mind. 6 Zeichen lang sein.', true);
+                  supabaseClient.auth.signUp({ email: email, password: password }).then(function (r) {
+                    if (r.error) showOnboardMsg(r.error.message, true);
+                    else {
+                      currentUser = r.data && r.data.user ? r.data.user : null;
+                      updateAuthUI();
+                      openOnboardingAvatar();
+                      if (!r.data || !r.data.session) {
+                        showToast('Account erstellt! Bitte ggf. E-Mail bestätigen.');
+                      }
+                    }
+                  });
+                }
+              }
+              else if (act === 'onboard-forgot') {
+                if (!supabaseClient) return showOnboardMsg('Supabase nicht initialisiert.', true);
+                const email = el('onboardEmailInput').value.trim();
+                if (!email) return showOnboardMsg('Bitte zuerst deine E-Mail-Adresse eingeben.', true);
+                supabaseClient.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin + window.location.pathname }).then(function (r) {
+                  if (r.error) showOnboardMsg(r.error.message, true);
+                  else showOnboardMsg('Reset-Link wurde gesendet! Prüfe dein Postfach.', false);
+                });
+              }
+              else if (act === 'finish-onboarding-avatar') {
+                saveState();
+                renderAvatars();
+                closeOnboardingAvatar();
+                showToast('Dein Avatar ist bereit! 🎉');
+              }
+              else if (act === 'open-drawer') { el('drawerOverlay').classList.add('open'); renderAvatarOptions(); }
               else if (act === 'close-drawer') el('drawerOverlay').classList.remove('open');
               else if (act === 'discover-skip') { discoverIndex++; renderDiscover(); }
               else if (act === 'shuffle-random-picks') { pickRandomDishes(3); renderRandomSuggestions(); showToast('Neue Zufalls-Ideen 🎲'); }
@@ -2330,7 +2557,13 @@
                 const password = el('authPasswordInput').value;
                 supabaseClient.auth.signUp({ email: email, password: password }).then(function (r) {
                   if (r.error) showToast(r.error.message);
-                  else showToast('Account erstellt! Prüfe ggf. deine E-Mails.');
+                  else {
+                    currentUser = r.data && r.data.user ? r.data.user : null;
+                    updateAuthUI();
+                    el('drawerOverlay').classList.remove('open');
+                    openOnboardingAvatar();
+                    showToast('Account erstellt!');
+                  }
                 });
               }
               else if (act === 'auth-forgot') {
@@ -2359,6 +2592,8 @@
                 supabaseClient.auth.signOut().then(function () {
                   currentUser = null;
                   updateAuthUI();
+                  el('drawerOverlay').classList.remove('open');
+                  openOnboarding();
                   showToast('Abgemeldet');
                 });
               }
