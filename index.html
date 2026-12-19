@@ -891,6 +891,7 @@
         <button type="button" data-action="close-slot-picker"
           style="width:32px;height:32px;border-radius:10px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);font-weight:800;cursor:pointer;">✕</button>
       </div>
+      <input type="text" id="slotPickerSearchInput" class="ios-input" placeholder="Gericht oder Zutat suchen..." style="margin-bottom:10px;" />
       <div id="slotPickerList" style="display:flex;flex-direction:column;gap:6px;max-height:55dvh;overflow-y:auto;"></div>
     </div>
   </div>
@@ -2111,6 +2112,30 @@
         }).join('');
       }
 
+      function renderSlotPickerList() {
+        const listEl = el('slotPickerList');
+        if (!listEl) return;
+        const inp = el('slotPickerSearchInput');
+        const q = inp ? inp.value.toLowerCase().trim() : '';
+
+        const matches = state.dishes.filter(function (d) {
+          if (!q) return true;
+          const ingNames = (d.ingredients || []).map(function (i) { return i.name; }).join(' ');
+          const hay = (d.name + ' ' + (d.category || '') + ' ' + ingNames).toLowerCase();
+          return hay.includes(q);
+        });
+
+        if (matches.length === 0) {
+          listEl.innerHTML = '<div style="padding:16px;text-align:center;color:var(--muted);font-size:13px;font-weight:700;">Kein passendes Gericht gefunden</div>';
+          return;
+        }
+
+        listEl.innerHTML = matches.map(function (d) {
+          return '<button type="button" data-pick-dish="' + d.id + '" style="width:100%;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);font-size:14px;font-weight:700;text-align:left;cursor:pointer;">' +
+            '<span style="font-size:22px;">' + d.emoji + '</span><span style="min-width:0;flex:1;">' + d.name + '</span></button>';
+        }).join('');
+      }
+
       function openConfirm(title, text, onOk) {
         el('confirmTitle').textContent = title;
         el('confirmText').textContent = text;
@@ -2295,6 +2320,9 @@
           const searchInp = el('dishSearchInput');
           if (searchInp) searchInp.addEventListener('input', renderDishes);
 
+          const slotSearchInp = el('slotPickerSearchInput');
+          if (slotSearchInp) slotSearchInp.addEventListener('input', renderSlotPickerList);
+
           const manualInp = el('manualItemInput');
           if (manualInp) {
             manualInp.addEventListener('keydown', function (ev) {
@@ -2446,11 +2474,11 @@
                 selectedPlanDay = day;
                 selectedPlanSlot = slotKey;
                 el('slotPickerTitle').textContent = day + ' · ' + slotObj.icon + ' ' + slotObj.label;
-                el('slotPickerList').innerHTML = state.dishes.map(function (d) {
-                  return '<button type="button" data-pick-dish="' + d.id + '" style="width:100%;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);font-size:14px;font-weight:700;text-align:left;cursor:pointer;">' +
-                    '<span style="font-size:22px;">' + d.emoji + '</span><span>' + d.name + '</span></button>';
-                }).join('');
+                const slotSearch = el('slotPickerSearchInput');
+                if (slotSearch) slotSearch.value = '';
+                renderSlotPickerList();
                 el('slotPickerSheet').classList.add('open');
+                if (slotSearch) setTimeout(function () { slotSearch.focus(); }, 60);
                 return;
               }
 
