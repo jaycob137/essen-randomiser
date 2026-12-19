@@ -776,6 +776,12 @@
             </button>
           </div>
 
+          <button type="button" data-action="open-group-dishes"
+            style="width:100%;padding:10px 12px;border-radius:12px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer;">
+            <span>📖 Rezepte der Gruppe ansehen</span>
+            <span id="groupNewDishesBadge" style="font-size:11px;font-weight:800;padding:3px 9px;border-radius:999px;background:var(--accent-soft);color:var(--accent);">Alle ansehen</span>
+          </button>
+
           <div id="groupSyncHint" style="display:none;font-size:11px;font-weight:700;color:var(--muted);padding:6px 10px;border-radius:10px;background:rgba(255,149,0,0.12);"></div>
         </div>
 
@@ -1085,6 +1091,32 @@
         style="width:100%;padding:12px;border-radius:14px;border:none;background:rgba(255,59,48,0.12);color:var(--danger);font-size:14px;font-weight:800;cursor:pointer;">
         🚪 Gruppe verlassen
       </button>
+    </div>
+  </div>
+
+  <!-- Rezepte der Gruppe Sheet -->
+  <div id="groupDishesSheet" class="overlay-sheet">
+    <div class="sheet-panel" style="display:flex;flex-direction:column;max-height:82dvh;overflow:hidden;">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;flex-shrink:0;">
+        <div style="font-size:17px;font-weight:900;">📖 Rezepte der Gruppe</div>
+        <button type="button" data-action="close-group-dishes"
+          style="width:32px;height:32px;border-radius:10px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);font-weight:800;cursor:pointer;">✕</button>
+      </div>
+
+      <input type="text" id="groupDishesSearchInput" class="ios-input" placeholder="Rezept oder Zutat suchen..." style="margin-bottom:8px;flex-shrink:0;" />
+
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;flex-shrink:0;">
+        <div style="display:flex;gap:6px;">
+          <button type="button" class="chip active" data-group-dish-filter="new">Neu für mich</button>
+          <button type="button" class="chip" data-group-dish-filter="all">Alle</button>
+        </div>
+        <button type="button" id="groupAdoptAllBtn" data-action="group-adopt-all"
+          style="display:none;padding:6px 10px;border-radius:999px;border:none;background:var(--accent);color:#FFFFFF;font-size:11px;font-weight:800;cursor:pointer;white-space:nowrap;">
+          + Alle neuen übernehmen
+        </button>
+      </div>
+
+      <div id="groupDishesList" style="display:flex;flex-direction:column;gap:8px;flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:6px;"></div>
     </div>
   </div>
 
@@ -1617,6 +1649,7 @@
       let activeGroup = null;
       let groupSyncStatus = '';
       let groupSyncError = '';
+      let groupDishesFilter = 'new';
       let groupPollTimer = null;
       let planModalDishId = null;
       let planModalDay = 'Mo';
@@ -1837,6 +1870,7 @@
           }
         } catch (e) {}
         state.plan = normalizePlan(state.plan);
+        state.dishes = deduplicateDishesArray(state.dishes);
         if (!state.localGroups || typeof state.localGroups !== 'object') state.localGroups = {};
         if (state.groupCode && state.localGroups[state.groupCode]) {
           activeGroup = normalizeGroupData(state.groupCode, state.localGroups[state.groupCode]);
@@ -2636,6 +2670,14 @@
         if (el('groupInfoSheet') && el('groupInfoSheet').classList.contains('open')) {
           renderGroupInfoSheet();
         }
+        const newDishesBadge = el('groupNewDishesBadge');
+        if (newDishesBadge) {
+          const n = getNewGroupDishes().length;
+          newDishesBadge.textContent = n > 0 ? (n + ' neu') : ('Alle (' + (activeGroup.dishes ? activeGroup.dishes.length : 0) + ')');
+        }
+        if (el('groupDishesSheet') && el('groupDishesSheet').classList.contains('open')) {
+          renderGroupDishesSheet();
+        }
         updateGroupListBadge();
       }
 
@@ -2800,12 +2842,218 @@
         return null;
       }
 
+      function normalizeDishNameKey(name) {
+        return String(name || '').trim().toLowerCase().replace(/\s+/g, ' ');
+      }
+
+      function toSharedDish(d) {
+        const me = getCurrentMemberInfo();
+        return {
+          id: d.id,
+          name: String(d.name || '').trim(),
+          emoji: d.emoji || '🍽️',
+          category: d.category || 'Eigenes',
+          ingredients: Array.isArray(d.ingredients) ? JSON.parse(JSON.stringify(d.ingredients)) : [],
+          updatedAt: Number(d.updatedAt || 0),
+          ownerId: d.ownerId || me.id,
+          ownerName: d.ownerName || me.name
+        };
+      }
+
+      function deduplicateDishesArray(arr) {
+        if (!Array.isArray(arr)) return [];
+        const seenIds = new Set();
+        const seenNames = new Set();
+        const out = [];
+        arr.forEach(function (d) {
+          if (!d || !d.name) return;
+          const idKey = d.id ? String(d.id) : '';
+          const nameKey = normalizeDishNameKey(d.name);
+          if (!nameKey) return;
+          if ((idKey && seenIds.has(idKey)) || seenNames.has(nameKey)) return;
+          if (idKey) seenIds.add(idKey);
+          seenNames.add(nameKey);
+          out.push(d);
+        });
+        return out;
+      }
+
+      function findMatchingDish(arr, target) {
+        if (!Array.isArray(arr) || !target) return null;
+        const nameKey = normalizeDishNameKey(target.name);
+        return arr.find(function (d) {
+          return (target.id && d.id === target.id) || (nameKey && normalizeDishNameKey(d.name) === nameKey);
+        }) || null;
+      }
+
+      function syncGroupDishes(group) {
+        if (!group) return { localChanged: false, groupChanged: false };
+        if (!Array.isArray(group.dishes)) group.dishes = [];
+        const origLocalLen = state.dishes.length;
+        const origGroupLen = group.dishes.length;
+        state.dishes = deduplicateDishesArray(state.dishes);
+        group.dishes = deduplicateDishesArray(group.dishes);
+
+        let localChanged = state.dishes.length !== origLocalLen;
+        let groupChanged = group.dishes.length !== origGroupLen;
+
+        // Eigene Rezepte in den Gruppen-Pool teilen (ohne Dopplungen).
+        // Rezepte der anderen werden NICHT automatisch aufgezwungen, sondern können
+        // gezielt über "Rezepte der Gruppe ansehen" übernommen werden.
+        state.dishes.forEach(function (ld) {
+          const groupMatch = findMatchingDish(group.dishes, ld);
+          if (!groupMatch) {
+            group.dishes.push(toSharedDish(ld));
+            groupChanged = true;
+          } else if (Number(ld.updatedAt || 0) > Number(groupMatch.updatedAt || 0)) {
+            groupMatch.name = ld.name;
+            groupMatch.emoji = ld.emoji || groupMatch.emoji;
+            groupMatch.category = ld.category || groupMatch.category;
+            groupMatch.ingredients = Array.isArray(ld.ingredients) ? JSON.parse(JSON.stringify(ld.ingredients)) : [];
+            groupMatch.updatedAt = Number(ld.updatedAt || 0);
+            groupChanged = true;
+          }
+        });
+
+        return { localChanged: localChanged, groupChanged: groupChanged };
+      }
+
+      function getNewGroupDishes() {
+        if (!activeGroup || !Array.isArray(activeGroup.dishes)) return [];
+        return activeGroup.dishes.filter(function (gd) {
+          return !findMatchingDish(state.dishes, gd);
+        });
+      }
+
+      function adoptGroupDish(dishId) {
+        if (!activeGroup || !Array.isArray(activeGroup.dishes)) return;
+        const gd = activeGroup.dishes.find(function (d) { return d.id === dishId; });
+        if (!gd) return;
+        if (findMatchingDish(state.dishes, gd)) {
+          showToast('Dieses Gericht hast du schon');
+          renderGroupDishesSheet();
+          return;
+        }
+        state.dishes.push({
+          id: gd.id || ('d_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5)),
+          name: gd.name,
+          emoji: gd.emoji || '🍽️',
+          category: gd.category || 'Eigenes',
+          lastMade: new Date().toISOString().slice(0, 10),
+          dislikes: 0,
+          ingredients: Array.isArray(gd.ingredients) ? JSON.parse(JSON.stringify(gd.ingredients)) : [],
+          updatedAt: Number(gd.updatedAt || 0)
+        });
+        shuffleDiscoverDeck(false);
+        saveState();
+        renderAll();
+        renderGroupDishesSheet();
+        showToast('„' + gd.name + '“ übernommen ✓');
+      }
+
+      function adoptAllNewGroupDishes() {
+        const newOnes = getNewGroupDishes();
+        if (newOnes.length === 0) {
+          showToast('Keine neuen Rezepte vorhanden');
+          return;
+        }
+        let added = 0;
+        newOnes.forEach(function (gd) {
+          if (findMatchingDish(state.dishes, gd)) return;
+          state.dishes.push({
+            id: gd.id || ('d_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5)),
+            name: gd.name,
+            emoji: gd.emoji || '🍽️',
+            category: gd.category || 'Eigenes',
+            lastMade: new Date().toISOString().slice(0, 10),
+            dislikes: 0,
+            ingredients: Array.isArray(gd.ingredients) ? JSON.parse(JSON.stringify(gd.ingredients)) : [],
+            updatedAt: Number(gd.updatedAt || 0)
+          });
+          added++;
+        });
+        if (added > 0) {
+          shuffleDiscoverDeck(false);
+          saveState();
+          renderAll();
+          renderGroupDishesSheet();
+          showToast(added + (added === 1 ? ' Rezept übernommen ✓' : ' Rezepte übernommen ✓'));
+        }
+      }
+
+      function renderGroupDishesSheet() {
+        const listEl = el('groupDishesList');
+        const adoptAllBtn = el('groupAdoptAllBtn');
+        if (!listEl || !activeGroup) return;
+
+        const allDishes = deduplicateDishesArray(activeGroup.dishes || []);
+        const newCount = getNewGroupDishes().length;
+        if (adoptAllBtn) {
+          adoptAllBtn.style.display = newCount > 0 ? 'inline-block' : 'none';
+          adoptAllBtn.textContent = '+ Alle ' + newCount + ' übernehmen';
+        }
+
+        document.querySelectorAll('[data-group-dish-filter]').forEach(function (btn) {
+          btn.classList.toggle('active', btn.getAttribute('data-group-dish-filter') === groupDishesFilter);
+        });
+
+        const searchInp = el('groupDishesSearchInput');
+        const q = searchInp ? searchInp.value.toLowerCase().trim() : '';
+
+        const filtered = allDishes.filter(function (gd) {
+          const alreadyHave = Boolean(findMatchingDish(state.dishes, gd));
+          if (groupDishesFilter === 'new' && alreadyHave) return false;
+          if (q) {
+            const hay = (gd.name + ' ' + (gd.category || '') + ' ' + (gd.ownerName || '') + ' ' + (gd.ingredients || []).map(function (i) { return i.name; }).join(' ')).toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+
+        filtered.sort(function (a, b) {
+          return String(a.name || '').localeCompare(String(b.name || ''), 'de', { sensitivity: 'base' });
+        });
+
+        if (filtered.length === 0) {
+          listEl.innerHTML = '<div style="padding:20px;text-align:center;color:var(--muted);font-size:13px;font-weight:700;">' +
+            (groupDishesFilter === 'new' && !q
+              ? 'Du hast bereits alle Rezepte der Gruppe 🎉'
+              : 'Keine passenden Rezepte gefunden') +
+          '</div>';
+          return;
+        }
+
+        listEl.innerHTML = filtered.map(function (gd) {
+          const alreadyHave = Boolean(findMatchingDish(state.dishes, gd));
+          const ingText = (gd.ingredients && gd.ingredients.length > 0)
+            ? gd.ingredients.map(function (i) { return i.name; }).join(' · ')
+            : 'Keine Zutaten hinterlegt';
+          const ownerLabel = gd.ownerName ? ' · von ' + escapeHtml(gd.ownerName) : '';
+          return '<div style="padding:10px 12px;border-radius:14px;border:1px solid var(--border);background:var(--surface-2);display:flex;flex-direction:column;gap:6px;">' +
+            '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">' +
+              '<div style="display:flex;align-items:center;gap:8px;min-width:0;flex:1;">' +
+                '<span style="font-size:26px;line-height:1;">' + (gd.emoji || '🍽️') + '</span>' +
+                '<div style="min-width:0;flex:1;">' +
+                  '<div style="font-size:14px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + escapeHtml(gd.name) + '</div>' +
+                  '<div style="font-size:11px;color:var(--muted);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + escapeHtml(gd.category || 'Gericht') + ownerLabel + '</div>' +
+                '</div>' +
+              '</div>' +
+              (alreadyHave
+                ? '<span style="padding:5px 9px;border-radius:999px;background:rgba(52,199,89,0.14);color:var(--success);font-size:11px;font-weight:800;white-space:nowrap;">✓ Hast du</span>'
+                : '<button type="button" data-adopt-group-dish="' + escapeHtml(gd.id) + '" style="padding:6px 10px;border-radius:10px;border:none;background:var(--accent);color:#FFFFFF;font-size:11px;font-weight:800;cursor:pointer;white-space:nowrap;">+ Übernehmen</button>') +
+            '</div>' +
+            '<div style="font-size:11px;color:var(--muted);line-height:1.35;">' + escapeHtml(ingText) + '</div>' +
+          '</div>';
+        }).join('');
+      }
+
       function normalizeGroupData(code, raw) {
         const base = (raw && typeof raw === 'object') ? raw : {};
         return {
           code: String(code || base.code || '').toUpperCase(),
           name: String(base.name || 'Unsere Gruppe').trim() || 'Unsere Gruppe',
           members: Array.isArray(base.members) ? base.members : [],
+          dishes: deduplicateDishesArray(Array.isArray(base.dishes) ? base.dishes : []),
           plan: normalizePlan(base.plan),
           list: Array.isArray(base.list) ? base.list : [],
           doneOpen: Boolean(base.doneOpen)
@@ -2894,10 +3142,21 @@
               const raw = Object.assign({}, res.data.data || {}, { name: res.data.name || (res.data.data && res.data.data.name) });
               activeGroup = normalizeGroupData(code, raw);
               ensureCurrentMemberInGroup(activeGroup);
+              const dishSync = syncGroupDishes(activeGroup);
               if (!state.localGroups || typeof state.localGroups !== 'object') state.localGroups = {};
               state.localGroups[code] = JSON.parse(JSON.stringify(activeGroup));
               groupSyncStatus = 'cloud';
               groupSyncError = '';
+              if (dishSync.localChanged) {
+                shuffleDiscoverDeck(false);
+                saveState();
+                renderDishes();
+                renderDiscover();
+                renderSlotPickerList();
+              }
+              if (dishSync.groupChanged) {
+                await saveGroupState(true);
+              }
               renderGroup();
               if (!silent) showToast('Gruppe aktualisiert ✓');
               return;
@@ -2905,6 +3164,7 @@
             if (!res.error && !res.data && state.localGroups && state.localGroups[code]) {
               activeGroup = normalizeGroupData(code, state.localGroups[code]);
               ensureCurrentMemberInGroup(activeGroup);
+              syncGroupDishes(activeGroup);
               await saveGroupState(silent);
               return;
             }
@@ -2932,9 +3192,11 @@
 
       async function createNewGroup() {
         let code = generateGroupCode();
+        state.dishes = deduplicateDishesArray(state.dishes);
         const group = normalizeGroupData(code, {
           name: 'Unsere Gruppe',
           members: [getCurrentMemberInfo()],
+          dishes: state.dishes.map(toSharedDish),
           plan: createEmptyPlan(),
           list: [],
           doneOpen: false
@@ -2983,13 +3245,15 @@
         }
 
         ensureCurrentMemberInGroup(foundGroup);
+        syncGroupDishes(foundGroup);
         state.groupCode = code;
         activeGroup = foundGroup;
+        shuffleDiscoverDeck(false);
         saveState();
         await saveGroupState(true);
         const inp = el('groupJoinCodeInput');
         if (inp) inp.value = '';
-        renderGroup();
+        renderAll();
         showToast('Gruppe „' + foundGroup.name + '“ beigetreten! 🎉');
       }
 
@@ -3082,6 +3346,9 @@
 
           const slotSearchInp = el('slotPickerSearchInput');
           if (slotSearchInp) slotSearchInp.addEventListener('input', renderSlotPickerList);
+
+          const groupDishesSearchInp = el('groupDishesSearchInput');
+          if (groupDishesSearchInp) groupDishesSearchInp.addEventListener('input', renderGroupDishesSheet);
 
           const manualInp = el('manualItemInput');
           if (manualInp) {
@@ -3240,8 +3507,15 @@
                 const d = getDish(id);
                 if (d) {
                   openConfirm('Gericht löschen?', '"' + d.name + '" wird dauerhaft entfernt.', function () {
+                    const delNameKey = normalizeDishNameKey(d.name);
                     state.dishes = state.dishes.filter(function (x) { return x.id !== id; });
                     state.favorites = state.favorites.filter(function (fid) { return fid !== id; });
+                    if (activeGroup && Array.isArray(activeGroup.dishes)) {
+                      activeGroup.dishes = activeGroup.dishes.filter(function (gd) {
+                        return gd.id !== id && normalizeDishNameKey(gd.name) !== delNameKey;
+                      });
+                      saveGroupState(true);
+                    }
                     shuffleDiscoverDeck(true);
                     saveState();
                     renderAll();
@@ -3382,6 +3656,19 @@
               if (gti && activeGroup) {
                 const item = (activeGroup.list || []).find(function (i) { return i.id === gti.getAttribute('data-group-toggle-item'); });
                 if (item) { item.done = !item.done; saveGroupState(true); renderGroup(); }
+                return;
+              }
+
+              const gdf = target.closest('[data-group-dish-filter]');
+              if (gdf) {
+                groupDishesFilter = gdf.getAttribute('data-group-dish-filter') || 'new';
+                renderGroupDishesSheet();
+                return;
+              }
+
+              const adoptBtn = target.closest('[data-adopt-group-dish]');
+              if (adoptBtn) {
+                adoptGroupDish(adoptBtn.getAttribute('data-adopt-group-dish'));
                 return;
               }
 
@@ -3632,6 +3919,20 @@
               else if (act === 'close-group-info') {
                 el('groupInfoSheet').classList.remove('open');
               }
+              else if (act === 'open-group-dishes') {
+                if (!activeGroup) return;
+                const inp = el('groupDishesSearchInput');
+                if (inp) inp.value = '';
+                groupDishesFilter = getNewGroupDishes().length > 0 ? 'new' : 'all';
+                renderGroupDishesSheet();
+                el('groupDishesSheet').classList.add('open');
+              }
+              else if (act === 'close-group-dishes') {
+                el('groupDishesSheet').classList.remove('open');
+              }
+              else if (act === 'group-adopt-all') {
+                adoptAllNewGroupDishes();
+              }
               else if (act === 'group-copy-code') {
                 if (!activeGroup || !activeGroup.code) return;
                 const code = activeGroup.code;
@@ -3744,15 +4045,44 @@
                 if (editingDishId) {
                   const existing = getDish(editingDishId);
                   if (existing) {
+                    const oldNameKey = normalizeDishNameKey(existing.name);
                     existing.name = name;
                     existing.emoji = emoji;
                     existing.category = cat;
                     existing.ingredients = ings;
+                    existing.updatedAt = Date.now();
+                    if (activeGroup) {
+                      if (!Array.isArray(activeGroup.dishes)) activeGroup.dishes = [];
+                      const gMatch = activeGroup.dishes.find(function (gd) {
+                        return gd.id === existing.id || normalizeDishNameKey(gd.name) === oldNameKey || normalizeDishNameKey(gd.name) === normalizeDishNameKey(name);
+                      });
+                      if (gMatch) {
+                        gMatch.name = name;
+                        gMatch.emoji = emoji;
+                        gMatch.category = cat;
+                        gMatch.ingredients = JSON.parse(JSON.stringify(ings));
+                        gMatch.updatedAt = existing.updatedAt;
+                      } else {
+                        activeGroup.dishes.push(toSharedDish(existing));
+                      }
+                      activeGroup.dishes = deduplicateDishesArray(activeGroup.dishes);
+                      saveGroupState(true);
+                    }
                   }
                   editingDishId = null;
                   showToast('Gericht aktualisiert');
                 } else {
-                  state.dishes.push({ id: 'd_' + Date.now(), name: name, emoji: emoji, category: cat, lastMade: new Date().toISOString().slice(0, 10), dislikes: 0, ingredients: ings });
+                  const newNameKey = normalizeDishNameKey(name);
+                  const alreadyExists = state.dishes.some(function (d) { return normalizeDishNameKey(d.name) === newNameKey; });
+                  if (alreadyExists) {
+                    return showToast('Dieses Gericht gibt es schon');
+                  }
+                  const newDish = { id: 'd_' + Date.now(), name: name, emoji: emoji, category: cat, lastMade: new Date().toISOString().slice(0, 10), dislikes: 0, ingredients: ings, updatedAt: Date.now() };
+                  state.dishes.push(newDish);
+                  if (activeGroup) {
+                    syncGroupDishes(activeGroup);
+                    saveGroupState(true);
+                  }
                   showToast('Gericht gespeichert');
                 }
                 el('newDishSheet').classList.remove('open');
