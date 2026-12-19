@@ -600,10 +600,16 @@
     <section id="view-gerichte" class="view-section">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;">
         <h2 style="margin:0;font-size:20px;font-weight:900;">Gerichte (<span id="dishCountLabel">32</span>)</h2>
-        <button type="button" data-action="open-new-dish"
-          style="padding:8px 12px;border-radius:12px;border:none;background:var(--accent);color:#FFFFFF;font-size:12px;font-weight:800;cursor:pointer;">
-          + Neues Gericht
-        </button>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <button type="button" data-action="open-fridge"
+            style="padding:8px 10px;border-radius:12px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap;">
+            🧊 Was hab ich da?
+          </button>
+          <button type="button" data-action="open-new-dish"
+            style="padding:8px 12px;border-radius:12px;border:none;background:var(--accent);color:#FFFFFF;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap;">
+            + Neu
+          </button>
+        </div>
       </div>
 
       <input type="text" id="dishSearchInput" class="ios-input" placeholder="Gericht oder Zutat suchen..." style="margin-bottom:10px;" />
@@ -654,6 +660,11 @@
           +
         </button>
       </div>
+
+      <button type="button" id="personalCheckoutBtn" data-action="open-checkout-personal"
+        style="display:none;width:100%;margin-bottom:12px;padding:12px 14px;border-radius:14px;border:none;background:var(--success);color:#FFFFFF;font-size:13px;font-weight:800;cursor:pointer;">
+        💸 Einkauf tracken
+      </button>
 
       <div id="shoppingListActive" style="display:flex;flex-direction:column;gap:10px;"></div>
       <div id="shoppingListDoneWrap" style="margin-top:14px;"></div>
@@ -818,6 +829,11 @@
             +
           </button>
         </div>
+
+        <button type="button" id="groupCheckoutBtn" data-action="open-checkout-group"
+          style="display:none;width:100%;padding:12px 14px;border-radius:14px;border:none;background:var(--success);color:#FFFFFF;font-size:13px;font-weight:800;cursor:pointer;">
+          💸 Einkauf tracken
+        </button>
 
         <div id="groupShoppingListActive" style="display:flex;flex-direction:column;gap:10px;"></div>
         <div id="groupShoppingListDoneWrap"></div>
@@ -1121,6 +1137,60 @@
       </div>
 
       <div id="groupDishesList" style="display:flex;flex-direction:column;gap:8px;flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:6px;"></div>
+    </div>
+  </div>
+
+  <!-- Resteverwertung / Was hab ich noch da? Sheet -->
+  <div id="fridgeSheet" class="overlay-sheet">
+    <div class="sheet-panel" style="display:flex;flex-direction:column;max-height:85dvh;overflow:hidden;">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;flex-shrink:0;">
+        <div style="font-size:17px;font-weight:900;">🧊 Was hab ich noch da?</div>
+        <button type="button" data-action="close-fridge"
+          style="width:32px;height:32px;border-radius:10px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);font-weight:800;cursor:pointer;">✕</button>
+      </div>
+      <div style="font-size:12px;color:var(--muted);font-weight:600;margin-bottom:8px;flex-shrink:0;">
+        Gib Zutaten ein oder tippe Vorschläge an – wir zeigen passende Gerichte.
+      </div>
+      <div style="display:flex;gap:6px;margin-bottom:8px;flex-shrink:0;">
+        <input type="text" id="fridgeSearchInput" class="ios-input" placeholder="z.B. Sahne, Hack, Nudeln..." />
+        <button type="button" data-action="fridge-clear"
+          style="padding:0 12px;border-radius:12px;border:1px solid var(--border);background:var(--surface-2);color:var(--muted);font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap;">
+          Reset
+        </button>
+      </div>
+      <div id="fridgeQuickChips" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;flex-shrink:0;"></div>
+      <div id="fridgeResultsWrap" style="display:flex;flex-direction:column;gap:8px;flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:6px;"></div>
+    </div>
+  </div>
+
+  <!-- Einkauf abschließen -> Ausgabe buchen Sheet -->
+  <div id="checkoutExpenseSheet" class="overlay-sheet">
+    <div class="sheet-panel">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+        <div style="font-size:17px;font-weight:900;">💸 Einkauf abschließen</div>
+        <button type="button" data-action="close-checkout-sheet"
+          style="width:32px;height:32px;border-radius:10px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);font-weight:800;cursor:pointer;">✕</button>
+      </div>
+      <div id="checkoutSummaryText" style="font-size:12px;color:var(--muted);font-weight:600;margin-bottom:12px;">
+        Die abgehakten Artikel werden entfernt und der Betrag direkt als Ausgabe gespeichert.
+      </div>
+      <div style="display:flex;gap:8px;margin-bottom:8px;">
+        <input type="number" step="0.01" id="checkoutAmountInput" class="ios-input" placeholder="Betrag (€)" />
+        <input type="text" id="checkoutNoteInput" class="ios-input" placeholder="Laden / Notiz" />
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px;">
+        <button type="button" class="chip" data-checkout-store="REWE">REWE</button>
+        <button type="button" class="chip" data-checkout-store="Aldi">Aldi</button>
+        <button type="button" class="chip" data-checkout-store="Lidl">Lidl</button>
+        <button type="button" class="chip" data-checkout-store="Edeka">Edeka</button>
+        <button type="button" class="chip" data-checkout-store="Kaufland">Kaufland</button>
+        <button type="button" class="chip" data-checkout-store="Netto">Netto</button>
+        <button type="button" class="chip" data-checkout-store="Rossmann">Rossmann</button>
+      </div>
+      <button type="button" data-action="confirm-checkout-expense"
+        style="width:100%;padding:13px;border-radius:16px;border:none;background:var(--accent);color:#FFFFFF;font-size:14px;font-weight:800;cursor:pointer;">
+        Ausgabe buchen &amp; erledigte entfernen
+      </button>
     </div>
   </div>
 
@@ -1654,6 +1724,8 @@
       let groupSyncStatus = '';
       let groupSyncError = '';
       let groupDishesFilter = 'new';
+      let fridgeChipsSelected = new Set();
+      let checkoutTarget = 'personal';
       let groupPollTimer = null;
       let planModalDishId = null;
       let planModalDay = 'Mo';
@@ -2348,6 +2420,16 @@
           }).join('');
         }
 
+        const checkoutBtn = el('personalCheckoutBtn');
+        if (checkoutBtn) {
+          if (doneItems.length >= 1) {
+            checkoutBtn.style.display = 'block';
+            checkoutBtn.textContent = '💸 Einkauf tracken (' + doneItems.length + ' gekauft)';
+          } else {
+            checkoutBtn.style.display = 'none';
+          }
+        }
+
         if (doneItems.length > 0) {
           doneWrap.innerHTML =
             '<button type="button" data-action="toggle-done-section" style="width:100%;display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-radius:14px;border:1px solid var(--border);background:var(--surface);color:var(--muted);font-size:13px;font-weight:800;cursor:pointer;">' +
@@ -2544,6 +2626,137 @@
         }).join('');
       }
 
+      function getFridgeActiveTerms() {
+        const terms = [];
+        fridgeChipsSelected.forEach(function (t) {
+          const clean = String(t || '').trim().toLowerCase();
+          if (clean && !terms.includes(clean)) terms.push(clean);
+        });
+        const inp = el('fridgeSearchInput');
+        if (inp && inp.value.trim()) {
+          inp.value.split(/[,;]+/).forEach(function (part) {
+            const clean = part.trim().toLowerCase();
+            if (clean && !terms.includes(clean)) terms.push(clean);
+          });
+        }
+        return terms;
+      }
+
+      function getTopIngredientsForFridge() {
+        const counts = {};
+        const labels = {};
+        (state.dishes || []).forEach(function (d) {
+          (d.ingredients || []).forEach(function (ing) {
+            const name = String((ing && ing.name) || '').trim();
+            if (!name) return;
+            const key = name.toLowerCase();
+            counts[key] = (counts[key] || 0) + 1;
+            if (!labels[key]) labels[key] = name;
+          });
+        });
+        return Object.keys(counts)
+          .sort(function (a, b) { return counts[b] - counts[a]; })
+          .slice(0, 10)
+          .map(function (k) { return { key: k, label: labels[k] }; });
+      }
+
+      function renderFridgeSheet() {
+        const chipsWrap = el('fridgeQuickChips');
+        const resultsWrap = el('fridgeResultsWrap');
+        if (!chipsWrap || !resultsWrap) return;
+
+        const topIngs = getTopIngredientsForFridge();
+        chipsWrap.innerHTML = topIngs.map(function (it) {
+          const active = fridgeChipsSelected.has(it.key);
+          return '<button type="button" class="chip' + (active ? ' active' : '') + '" data-fridge-chip="' + escapeHtml(it.key) + '">' + escapeHtml(it.label) + '</button>';
+        }).join('');
+
+        const terms = getFridgeActiveTerms();
+        if (terms.length === 0) {
+          resultsWrap.innerHTML = '<div style="padding:22px 12px;text-align:center;color:var(--muted);font-size:13px;font-weight:700;">Tippe oben Zutaten an oder gib ein, was noch im Kühlschrank ist 🧊</div>';
+          return;
+        }
+
+        const results = [];
+        (state.dishes || []).forEach(function (d) {
+          const ings = Array.isArray(d.ingredients) ? d.ingredients : [];
+          const matched = [];
+          const missing = [];
+          ings.forEach(function (ing) {
+            const n = String((ing && ing.name) || '').trim();
+            if (!n) return;
+            const low = n.toLowerCase();
+            const isHit = terms.some(function (t) { return low.includes(t) || t.includes(low); });
+            if (isHit) matched.push(n);
+            else missing.push(n);
+          });
+          if (matched.length > 0) {
+            results.push({ dish: d, matched: matched, missing: missing });
+          }
+        });
+
+        results.sort(function (a, b) {
+          if (b.matched.length !== a.matched.length) return b.matched.length - a.matched.length;
+          if (a.missing.length !== b.missing.length) return a.missing.length - b.missing.length;
+          return a.dish.name.localeCompare(b.dish.name, 'de', { sensitivity: 'base' });
+        });
+
+        if (results.length === 0) {
+          resultsWrap.innerHTML = '<div style="padding:22px 12px;text-align:center;color:var(--muted);font-size:13px;font-weight:700;">Kein passendes Gericht für diese Zutaten gefunden</div>';
+          return;
+        }
+
+        resultsWrap.innerHTML = results.map(function (r) {
+          const d = r.dish;
+          const badge = r.missing.length === 0
+            ? '<span style="padding:3px 8px;border-radius:999px;background:rgba(52,199,89,0.15);color:var(--success);font-size:11px;font-weight:800;white-space:nowrap;">✓ Alles da!</span>'
+            : '<span style="padding:3px 8px;border-radius:999px;background:var(--accent-soft);color:var(--accent);font-size:11px;font-weight:800;white-space:nowrap;">' + (r.missing.length === 1 ? 'Nur 1 fehlt' : r.missing.length + ' fehlen') + '</span>';
+          return '<div style="padding:10px 12px;border-radius:14px;border:1px solid var(--border);background:var(--surface-2);display:flex;flex-direction:column;gap:6px;">' +
+            '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">' +
+              '<div style="display:flex;align-items:center;gap:8px;min-width:0;flex:1;">' +
+                '<span style="font-size:26px;line-height:1;">' + (d.emoji || '🍽️') + '</span>' +
+                '<div style="min-width:0;flex:1;">' +
+                  '<div style="font-size:14px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + escapeHtml(d.name) + '</div>' +
+                  '<div style="font-size:11px;color:var(--muted);font-weight:600;">' + escapeHtml(d.category || 'Gericht') + '</div>' +
+                '</div>' +
+              '</div>' +
+              badge +
+            '</div>' +
+            '<div style="font-size:11px;line-height:1.4;">' +
+              '<span style="color:var(--success);font-weight:700;">✓ ' + escapeHtml(r.matched.join(', ')) + '</span>' +
+              (r.missing.length > 0 ? '<br><span style="color:var(--muted);">Fehlt: ' + escapeHtml(r.missing.join(', ')) + '</span>' : '') +
+            '</div>' +
+            '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:2px;">' +
+              '<button type="button" data-fridge-open-portion="' + d.id + '" style="padding:7px;border-radius:10px;border:none;background:var(--accent-soft);color:var(--accent);font-size:12px;font-weight:800;cursor:pointer;">+ Liste</button>' +
+              '<button type="button" data-fridge-open-plan="' + d.id + '" style="padding:7px;border-radius:10px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:12px;font-weight:800;cursor:pointer;">+ Plan</button>' +
+            '</div>' +
+          '</div>';
+        }).join('');
+      }
+
+      function openCheckoutExpenseSheet(target) {
+        checkoutTarget = target === 'group' ? 'group' : 'personal';
+        const list = (checkoutTarget === 'group' && activeGroup && Array.isArray(activeGroup.list))
+          ? activeGroup.list
+          : state.list;
+        const doneCount = list.filter(function (i) { return i.done; }).length;
+        if (doneCount === 0) {
+          showToast('Noch keine Artikel abgehakt');
+          return;
+        }
+        const sumEl = el('checkoutSummaryText');
+        if (sumEl) {
+          sumEl.textContent = doneCount + (doneCount === 1 ? ' abgehakter Artikel wird' : ' abgehakte Artikel werden') +
+            ' aus der ' + (checkoutTarget === 'group' ? 'Gruppen-Liste' : 'Einkaufsliste') + ' entfernt und der Betrag direkt bei Ausgaben gebucht.';
+        }
+        const amtInp = el('checkoutAmountInput');
+        const noteInp = el('checkoutNoteInput');
+        if (amtInp) amtInp.value = '';
+        if (noteInp) noteInp.value = '';
+        el('checkoutExpenseSheet').classList.add('open');
+        if (amtInp) setTimeout(function () { amtInp.focus(); }, 60);
+      }
+
       function openConfirm(title, text, onOk) {
         el('confirmTitle').textContent = title;
         el('confirmText').textContent = text;
@@ -2699,6 +2912,16 @@
                 items.map(function (it) { return renderListItemRow(it, 'data-group-toggle-item'); }).join('') +
               '</div>';
             }).join('');
+          }
+
+          const gCheckoutBtn = el('groupCheckoutBtn');
+          if (gCheckoutBtn) {
+            if (doneItems.length >= 1) {
+              gCheckoutBtn.style.display = 'block';
+              gCheckoutBtn.textContent = '💸 Einkauf tracken (' + doneItems.length + ' gekauft)';
+            } else {
+              gCheckoutBtn.style.display = 'none';
+            }
           }
 
           if (doneItems.length > 0) {
@@ -3401,6 +3624,9 @@
           const groupDishesSearchInp = el('groupDishesSearchInput');
           if (groupDishesSearchInp) groupDishesSearchInp.addEventListener('input', renderGroupDishesSheet);
 
+          const fridgeSearchInp = el('fridgeSearchInput');
+          if (fridgeSearchInp) fridgeSearchInp.addEventListener('input', renderFridgeSheet);
+
           const manualInp = el('manualItemInput');
           if (manualInp) {
             manualInp.addEventListener('keydown', function (ev) {
@@ -3712,8 +3938,34 @@
                 return;
               }
 
+              const fridgeChip = target.closest('[data-fridge-chip]');
+              if (fridgeChip) {
+                const key = fridgeChip.getAttribute('data-fridge-chip');
+                if (fridgeChipsSelected.has(key)) fridgeChipsSelected.delete(key);
+                else fridgeChipsSelected.add(key);
+                renderFridgeSheet();
+                return;
+              }
+
+              const fridgePor = target.closest('[data-fridge-open-portion]');
+              if (fridgePor) {
+                el('fridgeSheet').classList.remove('open');
+                openPortionSheet(fridgePor.getAttribute('data-fridge-open-portion'), null);
+                return;
+              }
+
+              const fridgePlan = target.closest('[data-fridge-open-plan]');
+              if (fridgePlan) {
+                el('fridgeSheet').classList.remove('open');
+                openPlanDishModal(fridgePlan.getAttribute('data-fridge-open-plan'));
+                return;
+              }
+
               const sc = target.closest('[data-store-chip]');
               if (sc) { el('expenseNoteInput').value = sc.getAttribute('data-store-chip'); return; }
+
+              const csc = target.closest('[data-checkout-store]');
+              if (csc) { el('checkoutNoteInput').value = csc.getAttribute('data-checkout-store'); return; }
 
               const de = target.closest('[data-del-expense]');
               if (de) {
@@ -3944,6 +4196,46 @@
                   renderPlan();
                   showToast('Wochenplan geleert');
                 });
+              }
+              else if (act === 'open-checkout-personal') {
+                openCheckoutExpenseSheet('personal');
+              }
+              else if (act === 'open-checkout-group') {
+                openCheckoutExpenseSheet('group');
+              }
+              else if (act === 'close-checkout-sheet') {
+                el('checkoutExpenseSheet').classList.remove('open');
+              }
+              else if (act === 'confirm-checkout-expense') {
+                const amt = parseFloat(el('checkoutAmountInput').value);
+                if (!amt || amt <= 0) return showToast('Bitte gültigen Betrag eingeben');
+                const note = (el('checkoutNoteInput').value || '').trim() || (checkoutTarget === 'group' && activeGroup ? ('Einkauf · ' + activeGroup.name) : 'Einkauf');
+                state.expenses.push({ id: 'e_' + Date.now(), amount: amt, note: note, date: new Date().toISOString() });
+                if (checkoutTarget === 'group' && activeGroup && Array.isArray(activeGroup.list)) {
+                  activeGroup.list = activeGroup.list.filter(function (i) { return !i.done; });
+                  saveGroupState(true);
+                } else {
+                  state.list = state.list.filter(function (i) { return !i.done; });
+                }
+                el('checkoutExpenseSheet').classList.remove('open');
+                saveState();
+                renderAll();
+                showToast('Einkauf (' + amt.toFixed(2) + ' €) gebucht & aufgeräumt ✓');
+              }
+              else if (act === 'open-fridge') {
+                renderFridgeSheet();
+                el('fridgeSheet').classList.add('open');
+                const inp = el('fridgeSearchInput');
+                if (inp) setTimeout(function () { inp.focus(); }, 60);
+              }
+              else if (act === 'close-fridge') {
+                el('fridgeSheet').classList.remove('open');
+              }
+              else if (act === 'fridge-clear') {
+                fridgeChipsSelected = new Set();
+                const inp = el('fridgeSearchInput');
+                if (inp) inp.value = '';
+                renderFridgeSheet();
               }
               else if (act === 'plan-to-list') {
                 let count = 0;
