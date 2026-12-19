@@ -291,7 +291,7 @@
       display: none;
       position: fixed;
       inset: 0;
-      z-index: 60;
+      z-index: 110;
       background: rgba(0, 0, 0, 0.45);
       align-items: flex-end;
       justify-content: center;
@@ -335,7 +335,7 @@
       display: none;
       position: fixed;
       inset: 0;
-      z-index: 70;
+      z-index: 100;
       background: rgba(0, 0, 0, 0.45);
       justify-content: flex-start;
     }
@@ -452,7 +452,7 @@
       left: 50%;
       transform: translateX(-50%);
       bottom: calc(86px + env(safe-area-inset-bottom));
-      z-index: 95;
+      z-index: 120;
       background: rgba(28, 28, 30, 0.94);
       color: #FFFFFF;
       padding: 10px 16px;
@@ -495,11 +495,11 @@
         </button>
       </div>
 
-      <div style="display:flex;flex-direction:column;gap:10px;">
+      <form id="onboardForm" style="display:flex;flex-direction:column;gap:10px;">
         <input type="email" id="onboardEmailInput" class="ios-input" placeholder="E-Mail-Adresse" autocomplete="email" />
         <input type="password" id="onboardPasswordInput" class="ios-input" placeholder="Passwort (mind. 6 Zeichen)" autocomplete="current-password" />
         <div id="onboardMsg" style="display:none;font-size:12px;font-weight:700;padding:8px 10px;border-radius:10px;"></div>
-        <button type="button" id="onboardSubmitBtn" data-action="onboard-submit"
+        <button type="submit" id="onboardSubmitBtn" data-action="onboard-submit"
           style="width:100%;padding:13px;border-radius:14px;border:none;background:var(--accent);color:#FFFFFF;font-size:15px;font-weight:800;cursor:pointer;margin-top:4px;">
           Anmelden
         </button>
@@ -507,7 +507,7 @@
           style="background:transparent;border:none;color:var(--accent);font-size:12px;font-weight:700;padding:4px 0;text-align:center;cursor:pointer;">
           Passwort vergessen?
         </button>
-      </div>
+      </form>
     </div>
   </div>
 
@@ -633,13 +633,13 @@
         </button>
       </div>
 
-      <div class="card" style="padding:10px;margin-bottom:10px;display:flex;gap:8px;">
+      <form id="manualItemForm" class="card" style="padding:10px;margin-bottom:10px;display:flex;gap:8px;">
         <input type="text" id="manualItemInput" class="ios-input" placeholder="Zutat hinzufügen..." />
-        <button type="button" data-action="add-manual-item"
+        <button type="submit" data-action="add-manual-item"
           style="padding:0 16px;border-radius:12px;border:none;background:var(--accent);color:#FFFFFF;font-size:18px;font-weight:900;cursor:pointer;">
           +
         </button>
-      </div>
+      </form>
 
       <div style="display:flex;gap:6px;margin-bottom:12px;">
         <button type="button" class="chip active" data-list-sort="aisle">REWE-Gänge</button>
@@ -662,7 +662,7 @@
 
       <div id="budgetSummaryCard" class="card" style="padding:14px;margin-bottom:12px;"></div>
 
-      <div class="card" style="padding:14px;margin-bottom:12px;">
+      <form id="expenseForm" class="card" style="padding:14px;margin-bottom:12px;">
         <div style="font-size:13px;font-weight:800;margin-bottom:8px;">Ausgabe eintragen</div>
         <div style="display:flex;gap:8px;margin-bottom:8px;">
           <input type="number" step="0.01" id="expenseAmountInput" class="ios-input" placeholder="Betrag (€)" />
@@ -677,11 +677,11 @@
           <button type="button" class="chip" data-store-chip="Netto">Netto</button>
           <button type="button" class="chip" data-store-chip="Rossmann">Rossmann</button>
         </div>
-        <button type="button" data-action="add-expense"
+        <button type="submit" data-action="add-expense"
           style="width:100%;padding:11px;border-radius:12px;border:none;background:var(--accent);color:#FFFFFF;font-size:14px;font-weight:800;cursor:pointer;">
           Speichern
         </button>
-      </div>
+      </form>
 
       <div class="card" style="padding:14px;margin-bottom:12px;">
         <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
@@ -763,14 +763,14 @@
 
       <!-- Supabase Account & Cloud-Sync -->
       <div class="card" style="padding:14px;margin-bottom:12px;">
-        <div style="font-size:14px;font-weight:800;margin-bottom:4px;">Account & Cloud-Sync</div>
+        <div style="font-size:14px;font-weight:800;margin-bottom:4px;">Account &amp; Cloud-Sync</div>
         <div id="authStatusText" style="font-size:12px;color:var(--muted);margin-bottom:10px;">Nicht angemeldet</div>
 
-        <div id="authLoggedOutBox" style="display:flex;flex-direction:column;gap:8px;">
-          <input type="email" id="authEmailInput" class="ios-input" placeholder="E-Mail-Adresse" />
-          <input type="password" id="authPasswordInput" class="ios-input" placeholder="Passwort (mind. 6 Zeichen)" />
+        <form id="authLoggedOutBox" style="display:flex;flex-direction:column;gap:8px;">
+          <input type="email" id="authEmailInput" class="ios-input" placeholder="E-Mail-Adresse" autocomplete="email" />
+          <input type="password" id="authPasswordInput" class="ios-input" placeholder="Passwort (mind. 6 Zeichen)" autocomplete="current-password" />
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-            <button type="button" data-action="auth-login"
+            <button type="submit" data-action="auth-login"
               style="padding:10px;border-radius:12px;border:none;background:var(--accent);color:#FFFFFF;font-size:13px;font-weight:800;cursor:pointer;">Anmelden</button>
             <button type="button" data-action="auth-signup"
               style="padding:10px;border-radius:12px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);font-size:13px;font-weight:800;cursor:pointer;">Registrieren</button>
@@ -779,14 +779,14 @@
             style="background:transparent;border:none;color:var(--accent);font-size:12px;font-weight:700;padding:4px 0;text-align:center;cursor:pointer;">
             Passwort vergessen?
           </button>
-        </div>
+        </form>
 
-        <div id="authRecoveryBox" style="display:none;flex-direction:column;gap:8px;margin-top:8px;">
+        <form id="authRecoveryBox" style="display:none;flex-direction:column;gap:8px;margin-top:8px;">
           <div style="font-size:12px;font-weight:800;color:var(--accent);">Neues Passwort festlegen</div>
-          <input type="password" id="authNewPasswordInput" class="ios-input" placeholder="Neues Passwort (mind. 6 Zeichen)" />
-          <button type="button" data-action="auth-save-new-pw"
+          <input type="password" id="authNewPasswordInput" class="ios-input" placeholder="Neues Passwort (mind. 6 Zeichen)" autocomplete="new-password" />
+          <button type="submit" data-action="auth-save-new-pw"
             style="padding:10px;border-radius:12px;border:none;background:var(--success);color:#FFFFFF;font-size:13px;font-weight:800;cursor:pointer;">Neues Passwort speichern</button>
-        </div>
+        </form>
 
         <div id="authLoggedInBox" style="display:none;flex-direction:column;gap:8px;">
           <button type="button" data-action="sync-now"
@@ -794,10 +794,21 @@
 
           <div style="border-top:1px solid var(--border);margin:4px 0;"></div>
 
-          <div style="font-size:12px;font-weight:800;color:var(--muted);">E-Mail-Adresse ändern</div>
-          <input type="email" id="authNewEmailInput" class="ios-input" placeholder="Neue E-Mail-Adresse" />
-          <button type="button" data-action="auth-change-email"
-            style="padding:10px;border-radius:12px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);font-size:13px;font-weight:800;cursor:pointer;">E-Mail ändern</button>
+          <form id="authChangeEmailForm" style="display:flex;flex-direction:column;gap:8px;">
+            <div style="font-size:12px;font-weight:800;color:var(--muted);">E-Mail-Adresse ändern</div>
+            <input type="email" id="authNewEmailInput" class="ios-input" placeholder="Neue E-Mail-Adresse" autocomplete="email" />
+            <button type="submit" data-action="auth-change-email"
+              style="padding:10px;border-radius:12px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);font-size:13px;font-weight:800;cursor:pointer;">E-Mail ändern</button>
+          </form>
+
+          <div style="border-top:1px solid var(--border);margin:4px 0;"></div>
+
+          <form id="authChangePwForm" style="display:flex;flex-direction:column;gap:8px;">
+            <div style="font-size:12px;font-weight:800;color:var(--muted);">Passwort ändern</div>
+            <input type="password" id="authChangePwInput" class="ios-input" placeholder="Neues Passwort (mind. 6 Zeichen)" autocomplete="new-password" />
+            <button type="submit" data-action="auth-change-password"
+              style="padding:10px;border-radius:12px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);font-size:13px;font-weight:800;cursor:pointer;">Passwort ändern</button>
+          </form>
 
           <div style="border-top:1px solid var(--border);margin:4px 0;"></div>
 
@@ -883,18 +894,18 @@
         <button type="button" data-action="close-new-dish"
           style="width:32px;height:32px;border-radius:10px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);font-weight:800;cursor:pointer;">✕</button>
       </div>
-      <div style="display:flex;flex-direction:column;gap:10px;">
+      <form id="newDishForm" style="display:flex;flex-direction:column;gap:10px;">
         <div style="display:flex;gap:8px;">
           <input type="text" id="newDishEmoji" class="ios-input" value="🍽️" style="width:64px;text-align:center;font-size:20px;" />
           <input type="text" id="newDishName" class="ios-input" placeholder="Name des Gerichts" />
         </div>
         <input type="text" id="newDishCategory" class="ios-input" placeholder="Kategorie (z.B. Schnell, Pasta, Ofen)" />
         <textarea id="newDishIngredients" class="ios-input" rows="3" placeholder="Zutaten mit Komma trennen (z.B. Nudeln, Sahne, Käse)"></textarea>
-        <button type="button" data-action="save-new-dish"
+        <button type="submit" data-action="save-new-dish"
           style="width:100%;padding:12px;border-radius:14px;border:none;background:var(--accent);color:#FFFFFF;font-size:14px;font-weight:800;cursor:pointer;">
           Gericht speichern
         </button>
-      </div>
+      </form>
     </div>
   </div>
 
@@ -906,11 +917,13 @@
         <button type="button" data-action="close-budget-sheet"
           style="width:32px;height:32px;border-radius:10px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);font-weight:800;cursor:pointer;">✕</button>
       </div>
-      <input type="number" id="budgetLimitInput" class="ios-input" placeholder="z.B. 350" style="margin-bottom:12px;" />
-      <button type="button" data-action="save-budget"
-        style="width:100%;padding:12px;border-radius:14px;border:none;background:var(--accent);color:#FFFFFF;font-size:14px;font-weight:800;cursor:pointer;">
-        Speichern
-      </button>
+      <form id="budgetForm">
+        <input type="number" id="budgetLimitInput" class="ios-input" placeholder="z.B. 350" style="margin-bottom:12px;" />
+        <button type="submit" data-action="save-budget"
+          style="width:100%;padding:12px;border-radius:14px;border:none;background:var(--accent);color:#FFFFFF;font-size:14px;font-weight:800;cursor:pointer;">
+          Speichern
+        </button>
+      </form>
     </div>
   </div>
 
@@ -1257,6 +1270,7 @@
         const signupTab = el('onboardTabSignup');
         const submitBtn = el('onboardSubmitBtn');
         const forgotBtn = el('onboardForgotBtn');
+        const pwInput = el('onboardPasswordInput');
         const msgBox = el('onboardMsg');
         if (msgBox) { msgBox.style.display = 'none'; msgBox.textContent = ''; }
 
@@ -1273,6 +1287,7 @@
           }
           if (submitBtn) submitBtn.textContent = 'Anmelden';
           if (forgotBtn) forgotBtn.style.display = 'block';
+          if (pwInput) pwInput.setAttribute('autocomplete', 'current-password');
         } else {
           if (signupTab) {
             signupTab.style.background = 'var(--surface)';
@@ -1286,6 +1301,7 @@
           }
           if (submitBtn) submitBtn.textContent = 'Registrieren';
           if (forgotBtn) forgotBtn.style.display = 'none';
+          if (pwInput) pwInput.setAttribute('autocomplete', 'new-password');
         }
       }
 
@@ -2090,6 +2106,145 @@
         }
       }
 
+      function handleOnboardingSubmit() {
+        if (!supabaseClient) return showOnboardMsg('Supabase nicht initialisiert.', true);
+        const email = el('onboardEmailInput').value.trim();
+        const password = el('onboardPasswordInput').value;
+        if (!email || !password) return showOnboardMsg('Bitte E-Mail und Passwort eingeben.', true);
+
+        if (onboardMode === 'login') {
+          supabaseClient.auth.signInWithPassword({ email: email, password: password }).then(function (r) {
+            if (r.error) showOnboardMsg(r.error.message, true);
+            else {
+              currentUser = r.data.user;
+              updateAuthUI();
+              closeOnboarding();
+              loadFromCloud();
+              showToast('Willkommen zurück! ✓');
+            }
+          });
+        } else {
+          if (password.length < 6) return showOnboardMsg('Das Passwort muss mind. 6 Zeichen lang sein.', true);
+          supabaseClient.auth.signUp({ email: email, password: password }).then(function (r) {
+            if (r.error) showOnboardMsg(r.error.message, true);
+            else {
+              currentUser = r.data && r.data.user ? r.data.user : null;
+              updateAuthUI();
+              openOnboardingAvatar();
+              if (!r.data || !r.data.session) {
+                showToast('Account erstellt! Bitte ggf. E-Mail bestätigen.');
+              }
+            }
+          });
+        }
+      }
+
+      function handleManualItemAdd() {
+        const inp = el('manualItemInput');
+        if (inp && inp.value.trim()) {
+          addOrMergeItem(inp.value.trim(), 'sonstiges');
+          inp.value = '';
+          saveState();
+          renderList();
+        }
+      }
+
+      function handleExpenseAdd() {
+        const amt = parseFloat(el('expenseAmountInput').value);
+        if (!amt || amt <= 0) return showToast('Bitte gültigen Betrag eingeben');
+        state.expenses.push({ id: 'e_' + Date.now(), amount: amt, note: el('expenseNoteInput').value.trim() || 'Einkauf', date: new Date().toISOString() });
+        el('expenseAmountInput').value = '';
+        el('expenseNoteInput').value = '';
+        saveState();
+        renderExpenses();
+        showToast('Ausgabe gespeichert');
+      }
+
+      function handleBudgetSave() {
+        const v = parseFloat(el('budgetLimitInput').value);
+        if (v > 0) {
+          state.monthlyBudget = v;
+          saveState();
+          renderExpenses();
+          el('budgetSheet').classList.remove('open');
+        }
+      }
+
+      function handleDishSave() {
+        const name = el('newDishName').value.trim();
+        const emoji = el('newDishEmoji').value.trim() || '🍽️';
+        const cat = el('newDishCategory').value.trim() || 'Eigenes';
+        const rawIng = el('newDishIngredients').value.trim();
+        if (!name) return showToast('Bitte einen Namen eingeben');
+        const ings = rawIng ? rawIng.split(',').map(function (s) {
+          return { name: s.trim(), aisle: 'sonstiges' };
+        }).filter(function (i) { return i.name; }) : [];
+        if (editingDishId) {
+          const existing = getDish(editingDishId);
+          if (existing) {
+            existing.name = name;
+            existing.emoji = emoji;
+            existing.category = cat;
+            existing.ingredients = ings;
+          }
+          editingDishId = null;
+          showToast('Gericht aktualisiert');
+        } else {
+          state.dishes.push({ id: 'd_' + Date.now(), name: name, emoji: emoji, category: cat, lastMade: new Date().toISOString().slice(0, 10), ingredients: ings });
+          showToast('Gericht gespeichert');
+        }
+        el('newDishSheet').classList.remove('open');
+        saveState();
+        renderAll();
+      }
+
+      function handleDrawerLogin() {
+        if (!supabaseClient) return showToast('Supabase Anon-Key eintragen');
+        const email = el('authEmailInput').value.trim();
+        const password = el('authPasswordInput').value;
+        supabaseClient.auth.signInWithPassword({ email: email, password: password }).then(function (r) {
+          if (r.error) showToast(r.error.message);
+          else { currentUser = r.data.user; updateAuthUI(); loadFromCloud(); showToast('Angemeldet ✓'); }
+        });
+      }
+
+      function handleRecoverySavePw() {
+        if (!supabaseClient) return showToast('Supabase Anon-Key eintragen');
+        const pw = el('authNewPasswordInput').value;
+        if (pw.length < 6) return showToast('Mind. 6 Zeichen');
+        supabaseClient.auth.updateUser({ password: pw }).then(function (r) {
+          if (r.error) showToast(r.error.message);
+          else { el('authRecoveryBox').style.display = 'none'; showToast('Neues Passwort gespeichert ✓'); }
+        });
+      }
+
+      function handleChangeEmail() {
+        if (!supabaseClient || !currentUser) return showToast('Nicht angemeldet');
+        const newEmail = (el('authNewEmailInput') ? el('authNewEmailInput').value : '').trim();
+        if (!newEmail || newEmail.indexOf('@') === -1) return showToast('Bitte gültige E-Mail eingeben');
+        if (newEmail.toLowerCase() === (currentUser.email || '').toLowerCase()) return showToast('Das ist bereits deine E-Mail');
+        supabaseClient.auth.updateUser({ email: newEmail }).then(function (r) {
+          if (r.error) showToast(r.error.message);
+          else {
+            el('authNewEmailInput').value = '';
+            showToast('Bestätigungslink an ' + newEmail + ' gesendet ✓');
+          }
+        });
+      }
+
+      function handleChangePassword() {
+        if (!supabaseClient || !currentUser) return showToast('Nicht angemeldet');
+        const newPw = el('authChangePwInput') ? el('authChangePwInput').value : '';
+        if (!newPw || newPw.length < 6) return showToast('Passwort muss mind. 6 Zeichen haben');
+        supabaseClient.auth.updateUser({ password: newPw }).then(function (r) {
+          if (r.error) showToast(r.error.message);
+          else {
+            el('authChangePwInput').value = '';
+            showToast('Passwort geändert ✓');
+          }
+        });
+      }
+
       document.addEventListener('DOMContentLoaded', function () {
         try {
           loadState();
@@ -2099,6 +2254,33 @@
 
           const searchInp = el('dishSearchInput');
           if (searchInp) searchInp.addEventListener('input', renderDishes);
+
+          const onboardForm = el('onboardForm');
+          if (onboardForm) onboardForm.addEventListener('submit', function (ev) { ev.preventDefault(); handleOnboardingSubmit(); });
+
+          const manualForm = el('manualItemForm');
+          if (manualForm) manualForm.addEventListener('submit', function (ev) { ev.preventDefault(); handleManualItemAdd(); });
+
+          const expenseForm = el('expenseForm');
+          if (expenseForm) expenseForm.addEventListener('submit', function (ev) { ev.preventDefault(); handleExpenseAdd(); });
+
+          const budgetForm = el('budgetForm');
+          if (budgetForm) budgetForm.addEventListener('submit', function (ev) { ev.preventDefault(); handleBudgetSave(); });
+
+          const newDishForm = el('newDishForm');
+          if (newDishForm) newDishForm.addEventListener('submit', function (ev) { ev.preventDefault(); handleDishSave(); });
+
+          const authOutForm = el('authLoggedOutBox');
+          if (authOutForm) authOutForm.addEventListener('submit', function (ev) { ev.preventDefault(); handleDrawerLogin(); });
+
+          const authRecForm = el('authRecoveryBox');
+          if (authRecForm) authRecForm.addEventListener('submit', function (ev) { ev.preventDefault(); handleRecoverySavePw(); });
+
+          const authEmailForm = el('authChangeEmailForm');
+          if (authEmailForm) authEmailForm.addEventListener('submit', function (ev) { ev.preventDefault(); handleChangeEmail(); });
+
+          const authPwForm = el('authChangePwForm');
+          if (authPwForm) authPwForm.addEventListener('submit', function (ev) { ev.preventDefault(); handleChangePassword(); });
 
           const wheel = el('portionWheelScroll');
           if (wheel) {
@@ -2306,38 +2488,7 @@
               if (!actBtn) return;
               const act = actBtn.getAttribute('data-action');
 
-              if (act === 'onboard-submit') {
-                if (!supabaseClient) return showOnboardMsg('Supabase nicht initialisiert.', true);
-                const email = el('onboardEmailInput').value.trim();
-                const password = el('onboardPasswordInput').value;
-                if (!email || !password) return showOnboardMsg('Bitte E-Mail und Passwort eingeben.', true);
-
-                if (onboardMode === 'login') {
-                  supabaseClient.auth.signInWithPassword({ email: email, password: password }).then(function (r) {
-                    if (r.error) showOnboardMsg(r.error.message, true);
-                    else {
-                      currentUser = r.data.user;
-                      updateAuthUI();
-                      closeOnboarding();
-                      loadFromCloud();
-                      showToast('Willkommen zurück! ✓');
-                    }
-                  });
-                } else {
-                  if (password.length < 6) return showOnboardMsg('Das Passwort muss mind. 6 Zeichen lang sein.', true);
-                  supabaseClient.auth.signUp({ email: email, password: password }).then(function (r) {
-                    if (r.error) showOnboardMsg(r.error.message, true);
-                    else {
-                      currentUser = r.data && r.data.user ? r.data.user : null;
-                      updateAuthUI();
-                      openOnboardingAvatar();
-                      if (!r.data || !r.data.session) {
-                        showToast('Account erstellt! Bitte ggf. E-Mail bestätigen.');
-                      }
-                    }
-                  });
-                }
-              }
+              if (act === 'onboard-submit') handleOnboardingSubmit();
               else if (act === 'onboard-forgot') {
                 if (!supabaseClient) return showOnboardMsg('Supabase nicht initialisiert.', true);
                 const email = el('onboardEmailInput').value.trim();
@@ -2415,15 +2566,7 @@
                 renderList();
                 showToast(count > 0 ? 'Zutaten von ' + count + ' Mahlzeit(en) hinzugefügt' : 'Noch nichts im Wochenplan');
               }
-              else if (act === 'add-manual-item') {
-                const inp = el('manualItemInput');
-                if (inp && inp.value.trim()) {
-                  addOrMergeItem(inp.value.trim(), 'sonstiges');
-                  inp.value = '';
-                  saveState();
-                  renderList();
-                }
-              }
+              else if (act === 'add-manual-item') handleManualItemAdd();
               else if (act === 'toggle-done-section') { state.doneOpen = !state.doneOpen; renderList(); }
               else if (act === 'clear-done-items') {
                 state.list = state.list.filter(function (i) { return !i.done; });
@@ -2449,57 +2592,14 @@
                 el('newDishSheet').classList.add('open');
               }
               else if (act === 'close-new-dish') el('newDishSheet').classList.remove('open');
-              else if (act === 'save-new-dish') {
-                const name = el('newDishName').value.trim();
-                const emoji = el('newDishEmoji').value.trim() || '🍽️';
-                const cat = el('newDishCategory').value.trim() || 'Eigenes';
-                const rawIng = el('newDishIngredients').value.trim();
-                if (!name) return showToast('Bitte einen Namen eingeben');
-                const ings = rawIng ? rawIng.split(',').map(function (s) {
-                  return { name: s.trim(), aisle: 'sonstiges' };
-                }).filter(function (i) { return i.name; }) : [];
-                if (editingDishId) {
-                  const existing = getDish(editingDishId);
-                  if (existing) {
-                    existing.name = name;
-                    existing.emoji = emoji;
-                    existing.category = cat;
-                    existing.ingredients = ings;
-                  }
-                  editingDishId = null;
-                  showToast('Gericht aktualisiert');
-                } else {
-                  state.dishes.push({ id: 'd_' + Date.now(), name: name, emoji: emoji, category: cat, lastMade: new Date().toISOString().slice(0, 10), ingredients: ings });
-                  showToast('Gericht gespeichert');
-                }
-                el('newDishSheet').classList.remove('open');
-                saveState();
-                renderAll();
-              }
-              else if (act === 'add-expense') {
-                const amt = parseFloat(el('expenseAmountInput').value);
-                if (!amt || amt <= 0) return showToast('Bitte gültigen Betrag eingeben');
-                state.expenses.push({ id: 'e_' + Date.now(), amount: amt, note: el('expenseNoteInput').value.trim() || 'Einkauf', date: new Date().toISOString() });
-                el('expenseAmountInput').value = '';
-                el('expenseNoteInput').value = '';
-                saveState();
-                renderExpenses();
-                showToast('Ausgabe gespeichert');
-              }
+              else if (act === 'save-new-dish') handleDishSave();
+              else if (act === 'add-expense') handleExpenseAdd();
               else if (act === 'edit-budget') {
                 el('budgetLimitInput').value = String(state.monthlyBudget);
                 el('budgetSheet').classList.add('open');
               }
               else if (act === 'close-budget-sheet') el('budgetSheet').classList.remove('open');
-              else if (act === 'save-budget') {
-                const v = parseFloat(el('budgetLimitInput').value);
-                if (v > 0) {
-                  state.monthlyBudget = v;
-                  saveState();
-                  renderExpenses();
-                  el('budgetSheet').classList.remove('open');
-                }
-              }
+              else if (act === 'save-budget') handleBudgetSave();
               else if (act === 'year-prev') { state.expenseYear--; renderExpenses(); }
               else if (act === 'year-next') { state.expenseYear++; renderExpenses(); }
               else if (act === 'confirm-cancel') el('confirmSheet').classList.remove('open');
@@ -2532,15 +2632,7 @@
                 a.click();
               }
               else if (act === 'trigger-import-json') el('importJsonInput').click();
-              else if (act === 'auth-login') {
-                if (!supabaseClient) return showToast('Supabase Anon-Key eintragen');
-                const email = el('authEmailInput').value.trim();
-                const password = el('authPasswordInput').value;
-                supabaseClient.auth.signInWithPassword({ email: email, password: password }).then(function (r) {
-                  if (r.error) showToast(r.error.message);
-                  else { currentUser = r.data.user; updateAuthUI(); loadFromCloud(); showToast('Angemeldet ✓'); }
-                });
-              }
+              else if (act === 'auth-login') handleDrawerLogin();
               else if (act === 'auth-signup') {
                 if (!supabaseClient) return showToast('Supabase Anon-Key eintragen');
                 const email = el('authEmailInput').value.trim();
@@ -2565,28 +2657,9 @@
                   else showToast('Reset-Link gesendet ✓');
                 });
               }
-              else if (act === 'auth-save-new-pw') {
-                if (!supabaseClient) return showToast('Supabase Anon-Key eintragen');
-                const pw = el('authNewPasswordInput').value;
-                if (pw.length < 6) return showToast('Mind. 6 Zeichen');
-                supabaseClient.auth.updateUser({ password: pw }).then(function (r) {
-                  if (r.error) showToast(r.error.message);
-                  else { el('authRecoveryBox').style.display = 'none'; showToast('Neues Passwort gespeichert ✓'); }
-                });
-              }
-              else if (act === 'auth-change-email') {
-                if (!supabaseClient || !currentUser) return showToast('Nicht angemeldet');
-                const newEmail = (el('authNewEmailInput') ? el('authNewEmailInput').value : '').trim();
-                if (!newEmail || newEmail.indexOf('@') === -1) return showToast('Bitte gültige E-Mail eingeben');
-                if (newEmail.toLowerCase() === (currentUser.email || '').toLowerCase()) return showToast('Das ist bereits deine E-Mail');
-                supabaseClient.auth.updateUser({ email: newEmail }).then(function (r) {
-                  if (r.error) showToast(r.error.message);
-                  else {
-                    el('authNewEmailInput').value = '';
-                    showToast('Bestätigungslink an ' + newEmail + ' gesendet ✓');
-                  }
-                });
-              }
+              else if (act === 'auth-save-new-pw') handleRecoverySavePw();
+              else if (act === 'auth-change-email') handleChangeEmail();
+              else if (act === 'auth-change-password') handleChangePassword();
               else if (act === 'auth-delete-account') {
                 if (!supabaseClient || !currentUser) return showToast('Nicht angemeldet');
                 openConfirm(
