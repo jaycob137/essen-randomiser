@@ -2146,7 +2146,7 @@
         sumCard.innerHTML =
           '<div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;text-align:center;">' +
             '<div><div style="font-size:10px;color:var(--muted);font-weight:700;">Limit</div><div style="font-size:15px;font-weight:900;">' + Number(state.monthlyBudget).toFixed(0) + ' €</div></div>' +
-            '<div><div style="font-size:10px;color:var(--muted);font-weight:700;">Rest Monat</div><div style="font-size:15px;font-weight:900;color:' + (remaining >= 0 ? 'var(--text)' : 'var(--danger)') + ';">' + remaining.toFixed(0) + ' €</div></div>' +
+            '<div><div style="font-size:10px;color:var(--muted);font-weight:700;">Rest Monat</div><div style="font-size:15px;font-weight:900;color:' + (remaining >= 0 ? 'var(--text)' : 'var(--danger)') + ';">' + remaining.toFixed(2) + ' €</div></div>' +
             '<div><div style="font-size:10px;color:var(--muted);font-weight:700;">Rest / Tag</div><div style="font-size:15px;font-weight:900;color:' + (remaining >= 0 ? 'var(--success)' : 'var(--danger)') + ';">' + perDay.toFixed(2) + ' €</div></div>' +
             '<div><div style="font-size:10px;color:var(--muted);font-weight:700;">Ø / Monat</div><div style="font-size:15px;font-weight:900;">' + avgMonth.toFixed(0) + ' €</div></div>' +
           '</div>' +
